@@ -1,0 +1,7 @@
+{
+  "python.defaultInterpreterPath": "C:/Users/user/anaconda3/envs/education/python.exe",
+  "python.analysis.extraPaths": [
+    "E:/BitirmeProjem/ai_backend"
+  ],
+  "python.terminal.activateEnvironment": true
+}

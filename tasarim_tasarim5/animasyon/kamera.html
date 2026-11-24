@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Açılış · Kamera</title>
+<style>
+  :root {
+    --bg: #EEF1F8; --ink: #15203A; --muted: #5E6680; --card: #FFFFFF; --line: #DCE1EE; --accent: #5A6FE0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #10131C; --ink: #EEF1F8; --muted: #9AA3BE; --card: #1A1F2C; --line: #2A3142; --accent: #8A9BFF; color-scheme: dark }
+  }
+  :root[data-theme="dark"] { --bg: #10131C; --ink: #EEF1F8; --muted: #9AA3BE; --card: #1A1F2C; --line: #2A3142; --accent: #8A9BFF; color-scheme: dark }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; min-height: 100vh }
+  .wrap { display: flex; gap: 40px; padding: 28px 24px; justify-content: center; align-items: flex-start; flex-wrap: wrap }
+  .side { width: 340px; max-width: 100%; display: flex; flex-direction: column; gap: 12px }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.3px }
+  .lead { margin: 0 0 8px; color: var(--muted); font-size: 14px; line-height: 1.5 }
+  .scene { text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px; cursor: pointer; color: var(--ink); font: inherit; transition: border-color .2s, transform .15s }
+  .scene:hover { transform: translateY(-1px) }
+  .scene.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent) }
+  .scene b { display: block; font-size: 15px; margin-bottom: 4px }
+  .scene span { display: block; color: var(--muted); font-size: 13px; line-height: 1.45 }
+  .scene i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .6px; text-transform: uppercase; display: block; margin-bottom: 4px }
+  .ctrl { display: flex; gap: 8px }
+  .ctrl button { flex: 1; border: 0; border-radius: 12px; padding: 12px; font: 600 14px Inter, sans-serif; cursor: pointer; background: var(--accent); color: #fff }
+  .ctrl button.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line) }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.5 }
+
+  /* ── Telefon ── */
+  .phone-holder { position: relative }
+  .phone { width: 390px; height: 895px; border-radius: 40px; overflow: hidden; position: relative; background: #FBF4E2;
+           box-shadow: 0 30px 60px -20px rgba(20,30,70,.35), 0 0 0 10px #0E1220; transform-origin: top center }
+  .L { position: absolute; left: 0; top: 0; width: 390px; height: 895px; pointer-events: none; will-change: transform, opacity }
+  .L img { width: 100%; height: 100%; display: block }
+  .status { position: absolute; top: 15px; left: 30px; right: 22px; display: flex; justify-content: space-between; color: #fff; font: 600 16px Inter, sans-serif; z-index: 20 }
+  .btn { position: absolute; left: 33px; border-radius: 32px; font: 600 16.5px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 22px; z-index: 15 }
+  .btn.p { top: 698px; width: 320px; height: 63px; background: linear-gradient(#1F2A4A, #121A33); color: #fff; box-shadow: 0 6px 14px rgba(20,25,50,.25) }
+  .btn.s { top: 769px; width: 321px; height: 58px; background: #FFFBF2; color: #15203A; border: 1.6px solid #5E7A5A; border-radius: 29px }
+  .lid { position: absolute; background: linear-gradient(180deg, #C2E63F, #B2DE2C 70%, #A6D527); border-bottom: 3px solid #1A1F3A; border-radius: 50%; transform-origin: 50% 0; transform: scaleY(0) }
+  .fx { position: absolute; inset: 0; pointer-events: none; z-index: 30 }
+  .wind { position: absolute; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); opacity: 0 }
+  .spark { position: absolute; width: 10px; height: 10px; background: #FFE68A; border-radius: 50%; opacity: 0; box-shadow: 0 0 10px #FFE68A }
+  .drop { position: absolute; width: 22px; height: 30px; background: linear-gradient(#9EDCFF, #4CA9E8); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: 0 }
+  .ring { position: absolute; border: 3px solid rgba(255,255,255,.85); border-radius: 50%; opacity: 0 }
+  @media (max-width: 860px) { .phone { transform: scale(.82) } .phone-holder { height: calc(895px * .82) } }
+  @media (prefers-reduced-motion: reduce) { .note.rm { display: block } }
+</style>
+<style>
+  .solo { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 16px }
+  .solo p { margin: 0; color: var(--muted); font-size: 14px; text-align: center; max-width: 420px }
+  .solo .ctrl { width: 320px }
+</style>
+</head>
+<body>
+<div class="solo">
+  <h1>Açılış · Kamera geri çekilir</h1>
+  <p>Kamera Leafy’nin yüzüne yakın başlar ve geri çekilir; katmanlar farklı hızlarda açılır. Göz kırpma yok, yapraklar bütün hâlde gelir.</p>
+  <div class="ctrl"><button id="play">Tekrar oynat</button><button class="ghost" id="slow">Yavaş: kapalı</button></div>
+  <div class="phone-holder">
+      <div class="phone">
+      <div class="L" id="gokyuzu"><img src="katman/gokyuzu.png" alt=""></div>
+      <div class="L" id="puf"><img src="katman/puf.png" alt=""></div>
+      <div class="L" id="cali"><img src="katman/cali.png" alt=""></div>
+      <div class="L" id="baslik"><img src="katman/baslik.png" alt="Bitkilerine merhaba!"></div>
+      <div class="L" id="alt_baslik"><img src="katman/alt_baslik.png" alt="Daha sağlıklı bitkiler, daha mutlu yaşam alanları"></div>
+      <div class="L" id="bulut_sol"><img src="katman/bulut_sol.png" alt=""></div>
+      <div class="L" id="bulut_sag"><img src="katman/bulut_sag.png" alt=""></div>
+      <div class="L" id="isik"><img src="katman/isik.png" alt=""></div>
+      <div class="L" id="yaprak_sol"><img src="katman/yaprak_sol.png" alt=""></div>
+      <div class="L" id="zemin_astar"><img src="katman/zemin_astar.png" alt=""></div>
+      <div class="L" id="maskot"><img src="katman/maskot.png" alt="Leafy">
+      </div>
+      <div class="L" id="yaprak_sag"><img src="katman/yaprak_sag.png" alt=""></div>
+      <div class="L" id="zemin"><img src="katman/zemin.png" alt=""></div>
+      <div class="L" id="on_bulut"><img src="katman/on_bulut.png" alt=""></div>
+      <div class="L" id="alt_not"><img src="katman/alt_not.png" alt="Bitkilerinle birlikte daha yeşil bir dünya"></div>
+      <div class="btn p" id="b1">Hemen Kayıt Ol <svg width="24" height="20" viewBox="0 0 26 22"><path d="M2 11 H23 M15 3 L23 11 L15 19" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="btn s" id="b2">Giriş Yap</div>
+      <div class="status"><span>9:41</span></div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let speed = 1, running = [];
+const out = 'cubic-bezier(.16,1,.3,1)', cam = 'cubic-bezier(.22,1,.36,1)', spring = 'cubic-bezier(.34,1.56,.64,1)';
+const O = '220px 560px';
+function a(el, frames, o) { const x = el.animate(frames, { fill: 'both', ...o, duration: o.duration * speed, delay: (o.delay || 0) * speed }); running.push(x); return x; }
+function play() {
+  running.forEach(x => x.cancel()); running = [];
+  const depth = { gokyuzu: 1.15, puf: 1.3, cali: 1.35, bulut_sol: 1.5, bulut_sag: 1.5, isik: 2, zemin_astar: 2.4, maskot: 2.6, zemin: 2.4, on_bulut: 2.4 };
+  for (const [k, s] of Object.entries(depth))
+    a($(k), [{ transform: `scale(${s})`, transformOrigin: O }, { transform: 'scale(1)', transformOrigin: O }], { duration: 2200, easing: cam });
+  a($('yaprak_sol'), [{ transform: 'translateX(-130px) scale(3.2)', transformOrigin: O, opacity: 0 }, { transform: 'translateX(0) scale(1)', transformOrigin: O, opacity: 1 }], { duration: 2300, easing: cam });
+  a($('yaprak_sag'), [{ transform: 'translateX(130px) scale(3.2)', transformOrigin: O, opacity: 0 }, { transform: 'translateX(0) scale(1)', transformOrigin: O, opacity: 1 }], { duration: 2300, easing: cam });
+  a($('baslik'), [{ transform: 'scale(1.6)', transformOrigin: '195px 175px', opacity: 0, filter: 'blur(8px)' }, { transform: 'scale(1)', transformOrigin: '195px 175px', opacity: 1, filter: 'blur(0)' }], { duration: 900, delay: 1500, easing: out });
+  a($('alt_baslik'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 1900, easing: out });
+  a($('b1'), [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 2100, easing: spring });
+  a($('b2'), [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 2190, easing: spring });
+  a($('alt_not'), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 2350 });
+}
+$('play').onclick = play;
+$('slow').onclick = () => { speed = speed === 1 ? 3 : 1; $('slow').textContent = speed === 1 ? 'Yavaş: kapalı' : 'Yavaş: açık (3×)'; play(); };
+Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r))).then(play);
+</script>
+</body>
+</html>

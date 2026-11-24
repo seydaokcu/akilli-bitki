@@ -1,0 +1,178 @@
+AKILLI BITKI - UYGULAMANIN MANTIGI
+Yapay zekâ ve IoT tabanlı akıllı bitki bakım ve sulama sistemi (bitirme projesi)
+====================================================================================
+
+1. UYGULAMA NE YAPAR?
+---------------------
+Akıllı Bitki, ev bitkisi yetiştiren kişilerin bitkilerini tek yerden takip etmesini sağlayan
+bir mobil uygulamadır (Flutter, Android öncelikli, iOS uyumlu, arayüz dili Türkçe).
+Dört temel işi vardır:
+
+  1) Bitkilerim   : Kullanıcının bitkilerini kaydeder, sulama/gübreleme zamanını takip eder.
+  2) Hastalık     : Yaprak fotoğrafından olası hastalığı yapay zekâ ile tahmin eder.
+  3) Tanıma       : Bitki fotoğrafından türünü (47 tür) yapay zekâ ile tanır.
+  4) Sulama       : ESP32'ye bağlı 2 toprak nem sensörünü okur, nem eşiğin altına düşünce
+                    bitkiyi otomatik ya da elle sular.
+
+Uygulama alttaki 4 sekmeli gezinme çubuğuyla kullanılır:
+Bitkilerim - Hastalık - Tanıma - Sulama.
+
+
+2. SİSTEMİN PARÇALARI
+---------------------
+  a) Mobil uygulama (Flutter)
+     - Durum yönetimi: Provider (PlantProvider).
+     - Kimlik doğrulama: Firebase Authentication (e-posta/şifre + Google ile giriş).
+     - Veri: Cloud Firestore, yol: users/{uid}/plants. Çevrimdışıyken yazmalar önce yerel
+       önbelleğe düşer, bağlantı gelince eşitlenir. Eski sürümde SharedPreferences'ta duran
+       bitkiler ilk açılışta bir kez Firestore'a taşınır.
+
+  b) Yapay zekâ sunucusu (Python, FastAPI + PyTorch)
+     - POST /predict          : bitki türü tanıma (fotoğraf, alan adı "file")
+     - POST /predict-disease  : hastalık tespiti (fotoğraf, alan adı "file")
+     - Varsayılan adres 127.0.0.1:8765. Adres uygulama içinden değiştirilebilir ve kaydedilir
+       (USB ile bağlıyken 127.0.0.1:8765, aynı Wi-Fi ağındayken bilgisayarın IP adresi).
+     - Telefon fotoğraflarının yönü sunucuda düzeltilir (EXIF), geçici dosyalar silinir.
+
+  c) Sulama cihazı (ESP32, Arduino)
+     - 2 kapasitif toprak nem sensörü (GPIO 34, 35), 2 selenoid vana (GPIO 26, 27),
+       1 su pompası (GPIO 25).
+     - HTTP API: GET /sensors, POST /water, POST /threshold, POST /stop.
+     - Kendi içinde 30 saniyede bir otomatik sulama döngüsü çalıştırır.
+     - Varsayılan IP 192.168.1.100, uygulamadan değiştirilebilir.
+
+
+3. HESAP AKIŞI
+--------------
+  - Giriş: e-posta + şifre veya "Google ile devam et".
+  - Kayıt: ad soyad, e-posta, şifre (en az 8 karakter, güç göstergesi), KVKK onayı.
+    Kullanıcı profili Firestore'a kaydedilir.
+  - Şifremi unuttum: e-postaya sıfırlama bağlantısı gönderilir. Google ile giriş yapanların
+    şifre sıfırlamasına gerek yoktur.
+  - Firebase hata kodları kullanıcıya anlaşılır Türkçe mesajlarla gösterilir.
+  - Çıkış: Bitkilerim menüsünden, onay penceresiyle ("Hesabından çıkmak istiyor musun?").
+
+
+4. BİTKİLERİM
+-------------
+Bir bitki kaydında şunlar tutulur:
+  ad (zorunlu), Latince ad, fotoğraf, konum (Ev / Balkon / Bahçe), eklenme tarihi,
+  son sulama, son gübreleme ve gübre türü, hastalık geçmişi, anlık nem ve nem geçmişi,
+  hedef nem, IoT sensörüne bağlı mı, hangi sensör (Sensör 1 / Sensör 2), sulama planı
+  (kaç günde bir, tercih edilen saat, bildirim açık/kapalı).
+
+Sulama gerekli mi kuralı:
+  - Bitki hiç sulanmamışsa ya da son sulamadan bu yana geçen gün sayısı sulama planındaki
+    aralığa (varsayılan 3 gün) ulaştıysa "sulanmalı" sayılır.
+  - Sensöre bağlı bitkilerde ayrıca nem < eşik ise "sulanmalı" uyarısı çıkar.
+
+Ekranlar ve davranışlar:
+  - Liste: bitki kartları (fotoğraf, ad, konum, sensörlüyse anlık nem). Sulanması gereken
+    bitki için üstte uyarı kartı ("Bugün bir bitkin su bekliyor"). Filtreler: Tümü /
+    Sensörlü / Sensörsüz. Arama penceresi (Temizle / Ara). "Akıllı sulama sistemi çalışıyor"
+    durum kartı. Liste boşsa açıklayıcı boş durum ekranı.
+  - Bitki ekle: fotoğraf (kamera/galeri), bitki adı, Latince ad, konum (alt menüden seçilir:
+    Ev / Balkon / Bahçe), "IoT Sensörünü Etkinleştir" anahtarı, açıksa Sensör 1 / Sensör 2
+    seçimi. Kaydedince başarı ekranı ("Pothos eklendi", "Bitkiye git", "Başka bitki ekle").
+  - Bitki detay: anlık nem, 7 günlük nem grafiği ve %40 eşik çizgisi, son sulama, son
+    gübre, gübre türü, sulama planı, son hastalık analizi.
+      * "Sula": son sulama zamanını şimdi yapar (sensörlüyse manuel sulama ekranına gider).
+      * "Gübre": gübre türü soran pencere (boş bırakılırsa "Genel gübre").
+      * Menü: alt menüde "Bitkiyi sil / Vazgeç", silmeden önce onay penceresi.
+
+
+5. BİTKİ TANIMA (47 tür)
+------------------------
+  1) Kullanıcı kameradan çeker ya da galeriden seçer (kamera izni yoksa izin ekranı:
+     ayarlardan nasıl açılacağı adım adım anlatılır, galeriden seçme seçeneği sunulur).
+  2) Fotoğraf /predict'e gönderilir. Model: EfficientNet-B0, 224x224 girdi.
+  3) Analiz ekranı adımları: görsel alındı -> fotoğraf yönü düzeltildi -> tür belirleniyor ->
+     bakım bilgileri hazırlanıyor.
+  4) Sonuç: Türkçe ve Latince ad, güven yüzdesi, bilgi çipleri (ışık, sulama sıklığı,
+     toprak, boy), yetişme koşulları, genel bilgi, özellikler ve diğer 4 olasılık (top-5).
+     Bilgiler uygulamanın içindeki 47 türlük Türkçe bitki veritabanından gelir.
+  5) Güven %50'nin altındaysa "Emin değilim, bitkiyi daha yakından ve iyi ışıkta tekrar
+     çekin" uyarısı gösterilir.
+  6) "Bitkilerime ekle" ile bitki ekleme formu ad ve Latince ad dolu olarak açılır.
+
+
+6. HASTALIK ANALİZİ (16 sınıf)
+------------------------------
+  1) İpuçları: yaprağı yakından çek, iyi ışık, hastalıklı bölge net görünsün.
+  2) Kamera ya da galeriden fotoğraf.
+  3) İsteğe bağlı kırpma ekranı ("Hastalıklı bölgeyi seç"): kullanıcı parmağıyla dikdörtgen
+     çizer. Çok küçük seçim reddedilir ("Seçilen bölge çok küçük"). "Tüm fotoğrafı kullan"
+     da seçilebilir.
+  4) Fotoğraf /predict-disease'e gönderilir. İki model birlikte çalışır:
+     ResNet50 (ağırlık %75) + EfficientNet-B0 (ağırlık %25), 300x300 girdi.
+     Ortak sonuç = 0.75 x ResNet50 olasılığı + 0.25 x EfficientNet olasılığı.
+  5) Sonuç: Türkçe hastalık adı, güven çubuğu, iki modelin ayrı sonuçları, açıklama,
+     olası neden, önerilen bakım/tedavi, 3 koruyucu öneri. Metinler temkinlidir
+     ("olabilir", "önerilir"); "Bu sonuç kesin teşhis değildir" notu gösterilir.
+  6) Güven %50'nin altındaysa önce "Sonuçtan tam emin değiliz" ekranı çıkar; kullanıcı
+     yeniden çekebilir ya da "Yine de sonucu gör" diyebilir.
+  7) "Geçmişe kaydet" ile sonuç bitkinin hastalık geçmişine eklenir (aynı sonuç iki kez
+     kaydedilmez).
+  8) Sunucuya ulaşılamazsa hata ekranı: fotoğraf kaybolmaz, "Aynı fotoğrafla tekrar dene"
+     ve sunucu adresini düzenleme penceresi (Varsayılan / İptal / Kaydet) sunulur.
+
+  Desteklenen bitkiler ve sınıflar:
+    Aloe       : Antraknoz, Sağlıklı, Yaprak Lekesi, Pas Hastalığı, Güneş Yanığı
+    Kaktüs     : Koşnil Biti (Dactylopius opuntiae), Sağlıklı
+    Para Bitkisi : Bakteriyel Solgunluk, Sağlıklı, Mangan Toksisitesi
+    Paşa Kılıcı  : Antraknoz, Sağlıklı, Yaprak Solgunluğu
+    Kurdele Çiçeği : Mantar Yaprak Lekesi, Sağlıklı, Yaprak Ucu Nekrozu
+
+
+7. AKILLI SULAMA (ESP32)
+------------------------
+  - Sulama paneli her sensör için kart gösterir: "Sensör N - bitki adı", toprak nemi
+    (yüzde + çubuk), eşik, vana durumu, "Manuel sula" ve "Eşik ayarla" düğmeleri.
+  - Veriler 10 saniyede bir yenilenir; ekran kapanınca yenileme durur.
+  - Nem okuma: kuru 4095, ıslak 1500 kalibrasyonuyla 0-100 arasına çevrilir.
+  - Varsayılan eşik %40. Eşik ayarı kaydırıcıyla yapılır:
+    "Nem bu seviyenin altına düştüğünde sulama başlar." Hedef nem = eşik + 20.
+
+  Sistem kararı (evaluateWatering):
+    - İki bitkinin de nemi yeterliyse: sulama yok.
+    - Yalnız biri eşiğin altındaysa: o bitki sulanır.
+    - İkisi de eşiğin altındaysa: ikisi de sulanır, nemi daha düşük olan önce.
+
+  Sulama sırasında (cihaz tarafı):
+    - Vana ve pompa açılır, nem hedefe (eşik + 20) ulaşana kadar 0,5 saniyede bir ölçülür.
+    - Güvenlik: tek sulama en fazla 60 saniye sürer (sensör arızası ya da boş depo ihtimali).
+      "Sulamayı durdur" ya da /stop gelirse hemen durur. Hiçbir vana açık değilken pompa
+      çalışmaz.
+  - Manuel sulama ekranı: canlı nem (başlangıç -> şu an -> hedef), geçen süre
+    (en fazla 01:00), vana ve pompa durumu, "Sulamayı durdur".
+
+  Demo modu:
+    - ESP32'ye ulaşılamazsa uygulama örnek (mock) sensör verilerine geçer ve bunu ekranda
+      açıkça yazar ("Örnek veri - gerçek ölçüm değil"). Manuel sulama ve eşik ayarı cihaz
+      bağlanana kadar kapalıdır. IP adresi değiştirilip "Yeniden bağlan" denenebilir.
+      Telefon ve ESP32 aynı Wi-Fi ağında olmalıdır.
+
+
+8. EKRAN ENVANTERİ (Figma'da çizilenler)
+----------------------------------------
+  Hesap      : 01 Açılış, 02 Giriş, 03 Kayıt, 04 Şifre sıfırlama
+  Bitkilerim : 05 Bitkilerim, 06 Bitki detay, 07 Bitki ekle, 08 Boş liste, 09 Bitki eklendi
+  Tanıma     : 10 Kamera izni, 11 Bitki tanıma (kamera), 12 Tanıma analiz, 13 Tanıma sonucu
+  Hastalık   : 14 Hastalık analizi, 15 Bölge seçimi (kırpma), 16 Hastalık sonucu,
+               17 Düşük güven, 18 Sunucu hatası
+  Sulama     : 19 Sulama paneli, 20 Eşik ayarı, 21 Manuel sulama, 22 Demo modu
+  Pencereler : 23 Bitkilerimde ara, 24 Gübreleme kaydı, 25 Bitki menüsü (alt menü),
+               26 Bitkiyi sil onayı, 27 Konum seçici (alt menü), 28 Sunucu adresi,
+               29 Çıkış yap onayı
+
+
+9. MEVCUT TASARIM DİLİ (referans)
+---------------------------------
+  - Açık tema (koyu tema istenmiyor).
+  - Renkler: primaryGreen #2D6A4F, lightGreen #52B788, mintGreen #95D5B2,
+    creamWhite #F8F9F3, paleLeaf #D8F3DC, deepForest #1B4332, soilBrown #8B5E3C,
+    warmYellow #F4C430, alertRed #D62828, su mavisi #2B6CB0.
+  - Yazı tipleri: Bricolage Grotesque (başlık ve sayılar), Figtree (metin).
+  - Bitkiler gerçek, arka planı kesilmiş fotoğraflar (aloe, pothos, kuş yuvası eğrelti);
+    yapraklar hafifçe salınır, susuz bitki soluk ve sarkık görünür.
+  - Dokunma alanları en az 44 px, renk tek başına anlam taşımaz (değerler hep yazılı).

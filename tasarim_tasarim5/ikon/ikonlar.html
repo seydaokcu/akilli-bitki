@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıllı Bitki · İkon seçenekleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+  :root { --bg: #F4F1E8; --ink: #15203A; --muted: #626A80; --card: #FFFFFF; --line: #E2DDCF; --accent: #86B10F; --wall1: #3C4A8F; --wall2: #8FA4F2 }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12141B; --ink: #EEF0F6; --muted: #9AA2B8; --card: #1B1F2A; --line: #2B3141; --accent: #B6E61F; color-scheme: dark } }
+  :root[data-theme="dark"] { --bg: #12141B; --ink: #EEF0F6; --muted: #9AA2B8; --card: #1B1F2A; --line: #2B3141; --accent: #B6E61F; color-scheme: dark }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', system-ui, sans-serif }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 120px }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.5px; text-wrap: balance }
+  .lead { color: var(--muted); margin: 0 0 24px; font-size: 15px; line-height: 1.5; max-width: 70ch }
+  .home { border-radius: 28px; padding: 22px 18px; background: linear-gradient(160deg, var(--wall1), var(--wall2)); display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 18px 8px; margin-bottom: 28px }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; font-size: 11.5px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.35); cursor: pointer; background: none; border: 0; font-family: inherit }
+  .app .ic { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.25) }
+  .app.on .ic { outline: 3px solid #fff; outline-offset: 2px }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; text-align: left; color: inherit; font: inherit; transition: border-color .2s, transform .15s }
+  .card:hover { transform: translateY(-2px) }
+  .card.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent) }
+  .row { display: flex; align-items: flex-end; gap: 14px }
+  .big { width: 148px; height: 148px; border-radius: 34px; overflow: hidden; box-shadow: 0 8px 20px -8px rgba(20,30,60,.35); flex: none }
+  .smalls { display: flex; flex-direction: column; gap: 10px; align-items: center }
+  .s64 { width: 64px; height: 64px; border-radius: 50%; overflow: hidden }
+  .s40 { width: 40px; height: 40px; border-radius: 12px; overflow: hidden }
+  .big svg, .s64 svg, .s40 svg, .app .ic svg { width: 100%; height: 100%; display: block }
+  .num { font-size: 11px; font-weight: 800; letter-spacing: .8px; color: var(--accent); text-transform: uppercase }
+  .card b { font-size: 16.5px; display: block; margin-top: 2px }
+  .card p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.45 }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); text-align: center; font-weight: 600; font-size: 14.5px }
+  .bar span { color: var(--accent) }
+</style>
+</head>
+<body>
+<main>
+  <h1>Akıllı Bitki · uygulama ikonu</h1>
+  <p class="lead">Leafy ile 10 ikon seçeneği. Her kartta büyük ikon, Android'deki yuvarlak hâli (64 px) ve küçük boyut (40 px) var. Üstteki ana ekran önizlemesi ikonların telefonda yan yana nasıl göründüğünü gösteriyor. Bir karta ya da ikona dokununca seçilir; numarasını söylemen yeterli.</p>
+  <div class="home" id="home"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<div class="bar" id="bar">Bir seçeneğe dokun</div>
+<script>
+const NAVY = '#0F1438';
+// Leafy yüzü (yerel koordinat: 312 geniş, göz merkezleri y=138)
+function face({ mood = 'normal', look = [0, 0], brows = true, mouth = false, blush = false, hands = false } = {}) {
+  const [lx, ly] = look;
+  let s = '';
+  if (brows) s += `<path d="M40 64 Q72 42 106 58" stroke="${NAVY}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M206 58 Q240 42 272 64" stroke="${NAVY}" stroke-width="12" stroke-linecap="round" fill="none"/>`;
+  if (mood === 'happy') {
+    s += `<path d="M41 146 Q75 104 109 146" stroke="${NAVY}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M203 146 Q237 104 271 146" stroke="${NAVY}" stroke-width="13" stroke-linecap="round" fill="none"/>`;
+  } else {
+    s += `<circle cx="75" cy="138" r="62" fill="#fff"/><circle cx="237" cy="138" r="62" fill="#fff"/>`;
+    for (const cx of [93, 219]) s += `<circle cx="${cx + lx}" cy="${144 + ly}" r="37" fill="${NAVY}"/><circle cx="${cx + 13 + lx}" cy="${127 + ly}" r="11" fill="#fff"/><circle cx="${cx - 11 + lx}" cy="${162 + ly}" r="5" fill="#fff" opacity=".85"/>`;
+  }
+  if (blush) s += `<ellipse cx="40" cy="200" rx="28" ry="14" fill="#FF8C8C" opacity=".85"/><ellipse cx="272" cy="200" rx="28" ry="14" fill="#FF8C8C" opacity=".85"/>`;
+  s += `<circle cx="146" cy="198" r="6" fill="#3B4A12"/><circle cx="166" cy="198" r="6" fill="#3B4A12"/>`;
+  if (mouth) s += `<path d="M132 226 Q156 248 180 226" stroke="${NAVY}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  if (hands) for (const [cx, m] of [[75, 1], [237, -1]]) {
+    s += `<g transform="translate(${cx} 156)" fill="#A5D615"><rect x="-46" y="40" width="92" height="200" rx="46"/><rect x="-62" y="-46" width="124" height="132" rx="50"/><circle cx="${-38 * m}" cy="-46" r="22"/><circle cx="${-2 * m}" cy="-58" r="23"/><circle cx="${34 * m}" cy="-48" r="22"/></g><g transform="translate(${cx} 156)" stroke="#86B10F" stroke-width="4" stroke-linecap="round"><path d="M-18 -32 v24"/><path d="M18 -34 v24"/></g>`;
+  }
+  return s;
+}
+const F = (x, y, k, o) => `<g transform="translate(${x} ${y}) scale(${k})">${face(o)}</g>`;
+// İki yapraklı filiz (taban x,y; ölçek k)
+function sprout(x, y, k = 1, rot = 0) {
+  const leaf = (r, c1, c2, len) => `<g transform="rotate(${r})"><path d="M0 0 C-${len * .32} -${len * .25} -${len * .36} -${len * .75} 0 -${len} C${len * .36} -${len * .75} ${len * .32} -${len * .25} 0 0Z" fill="url(#${c1})"/><path d="M0 -6 L0 -${len * .82}" stroke="${c2}" stroke-width="4" stroke-linecap="round" opacity=".55"/></g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k * 1.3})"><path d="M0 18 Q-2 6 0 -6" stroke="#4E8A2A" stroke-width="9" stroke-linecap="round" fill="none"/>${leaf(-58, 'lfA', '#3F7A1E', 92)}${leaf(42, 'lfB', '#24602A', 104)}</g>`;
+}
+const DEFS = `<defs>
+  <linearGradient id="lfA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6FAF2C"/><stop offset="1" stop-color="#A9DB4A"/></linearGradient>
+  <linearGradient id="lfB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7A33"/><stop offset="1" stop-color="#5DAA45"/></linearGradient>
+  <radialGradient id="body" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#D4F25A"/><stop offset=".55" stop-color="#B6E61F"/><stop offset="1" stop-color="#93C415"/></radialGradient>
+  <linearGradient id="lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9F03F"/><stop offset="1" stop-color="#A8D71A"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A55BC"/><stop offset=".6" stop-color="#6077DD"/><stop offset="1" stop-color="#A3BAF8"/></linearGradient>
+  <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C2452"/><stop offset="1" stop-color="#0B0F2A"/></linearGradient>
+  <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9FA7A"/><stop offset="1" stop-color="#A6D515"/></linearGradient>
+  <linearGradient id="pot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E07B4F"/><stop offset="1" stop-color="#B85633"/></linearGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8FF"/><stop offset="1" stop-color="#3A8EE6"/></linearGradient>
+</defs>`;
+const svg = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${DEFS}${inner}</svg>`;
+const shine = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".22"/>`;
+
+const ICONS = [
+  { name: 'Limon yüz', note: 'Kayıt ekranındaki gibi: tüm ikon Leafy’nin gövdesi, ortada kocaman gözler ve filiz. En sade ve en tanınır.',
+    s: svg(`<rect width="512" height="512" fill="url(#lime)"/>${sprout(256, 132, 1)}${F(61, 150, 1.25, { look: [0, 4] })}`) },
+  { name: 'Alttan bakan', note: 'Giriş ekranından: krem zemin, köşede lacivert ve lila daireler, Leafy alttan kubbe gibi bakıyor.',
+    s: svg(`<rect width="512" height="512" fill="#FFF8E6"/><circle cx="60" cy="40" r="120" fill="#B6E61F"/><circle cx="350" cy="98" r="54" fill="${NAVY}"/><circle cx="500" cy="150" r="96" fill="#8C9CF6"/><path d="M-20 512 V380 Q256 160 532 380 V512Z" fill="url(#body)"/>${sprout(256, 268, .8)}${F(80, 300, 1.13, { look: [0, -10] })}`) },
+  { name: 'Gece', note: 'Lacivert zemin üstünde parlak limon Leafy. Karanlık duvar kâğıtlarında en çok öne çıkan seçenek.',
+    s: svg(`<rect width="512" height="512" fill="url(#night)"/><circle cx="96" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="420" cy="80" r="4" fill="#fff" opacity=".5"/><circle cx="440" cy="190" r="3" fill="#fff" opacity=".4"/><ellipse cx="256" cy="300" rx="190" ry="176" fill="url(#body)"/>${shine(190, 200, 60, 34)}${sprout(256, 132, .95)}${F(100, 210, 1, { mouth: true })}`) },
+  { name: 'Gökyüzü', note: 'Açılış ekranının sahnesi: mavi gökyüzü, krem bulutlar ve aralarından bakan Leafy.',
+    s: svg(`<rect width="512" height="512" fill="url(#sky)"/><ellipse cx="256" cy="340" rx="180" ry="170" fill="url(#body)"/>${sprout(256, 178, .9)}${F(106, 248, .96, { look: [6, -6], mouth: true })}<g fill="#FBF4E2"><circle cx="40" cy="470" r="90"/><circle cx="150" cy="500" r="80"/><circle cx="270" cy="508" r="76"/><circle cx="390" cy="490" r="84"/><circle cx="500" cy="450" r="96"/></g><circle cx="460" cy="90" r="58" fill="#B6E61F" opacity=".9"/>`) },
+  { name: 'Minimal', note: 'Yalnız iki göz ve filiz; kaş, burun yok. Küçük boyutta bile net okunur, en “marka logosu” olanı.',
+    s: svg(`<rect width="512" height="512" fill="#FFF8E6"/><rect x="76" y="132" width="360" height="320" rx="160" fill="url(#body)"/>${sprout(256, 140, 1)}<circle cx="190" cy="292" r="58" fill="#fff"/><circle cx="322" cy="292" r="58" fill="#fff"/><circle cx="206" cy="300" r="32" fill="${NAVY}"/><circle cx="306" cy="300" r="32" fill="${NAVY}"/><circle cx="218" cy="286" r="10" fill="#fff"/><circle cx="318" cy="286" r="10" fill="#fff"/>`) },
+  { name: 'Bakmıyorum', note: 'Giriş ekranındaki tepki: Leafy elleriyle gözlerini kapatıyor, biri aralık. Şifre/güvenlik vurgusu, en eğlenceli seçenek.',
+    s: svg(`<rect width="512" height="512" fill="url(#lime)"/>${sprout(256, 132, 1)}<g transform="translate(61 150) scale(1.25)">${face({ look: [-14, -20] })}<g transform="translate(75 156)" fill="#A5D615"><rect x="-46" y="40" width="92" height="200" rx="46"/><rect x="-62" y="-46" width="124" height="132" rx="50"/><circle cx="-38" cy="-46" r="22"/><circle cx="-2" cy="-58" r="23"/><circle cx="34" cy="-48" r="22"/></g><g transform="translate(263 234) rotate(16)" fill="#A5D615"><rect x="-46" y="40" width="92" height="200" rx="46"/><rect x="-62" y="-46" width="124" height="132" rx="50"/><circle cx="38" cy="-46" r="22"/><circle cx="2" cy="-58" r="23"/><circle cx="-34" cy="-48" r="22"/></g></g>`) },
+  { name: 'Mutlu', note: 'Güneşli sarı-limon zemin, ^ ^ gözler, gülümseme ve kızaran yanaklar. Sıcak ve samimi.',
+    s: svg(`<rect width="512" height="512" fill="url(#sun)"/><circle cx="256" cy="300" r="186" fill="url(#body)"/>${shine(186, 196, 58, 32)}${sprout(256, 124, .95, -6)}${F(100, 214, 1, { mood: 'happy', mouth: true, blush: true })}`) },
+  { name: 'Saksıda', note: 'Leafy bir saksıda büyüyen bitki gibi. “Bitki bakımı” en açık bu ikonda anlaşılıyor.',
+    s: svg(`<rect width="512" height="512" fill="#FFF3DC"/><ellipse cx="256" cy="244" rx="168" ry="150" fill="url(#body)"/>${sprout(256, 104, .85)}${F(118, 170, .89, { mouth: true })}<path d="M104 330 H408 L380 486 Q378 500 364 500 H148 Q134 500 132 486Z" fill="url(#pot)"/><rect x="88" y="312" width="336" height="52" rx="18" fill="#E58A5E"/><rect x="88" y="312" width="336" height="14" rx="7" fill="#F2A27C" opacity=".8"/>`) },
+  { name: 'Damla', note: 'Su damlası biçiminde Leafy: akıllı sulama özelliğini anlatıyor. Mavi zemin, limon damla.',
+    s: svg(`<rect width="512" height="512" fill="url(#water)"/><path d="M256 70 C330 170 410 236 410 316 A154 154 0 0 1 102 316 C102 236 182 170 256 70Z" fill="url(#body)"/>${shine(200, 230, 40, 26)}${sprout(256, 92, .7, 4)}${F(122, 236, .86, { look: [0, -4], mouth: true })}<path d="M80 120 c12 16 20 26 20 36 a20 20 0 0 1 -40 0 c0 -10 8 -20 20 -36z" fill="#fff" opacity=".7"/><path d="M440 200 c9 12 15 20 15 27 a15 15 0 0 1 -30 0 c0 -7 6 -15 15 -27z" fill="#fff" opacity=".6"/>`) },
+  { name: 'Tarama', note: 'Leafy tarayıcı çerçevesinin içinde, ortadan geçen tarama çizgisi. Yapay zekâ ile bitki tanımayı öne çıkarıyor.',
+    s: svg(`<rect width="512" height="512" fill="url(#night)"/><g stroke="#B6E61F" stroke-width="22" stroke-linecap="round" fill="none"><path d="M70 160 V90 Q70 70 90 70 H160"/><path d="M352 70 H422 Q442 70 442 90 V160"/><path d="M442 352 V422 Q442 442 422 442 H352"/><path d="M160 442 H90 Q70 442 70 422 V352"/></g><ellipse cx="256" cy="290" rx="150" ry="140" fill="url(#body)"/>${sprout(256, 156, .75)}${F(128, 214, .82, { look: [0, -6] })}<rect x="96" y="300" width="320" height="8" rx="4" fill="#E9FA7A" opacity=".9"/><rect x="96" y="292" width="320" height="24" rx="12" fill="#E9FA7A" opacity=".18"/>`) },
+];
+
+let sel = null;
+const grid = document.getElementById('grid'), home = document.getElementById('home'), bar = document.getElementById('bar');
+ICONS.forEach((ic, i) => {
+  const c = document.createElement('button');
+  c.className = 'card'; c.type = 'button'; c.dataset.i = i;
+  c.innerHTML = `<div class="row"><div class="big">${ic.s}</div><div class="smalls"><div class="s64">${ic.s}</div><div class="s40">${ic.s}</div></div></div><div><span class="num">Seçenek ${i + 1}</span><b>${ic.name}</b><p>${ic.note}</p></div>`;
+  grid.appendChild(c);
+  const a = document.createElement('button');
+  a.className = 'app'; a.type = 'button'; a.dataset.i = i;
+  a.innerHTML = `<div class="ic">${ic.s}</div>${i + 1} · ${ic.name}`;
+  home.appendChild(a);
+});
+function pick(i) {
+  sel = i;
+  document.querySelectorAll('[data-i]').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+  bar.innerHTML = `Seçilen: <span>Seçenek ${i + 1} · ${ICONS[i].name}</span>`;
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-i]'); if (t) pick(+t.dataset.i); });
+</script>
+</body>
+</html>

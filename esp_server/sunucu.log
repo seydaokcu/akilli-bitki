@@ -1,0 +1,15 @@
+INFO:     Started server process [29908]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     192.168.137.221:50100 - "WebSocket /ws/cihaz" [accepted]
+INFO:     connection open
+2026-11-21 16:01:40,940 INFO WebSocket açıldı: 192.168.137.221
+2026-11-21 16:01:41,526 INFO Cihaz kaydedildi: kimlik=68094759B118 kod=D87V9NY ip=192.168.137.221
+2026-11-21 16:04:01,007 INFO Cihaz ayrıldı: 68094759B118
+INFO:     192.168.137.221:54677 - "WebSocket /ws/cihaz" [accepted]
+INFO:     connection open
+2026-11-21 16:06:47,352 INFO WebSocket açıldı: 192.168.137.221
+2026-11-21 16:06:47,601 INFO Cihaz kaydedildi: kimlik=68094759B118 kod=VZJN4XX ip=192.168.137.221
+2026-11-21 16:09:41,079 INFO Eşleşme doğrulandı: 68094759B118
+2026-11-21 16:32:26,859 INFO Blink komutu -> 68094759B118 (5 kez)

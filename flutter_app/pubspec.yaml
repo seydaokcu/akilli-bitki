@@ -1,0 +1,113 @@
+name: akilli_bitki_app
+description: Yapay Zekâ ve IoT Tabanlı Akıllı Bitki Bakım ve Sulama Sistemi
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  image: ^4.2.0
+
+
+
+  cupertino_icons: ^1.0.8
+
+  # Durum yönetimi
+  provider: ^6.1.2
+
+  # Görsel seçme
+  image_picker: ^1.1.2
+
+  # HTTP istekleri
+  http: ^1.2.2
+
+  # Grafikler
+  fl_chart: ^0.68.0
+
+  # Yerel kayıt
+  shared_preferences: ^2.3.2
+
+  # Tarih formatlama
+  intl: ^0.19.0
+
+  # İzinler
+  permission_handler: ^11.3.1
+
+  # Bildirimler
+  flutter_local_notifications: ^17.2.3
+
+  # SQLite
+  sqflite: ^2.3.3+1
+  path: ^1.9.0
+
+  # Geçici dosya dizinleri
+  path_provider: ^2.1.6
+
+  # Resim önbellekleme
+ 
+
+  # Animasyonlar
+  lottie: ^3.1.2
+
+  # Kart animasyonları
+  flutter_staggered_animations: ^1.1.1
+
+  # Nem göstergesi
+  gauge_indicator: ^0.4.3
+  firebase_core: ^4.15.0
+  firebase_auth: ^6.7.0
+  cloud_firestore: ^6.10.0
+  google_sign_in: ^6.2.2
+  path_drawing: ^1.0.1
+  flutter_svg: ^2.3.0
+  camera: ^0.12.1
+  timezone: ^0.9.4
+  speech_to_text: ^7.5.0
+  flutter_tts: ^4.2.5
+  home_widget: ^0.10.0
+  firebase_database: ^12.6.1
+  geolocator: ^14.1.2
+  geocoding: ^5.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/acilis/
+    - assets/ana/
+    - assets/takvim/
+    - assets/illustrations/
+    - assets/esp/
+
+  fonts:
+    # Seçenek 1 tasarımı: tüm metinler Plus Jakarta Sans
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
+    - family: GlyphFallback
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols-Regular.ttf

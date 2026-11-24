@@ -1,0 +1,20 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "europe-west3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Akıllı Bitki",
+        "supportEmail": "erdemk2330@gmail.com"
+      }
+    }
+  },
+  "database": {
+    "rules": "database.rules.json"
+  }
+}

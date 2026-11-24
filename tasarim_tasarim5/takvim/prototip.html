@@ -1,0 +1,487 @@
+<title>Leafy Bitki Takvimi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Düzen: solda gerçek boyutlu telefon (390 birim, ölçeklenir), sağda test paneli; dar ekranda alt alta. */
+:root {
+  --bg: #EEF3EC;
+  --panel: #FFFFFF;
+  --fg: #1B2133;
+  --muted: #5E6578;
+  --line: #DCE3D8;
+  --accent: #2F7A33;
+  --accent-soft: #E3F0DA;
+  --warn: #D9542E;
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  /* telefon içi (uygulama ekranı, temadan bağımsız) */
+  --navy: #0F1438;
+  --krem: #FEF7E8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151A17; --panel: #1E2420; --fg: #E8EDE6; --muted: #A3AC9F; --line: #2E3631;
+    --accent: #7CC46A; --accent-soft: #263A22; --warn: #F08A5D; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151A17; --panel: #1E2420; --fg: #E8EDE6; --muted: #A3AC9F; --line: #2E3631;
+  --accent: #7CC46A; --accent-soft: #263A22; --warn: #F08A5D; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+}
+.sahne { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; max-width: 1040px; margin: 0 auto; }
+.telefon-dis { flex: 0 0 auto; width: min(390px, 100%); }
+.telefon {
+  position: relative; width: 100%; aspect-ratio: 390 / 844; border-radius: 46px; overflow: hidden;
+  box-shadow: 0 0 0 10px #12161F, 0 24px 60px rgba(16, 24, 40, .28); background: #A2D7FE;
+  margin: 10px 0;
+}
+.olcek { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; }
+.kaydir { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.kaydir::-webkit-scrollbar { display: none; }
+.icerik { position: relative; width: 390px; font-family: var(--font); color: var(--navy); }
+.abs { position: absolute; }
+.gok { position: absolute; inset: 0; }
+.durum { left: 30px; top: 16px; font-weight: 700; font-size: 15px; }
+.durum-sag { right: 28px; top: 18px; display: flex; gap: 6px; align-items: center; }
+.btn-geri { left: 22px; top: 61px; width: 45px; height: 45px; border-radius: 13px; background: rgba(255,255,255,.35); border: 0; display: grid; place-items: center; cursor: pointer; }
+.baslik { left: 80px; right: 80px; top: 69px; text-align: center; font-size: 22px; font-weight: 800; }
+.btn-menu { left: 327px; top: 62px; width: 44px; height: 44px; border: 0; background: none; display: flex; gap: 4.5px; align-items: center; justify-content: center; cursor: pointer; border-radius: 22px; }
+.btn-menu i { width: 6.4px; height: 6.4px; border-radius: 50%; background: var(--navy); display: block; }
+.ay { left: 82px; top: 125px; width: 226px; height: 46px; border-radius: 23px; background: rgba(255,255,255,.33); display: flex; align-items: center; }
+.ay button { width: 46px; height: 46px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; border-radius: 23px; }
+.ay span { flex: 1; text-align: center; font-size: 25px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gunad { top: 194px; text-align: center; font-size: 14px; font-weight: 500; color: #3A4060; }
+.yuz { pointer-events: none; }
+.bos { border-radius: 50%; background: rgba(255,255,255,.32); }
+.tarih { font-size: 12.5px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; color: #2A2F45; }
+.tarih.soluk { color: #7F8AA6; }
+.bugun { display: inline-block; width: 38px; height: 18px; border-radius: 9px; background: #1F7A3C; color: #fff; font-weight: 800; }
+.hucre { border: 0; background: none; cursor: pointer; border-radius: 16px; }
+.hucre:focus-visible, button:focus-visible { outline: 3px solid #FFD54A; outline-offset: 2px; }
+.yuz-img { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.yuz-img.yeni { animation: zipla .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes zipla { 0% { transform: scale(.6) } 100% { transform: scale(1) } }
+.balon { left: 44px; width: 182px; font-size: 16px; font-weight: 500; line-height: 22px; color: #1C2036; white-space: pre-line; }
+.balon.kizgin { color: #B3261E; font-weight: 700; }
+.cayir { left: 0; width: 390px; height: 318px; }
+.cayir img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .4s; }
+.leafy-titre { animation: titre .45s linear 2; }
+@keyframes titre { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }
+/* alt sayfa */
+.perde { position: absolute; inset: 0; background: rgba(15,20,40,.38); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.perde.acik { opacity: 1; pointer-events: auto; }
+.sayfa { position: absolute; left: 0; right: 0; bottom: 0; background: var(--krem); border-radius: 28px 28px 0 0; padding: 10px 20px 26px; transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.9,.3,1); max-height: 78%; overflow-y: auto; font-family: var(--font); color: var(--navy); }
+.sayfa.acik { transform: none; }
+.tutamak { width: 36px; height: 4px; border-radius: 2px; background: #CFC8B6; margin: 4px auto 12px; }
+.s-ust { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.s-ust img, .s-ust .s-bos { width: 56px; height: 56px; }
+.s-bos { display: grid; place-items: center; } .s-bos i { width: 36px; height: 36px; border-radius: 50%; background: #DCEAF8; }
+.s-ust b { font-size: 18px; font-weight: 800; display: block; }
+.s-ust small { font-size: 13.5px; font-weight: 500; color: #6B7088; }
+.is { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px; padding: 10px 12px; margin-bottom: 8px; }
+.is .ik { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; }
+.is .ik.su { background: #E3EFFB; } .is .ik.yap { background: #E6F1DF; }
+.is .m { flex: 1; min-width: 0; }
+.is .m b { display: block; font-size: 14.5px; font-weight: 700; }
+.is .m b.ustu { text-decoration: line-through; color: #8C92A6; }
+.is .m small { font-size: 12.5px; font-weight: 500; color: #7A7F93; }
+.is .m small.gec { color: #D9822B; }
+.tik { width: 30px; height: 30px; border-radius: 9px; border: 2px solid #B9BDCB; background: #fff; cursor: pointer; display: grid; place-items: center; }
+.tik.ok { background: #1F7A3C; border-color: #1F7A3C; cursor: default; }
+.yaptim { border: 0; background: #EFF5E6; color: #1F7A3C; font: 700 13px var(--font); padding: 8px 12px; border-radius: 17px; cursor: pointer; white-space: nowrap; }
+.planli { font-size: 13px; font-weight: 600; color: #8A8FA3; }
+.ipucu { font-size: 12.5px; font-weight: 500; color: #8A8FA3; margin-top: 4px; }
+.yok { background: #fff; border-radius: 18px; padding: 20px; text-align: center; font-weight: 600; color: #6B7088; }
+.lejant { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.lejant div { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.lejant img, .lejant .lb { width: 44px; height: 44px; flex: 0 0 auto; }
+.lb { display: grid; place-items: center; } .lb i { width: 28px; height: 28px; border-radius: 50%; background: #DCEAF8; }
+/* bildirim */
+.bildirim { position: absolute; left: 10px; right: 10px; top: 10px; background: rgba(255,255,255,.96); border-radius: 22px; padding: 12px 14px; display: flex; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.2); transform: translateY(-130%); transition: transform .35s cubic-bezier(.2,.9,.3,1); font-family: var(--font); color: var(--navy); z-index: 5; }
+.bildirim.acik { transform: none; }
+.bildirim .app { width: 38px; height: 38px; border-radius: 10px; background: #B6E61F; display: grid; place-items: center; flex: 0 0 auto; }
+.bildirim b { font-size: 14px; display: block; } .bildirim small { font-size: 13px; color: #4A5068; display: block; } .bildirim em { font-style: normal; font-size: 11px; color: #8A8FA3; }
+/* panel */
+.panel { flex: 1 1 340px; min-width: 0; max-width: 520px; display: grid; gap: 16px; }
+.kart { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+.panel h1 { font-size: 24px; margin: 0 0 4px; text-wrap: balance; }
+.panel h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: .02em; }
+.panel p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+.tarih-kutu { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 14px; }
+.tarih-kutu strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.tarih-kutu span { color: var(--muted); font-size: 13px; }
+.dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+.dugmeler button { font: 700 14px var(--font); border-radius: 12px; padding: 10px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+.dugmeler button.ana { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .dugmeler button.ana { color: #0F1A0E; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dugmeler button.ana { color: #0F1A0E; } }
+.mesaj { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--accent); min-height: 20px; }
+.mesaj.uyari { color: var(--warn); }
+.kurallar { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.kurallar b { color: var(--fg); }
+.yuzler { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px 10px; }
+.yuzler div { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.yuzler img { width: 40px; height: 40px; border-radius: 50%; background: #A2D7FE; }
+.yuzler .yb { width: 40px; height: 40px; border-radius: 50%; background: #A2D7FE; display: grid; place-items: center; } .yuzler .yb i { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.5); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="sahne">
+  <div class="telefon-dis">
+    <div class="telefon" id="telefon">
+      <div class="olcek" id="olcek">
+        <div class="kaydir" id="kaydir"><div class="icerik" id="icerik"></div></div>
+        <div class="perde" id="perde"></div>
+        <div class="sayfa" id="sayfa" role="dialog" aria-modal="true" aria-label="Gün ayrıntısı"></div>
+        <div class="bildirim" id="bildirim" role="status">
+          <div class="app"><img src="img/filiz.webp" alt="" width="20" height="22"></div>
+          <div><b id="bil-b"></b><small id="bil-s"></small><em>Akıllı Bitki · şimdi</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Test paneli">
+    <div class="kart">
+      <h1>Bitki Takvimim · test</h1>
+      <p>Takvim referans ekranın birebir kopyası. Bir güne dokun, görevleri tikle; günü bitirip görev kaçırınca ne olduğunu gör.</p>
+      <div class="tarih-kutu"><strong id="p-tarih"></strong><span id="p-gorev"></span></div>
+      <div class="dugmeler">
+        <button class="ana" id="b-bitir" type="button">Günü bitir, yarına geç</button>
+        <button id="b-aksam" type="button">Saat 20:00 bildirimi</button>
+        <button id="b-bugun" type="button">Bugünü aç</button>
+        <button id="b-sifirla" type="button">Baştan başla</button>
+      </div>
+      <div class="mesaj" id="mesaj" aria-live="polite"></div>
+    </div>
+    <div class="kart">
+      <h2>Kurallar</h2>
+      <ul class="kurallar">
+        <li><b>Görevleri uygulama verir:</b> sulama aralığından sulama, ayda bir gübre. Kullanıcı yazmaz, tikler.</li>
+        <li><b>Görev yapılmazsa</b> o gün <b>kızgın yüz</b> olur, görev ertesi güne taşınır ve Leafy kızar.</li>
+        <li><b>Geç yapılırsa</b> (dünden kalan görev tamamlanınca) o gün <b>uykulu yüz</b> olur.</li>
+        <li>Geçmiş bir günü <b>“Aslında yaptım”</b> ile düzeltebilirsin; gün yeniden güler.</li>
+        <li>Akşam 20:00’de yapılmamış görev varsa bildirim gelir.</li>
+      </ul>
+    </div>
+    <div class="kart">
+      <h2>Günlerin yüzleri</h2>
+      <div class="yuzler" id="p-yuzler"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  const KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  const YUZ = {
+    elma: 'Tüm bakımlar yapıldı', gulen: 'Bugünün görevleri bekliyor', mavi: 'Sulandı', papatya: 'Gübre verildi',
+    bulut: 'Budama ya da saksı değişimi', gunes: 'Fotoğraf eklendi', yaprak: 'Not eklendi', sakin: 'Sakin gün, iş yoktu',
+    pembe: 'Tedavi sürüyor', uykulu: 'Görev geç yapıldı', kizgin: 'Görev yapılmadı', bos: 'Henüz gelmedi',
+  };
+  const ETIKET = { water: 'Sulandı', fertilize: 'Gübrelendi', prune: 'Budandı', repot: 'Saksı değiştirildi', photo: 'Fotoğraf eklendi', note: 'Not alındı' };
+
+  const D = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
+  const parca = n => { const t = new Date(n * 864e5); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+  const haftaGunu = n => ((new Date(n * 864e5).getUTCDay() + 6) % 7) + 1;
+
+  // Örnek veri: üç bitki, Ekim 2026 bakım günlüğü (bugün 17 Ekim).
+  const ORNEK = () => ({
+    bugun: D(2026, 10, 17),
+    bitkiler: [
+      { id: 'm', ad: 'Monstera', bel: "Monstera'yı", aralik: 3, eklendi: D(2026, 9, 1), gubre: D(2026, 9, 20) },
+      { id: 'p', ad: 'Pothos', bel: "Pothos'u", aralik: 5, eklendi: D(2026, 9, 1), gubre: D(2026, 9, 25) },
+      { id: 'k', ad: 'Kaktüs', bel: 'Kaktüsü', aralik: 10, eklendi: D(2026, 9, 1), gubre: D(2026, 10, 2) },
+    ],
+    log: [
+      ...[[9, 29], [10, 1], [10, 4], [10, 7], [10, 12], [10, 15]].map(([m, d]) => ({ p: 'm', t: 'water', g: D(2026, m, d) })),
+      ...[[9, 27], [10, 2], [10, 7], [10, 12]].map(([m, d]) => ({ p: 'p', t: 'water', g: D(2026, m, d) })),
+      ...[[9, 26], [10, 6]].map(([m, d]) => ({ p: 'k', t: 'water', g: D(2026, m, d) })),
+      { p: 'k', t: 'fertilize', g: D(2026, 10, 2) },
+      { p: 'm', t: 'note', g: D(2026, 10, 8) },
+      { p: 'p', t: 'prune', g: D(2026, 10, 9) },
+      { p: 'p', t: 'photo', g: D(2026, 10, 13) },
+    ],
+    tedavi: [{ p: 'p', bas: D(2026, 10, 12), son: D(2026, 10, 14) }],
+  });
+
+  let S = ORNEK();
+  let ay = parca(S.bugun).slice(0, 2);
+  let acikGun = null;
+
+  // ── bakım mantığı (Flutter'daki care_calendar ile aynı) ──
+  const sulamalar = p => S.log.filter(l => l.p === p.id && l.t === 'water').map(l => l.g);
+  const yapildiMi = (p, t, g) => S.log.some(l => l.p === p.id && l.t === t && l.g === g);
+  function geciktiMi(p, g) {
+    if (g < p.eklendi || yapildiMi(p, 'water', g)) return false;
+    const once = sulamalar(p).filter(s => s < g);
+    const taban = once.length ? Math.max(...once) : p.eklendi;
+    return g - taban >= p.aralik;
+  }
+  function gubreGunu(p) {
+    const son = Math.max(p.gubre, ...S.log.filter(l => l.p === p.id && l.t === 'fertilize').map(l => l.g));
+    return Math.max(son + 30, S.bugun);
+  }
+  function bugunGorevleri() {
+    const g = S.bugun, out = [];
+    for (const p of S.bitkiler) {
+      const sulandi = yapildiMi(p, 'water', g);
+      if (sulandi || geciktiMi(p, g)) out.push({ p, t: 'water', bitti: sulandi, tasindi: geciktiMi(p, g - 1) });
+      const fg = S.log.filter(l => l.p === p.id && l.t === 'fertilize' && l.g === g).length;
+      if (fg || gubreGunu(p) === g) out.push({ p, t: 'fertilize', bitti: !!fg, tasindi: false });
+    }
+    return out;
+  }
+  function planli(g) {
+    const out = [];
+    for (const p of S.bitkiler) {
+      const once = sulamalar(p).filter(s => s <= S.bugun);
+      const taban = once.length ? Math.max(...once) : p.eklendi;
+      let s = taban + p.aralik;
+      if (s <= S.bugun) s = S.bugun + p.aralik;
+      for (; s <= g; s += p.aralik) if (s === g) out.push({ p, t: 'water' });
+      if (gubreGunu(p) === g) out.push({ p, t: 'fertilize' });
+    }
+    return out;
+  }
+  function ozet(g) {
+    const o = { var: S.bitkiler.some(p => p.eklendi <= g), yapilan: new Set(), geciken: [], gec: false, tedavi: false };
+    for (const l of S.log) if (l.g === g) o.yapilan.add(l.t);
+    for (const p of S.bitkiler) {
+      if (g < S.bugun && geciktiMi(p, g)) o.geciken.push(p);
+      if (yapildiMi(p, 'water', g) && geciktiMi(p, g - 1)) o.gec = true;
+    }
+    o.tedavi = S.tedavi.some(t => g >= t.bas && g <= t.son);
+    return o;
+  }
+  function tur(k) {
+    if (k.size >= 2) return 'elma';
+    const t = [...k][0];
+    return { water: 'mavi', fertilize: 'papatya', prune: 'bulut', repot: 'bulut', photo: 'gunes', note: 'yaprak' }[t] || 'elma';
+  }
+  function yuzSec(g) {
+    const o = ozet(g);
+    if (!o.var || g > S.bugun) return 'bos';
+    if (g === S.bugun) {
+      const bek = bugunGorevleri().filter(x => !x.bitti).length;
+      if (bek) return o.yapilan.size ? tur(o.yapilan) : 'gulen';
+      if (o.yapilan.size) return 'elma';
+      return o.tedavi ? 'pembe' : 'sakin';
+    }
+    if (o.geciken.length) return 'kizgin';
+    if (o.gec) return 'uykulu';
+    if (o.yapilan.size) return tur(o.yapilan);
+    return o.tedavi ? 'pembe' : 'sakin';
+  }
+
+  // ── çizim ──
+  const ic = document.getElementById('icerik');
+  const KENAR = 11, SUTUN = (390 - 2 * KENAR) / 7, ILK = 258, SATIR = 102, CAP = 48, KUTU = CAP * 200 / 131, SAHNE_H = 318;
+  let oncekiYuz = {};
+
+  function balonVe() {
+    const [by, bm] = parca(S.bugun);
+    const buAy = ay[0] === by && ay[1] === bm;
+    const gunler = new Date(Date.UTC(ay[0], ay[1], 0)).getUTCDate();
+    let bakim = 0, kacan = 0;
+    for (let d = 1; d <= gunler; d++) {
+      const g = D(ay[0], ay[1], d);
+      if (g > S.bugun) break;
+      const o = ozet(g);
+      if (o.yapilan.size) bakim++;
+      if (o.geciken.length) kacan++;
+    }
+    if (buAy) {
+      const bek = bugunGorevleri().filter(x => !x.bitti);
+      const tas = bek.filter(x => x.tasindi);
+      if (tas.length) return { metin: `${tas[0].p.bel} dün sulamadın!\nHemen sulayalım mı?`, kizgin: true };
+      if (bek.length) return { metin: `Bugün ${bek.length} görevin var.\nBu ay ${bakim} gün bakım yaptın!`, kizgin: false };
+      return { metin: `Harika gidiyorsun!\nBu ay ${bakim} gün bakım yaptın!`, kizgin: false };
+    }
+    if (D(ay[0], ay[1], 1) > S.bugun) return { metin: 'Bu ayın bakımları planlı.\nZamanı gelince hatırlatırım!', kizgin: false };
+    if (!bakim) return { metin: 'Bu ay bakım kaydı yok.\nBu ay birlikte yapalım!', kizgin: false };
+    return kacan
+      ? { metin: `Bu ay ${bakim} gün bakım yaptın.\n${kacan} gün görev kaçtı.`, kizgin: false }
+      : { metin: `Harika bir aydı!\n${bakim} gün bakım yaptın!`, kizgin: false };
+  }
+
+  function ciz() {
+    const ilk = haftaGunu(D(ay[0], ay[1], 1));
+    const gunler = new Date(Date.UTC(ay[0], ay[1], 0)).getUTCDate();
+    const satirlar = Math.ceil((ilk - 1 + gunler) / 7);
+    const sahne = Math.max(626, ILK + (satirlar - 1) * SATIR + 62);
+    const H = Math.max(844, sahne + SAHNE_H);
+    const sahneY = H - SAHNE_H;
+    const [by, bm, bd] = parca(S.bugun);
+    const buAy = ay[0] === by && ay[1] === bm;
+    const gecmis = D(ay[0], ay[1], gunler) < S.bugun;
+    const st = y => Math.min(1, y / H);
+    const b = balonVe();
+    let h = `<div class="gok" style="background:linear-gradient(180deg,#77B4FF 0,#8DC6FB ${st(190) * 100}%,#98D6FF ${st(380) * 100}%,#A2D7FE ${st(615) * 100}%,#A2D7FE 100%)"></div>`;
+    h += `<div class="abs cayir" style="top:${sahneY}px"><img src="img/cayir.webp" alt="" style="opacity:${b.kizgin ? 0 : 1}"><img id="leafy-k" src="img/cayir_kizgin.webp" alt="" style="opacity:${b.kizgin ? 1 : 0}"></div>`;
+    h += `<div class="abs durum">9:41</div><div class="abs durum-sag" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#0F1438"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#0F1438"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#0F1438"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#0F1438"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 10.6 8.6a3.7 3.7 0 0 0-5.2 0L8 11.5ZM3.6 6.8a6.3 6.3 0 0 1 8.8 0l1.6-1.7a8.7 8.7 0 0 0-12 0l1.6 1.7Z" fill="#0F1438"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#0F1438"/><rect x="2" y="2" width="19" height="8" rx="2" fill="#0F1438"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#0F1438"/></svg></div>`;
+    h += `<button class="abs btn-geri" type="button" aria-label="Geri"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#0F1438" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    h += `<div class="abs baslik">Bitki Takvimim</div>`;
+    h += `<button class="abs btn-menu" type="button" id="menu" aria-label="Yüzlerin anlamı"><i></i><i></i><i></i></button>`;
+    const ok = d => `<svg width="10" height="16" viewBox="0 0 10 16"><path d="${d}" fill="none" stroke="#3B4A80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    h += `<div class="abs ay"><button type="button" id="onceki" aria-label="Önceki ay">${ok('M8 2 2 8l6 6')}</button><span>${ay[0]}.${String(ay[1]).padStart(2, '0')}</span><button type="button" id="sonraki" aria-label="Sonraki ay">${ok('M2 2l6 6-6 6')}</button></div>`;
+    KISA.forEach((k, i) => { h += `<div class="abs gunad" style="left:${KENAR + i * SUTUN}px;width:${SUTUN}px">${k}</div>`; });
+    const yeniYuz = {};
+    for (let d = 1; d <= gunler; d++) {
+      const g = D(ay[0], ay[1], d);
+      const i = ilk - 1 + d - 1;
+      const cx = KENAR + (i % 7 + .5) * SUTUN, cy = ILK + Math.floor(i / 7) * SATIR;
+      const y = yuzSec(g);
+      yeniYuz[g] = y;
+      const anim = oncekiYuz[g] && oncekiYuz[g] !== y ? ' yeni' : '';
+      h += y === 'bos'
+        ? `<div class="abs bos yuz" style="left:${cx - CAP / 2}px;top:${cy - CAP / 2}px;width:${CAP}px;height:${CAP}px"></div>`
+        : `<img class="abs yuz yuz-img${anim}" src="img/${y}.webp" alt="" style="left:${cx - KUTU / 2}px;top:${cy - KUTU / 2}px;width:${KUTU}px;height:${KUTU}px">`;
+      const bugunMu = buAy && d === bd;
+      const soluk = !gecmis && (!buAy || d > bd) && g > S.bugun;
+      h += `<div class="abs tarih${soluk ? ' soluk' : ''}" style="left:${cx - 22}px;top:${cy + 37}px;width:44px">${bugunMu ? `<span class="bugun">${d}</span>` : d}</div>`;
+      h += `<button class="abs hucre" type="button" data-g="${g}" aria-label="${d} ${AYLAR[ay[1] - 1]}, ${YUZ[y]}" style="left:${cx - SUTUN / 2}px;top:${cy - 40}px;width:${SUTUN}px;height:98px"></button>`;
+    }
+    h += `<div class="abs balon${b.kizgin ? ' kizgin' : ''}" style="top:${sahneY + 128}px">${b.metin}</div>`;
+    h += `<img class="abs" src="img/filiz.webp" alt="" style="left:46px;top:${sahneY + 177}px;width:17px;height:19px">`;
+    ic.style.height = H + 'px';
+    ic.innerHTML = h;
+    oncekiYuz = yeniYuz;
+    panel();
+  }
+
+  ic.addEventListener('click', e => {
+    const hb = e.target.closest('.hucre');
+    if (hb) return gunAc(+hb.dataset.g);
+    if (e.target.closest('#onceki')) { ay = ay[1] === 1 ? [ay[0] - 1, 12] : [ay[0], ay[1] - 1]; return ciz(); }
+    if (e.target.closest('#sonraki')) { ay = ay[1] === 12 ? [ay[0] + 1, 1] : [ay[0], ay[1] + 1]; return ciz(); }
+    if (e.target.closest('#menu')) return lejantAc();
+    if (e.target.closest('.btn-geri')) return mesaj('Geri düğmesi uygulamada ana sayfaya döner.');
+  });
+
+  // ── alt sayfa ──
+  const sayfa = document.getElementById('sayfa'), perde = document.getElementById('perde');
+  const ikon = su => su
+    ? '<svg width="18" height="20" viewBox="0 0 18 20"><path d="M9 1.5C6 5.6 3 8.9 3 12.6a6 6 0 0 0 12 0C15 8.9 12 5.6 9 1.5Z" fill="#3E8EDB"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 16c0-7 4-11 12-12-1 8-5 12-12 12Z" fill="#4E9A2E"/><path d="M4 16 11 9" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  const tikSvg = '<svg width="16" height="12" viewBox="0 0 16 12"><path d="M2 6.5 6 10l8-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const gorevAd = (p, t) => `${p.bel} ${t === 'water' ? 'sula' : 'gübrele'}`;
+
+  function satir({ su, baslik, alt, altGec, sag, ustu }) {
+    return `<div class="is"><div class="ik ${su ? 'su' : 'yap'}">${ikon(su)}</div><div class="m"><b class="${ustu ? 'ustu' : ''}">${baslik}</b><small class="${altGec ? 'gec' : ''}">${alt}</small></div>${sag}</div>`;
+  }
+
+  function gunAc(g) {
+    acikGun = g;
+    const [y, m, d] = parca(g);
+    const yz = yuzSec(g);
+    const bugun = g === S.bugun, gecmis = g < S.bugun;
+    let h = `<div class="tutamak"></div><div class="s-ust">${yz === 'bos' ? '<div class="s-bos"><i></i></div>' : `<img src="img/${yz}.webp" alt="">`}<div><b>${bugun ? `Bugün · ${d} ${AYLAR[m - 1]}` : `${d} ${AYLAR[m - 1]} ${GUNLER[haftaGunu(g) - 1]}`}</b><small>${YUZ[yz]}</small></div></div>`;
+    let satirlar = '', ipucu = '';
+    const yapilanlar = S.log.filter(l => l.g === g && !(bugun && (l.t === 'water' || l.t === 'fertilize')));
+    for (const l of yapilanlar) {
+      const p = S.bitkiler.find(x => x.id === l.p);
+      satirlar += satir({ su: l.t === 'water', baslik: `${p.ad} · ${ETIKET[l.t]}`, alt: 'Yapıldı', sag: `<span class="tik ok">${tikSvg}</span>`, ustu: true });
+    }
+    if (gecmis) {
+      for (const p of ozet(g).geciken) {
+        satirlar += satir({ su: true, baslik: `${p.bel} sula`, alt: 'Yapılmadı · ertesi güne taşındı', altGec: true, sag: `<button class="yaptim" type="button" data-yaptim="${p.id}">Aslında yaptım</button>` });
+        ipucu = 'Suladıysan işaretle, o gün yeniden güler.';
+      }
+    } else if (bugun) {
+      for (const x of bugunGorevleri()) {
+        satirlar += satir({
+          su: x.t === 'water', baslik: gorevAd(x.p, x.t), ustu: x.bitti,
+          alt: x.bitti ? 'Yapıldı' : (x.tasindi ? 'Dünden taşındı' : 'Bugün'), altGec: !x.bitti && x.tasindi,
+          sag: x.bitti ? `<span class="tik ok">${tikSvg}</span>` : `<button class="tik" type="button" aria-label="Yapıldı olarak işaretle" data-tik="${x.p.id}" data-t="${x.t}"></button>`,
+        });
+      }
+      if (bugunGorevleri().some(x => !x.bitti)) ipucu = 'Yapılmayan görevler ertesi güne taşınır, akşam 20:00’de hatırlatırım.';
+    } else {
+      for (const x of planli(g)) satirlar += satir({ su: x.t === 'water', baslik: gorevAd(x.p, x.t), alt: 'Planlı', sag: '<span class="planli">Planlı</span>' });
+    }
+    h += satirlar || '<div class="yok">Bu gün için görev yok</div>';
+    if (ipucu) h += `<div class="ipucu">${ipucu}</div>`;
+    sayfa.innerHTML = h;
+    sayfa.classList.add('acik'); perde.classList.add('acik');
+  }
+
+  function lejantAc() {
+    acikGun = null;
+    let h = '<div class="tutamak"></div><div class="s-ust"><div><b>Günlerin yüzleri</b><small>Görev yapılmayan gün kızar, görev ertesi güne taşınır.</small></div></div><div class="lejant">';
+    for (const [k, v] of Object.entries(YUZ)) h += `<div>${k === 'bos' ? '<span class="lb"><i></i></span>' : `<img src="img/${k}.webp" alt="">`}${v}</div>`;
+    sayfa.innerHTML = h + '</div>';
+    sayfa.classList.add('acik'); perde.classList.add('acik');
+  }
+
+  function kapat() { sayfa.classList.remove('acik'); perde.classList.remove('acik'); acikGun = null; }
+  perde.addEventListener('click', kapat);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') kapat(); });
+
+  sayfa.addEventListener('click', e => {
+    const t = e.target.closest('[data-tik]');
+    if (t) {
+      S.log.push({ p: t.dataset.tik, t: t.dataset.t, g: S.bugun });
+      const p = S.bitkiler.find(x => x.id === t.dataset.tik);
+      mesaj(`${gorevAd(p, t.dataset.t)} tamamlandı.`);
+    }
+    const y = e.target.closest('[data-yaptim]');
+    if (y) {
+      S.log.push({ p: y.dataset.yaptim, t: 'water', g: acikGun });
+      mesaj('Kayıt eklendi, o gün artık kızgın değil.');
+    }
+    if (t || y) { const g = acikGun; ciz(); gunAc(g); }
+  });
+
+  // ── panel ──
+  const mesajEl = document.getElementById('mesaj');
+  function mesaj(s, uyari) { mesajEl.textContent = s; mesajEl.classList.toggle('uyari', !!uyari); }
+  function panel() {
+    const [y, m, d] = parca(S.bugun);
+    document.getElementById('p-tarih').textContent = `${d} ${AYLAR[m - 1]} ${y}, ${GUNLER[haftaGunu(S.bugun) - 1]}`;
+    const bek = bugunGorevleri().filter(x => !x.bitti).length;
+    document.getElementById('p-gorev').textContent = bek ? `${bek} görev bekliyor` : 'Bugünün görevleri tamam';
+  }
+  document.getElementById('p-yuzler').innerHTML = Object.entries(YUZ).map(([k, v]) => `<div>${k === 'bos' ? '<span class="yb"><i></i></span>' : `<img src="img/${k}.webp" alt="">`}${v}</div>`).join('');
+
+  document.getElementById('b-bitir').addEventListener('click', () => {
+    kapat();
+    const kalan = bugunGorevleri().filter(x => !x.bitti);
+    S.bugun += 1;
+    ay = parca(S.bugun).slice(0, 2);
+    ciz();
+    const k = document.getElementById('kaydir'); k.scrollTo({ top: k.scrollHeight, behavior: 'smooth' });
+    mesaj(kalan.length ? `Gün bitti: ${kalan.length} görev yapılmadı. O gün kızgın yüz oldu, görevler bugüne taşındı.` : 'Gün bitti: bütün görevler yapılmıştı.', kalan.length > 0);
+  });
+  const bil = document.getElementById('bildirim');
+  let bilZ;
+  document.getElementById('b-aksam').addEventListener('click', () => {
+    const bek = bugunGorevleri().filter(x => !x.bitti);
+    if (!bek.length) return mesaj('Bugün yapılmamış görev yok, bildirim gönderilmez.');
+    document.getElementById('bil-b').textContent = bek.length === 1 ? 'Bugünün görevi bekliyor' : `Bugün ${bek.length} görev bekliyor`;
+    const su = bek.filter(x => x.t === 'water').map(x => x.p.ad);
+    document.getElementById('bil-s').textContent = su.length ? `${su.join(' ve ')} su bekliyor, gün bitmeden sulayalım.` : 'Bugünkü bakımları yapmayı unutma.';
+    bil.classList.add('acik'); clearTimeout(bilZ); bilZ = setTimeout(() => bil.classList.remove('acik'), 4500);
+    mesaj('Saat 20:00 bildirimi telefonda gösterildi.');
+  });
+  bil.addEventListener('click', () => { bil.classList.remove('acik'); gunAc(S.bugun); });
+  document.getElementById('b-bugun').addEventListener('click', () => { ay = parca(S.bugun).slice(0, 2); ciz(); gunAc(S.bugun); });
+  document.getElementById('b-sifirla').addEventListener('click', () => { kapat(); S = ORNEK(); ay = parca(S.bugun).slice(0, 2); oncekiYuz = {}; ciz(); mesaj('Örnek veriye dönüldü: 17 Ekim 2026.'); });
+
+  // telefon ölçeği
+  const tel = document.getElementById('telefon'), olcek = document.getElementById('olcek');
+  const boyut = () => { olcek.style.transform = `scale(${tel.clientWidth / 390})`; };
+  new ResizeObserver(boyut).observe(tel);
+  boyut();
+  ciz();
+})();
+</script>

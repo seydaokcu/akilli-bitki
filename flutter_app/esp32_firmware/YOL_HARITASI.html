@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pompa Testi Yol Haritası</title>
+</head>
+<body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: tek sütun, numaralı adımlar alt alta; her adımda "ne yapacaksın" ve "doğru gittiğini nasıl anlarsın".
+   Kodlar en altta sekmeli kutuda. */
+:root {
+  --bg: #F6F4EC;
+  --surface: #FFFFFF;
+  --fg: #15203A;
+  --muted: #5E6378;
+  --line: #E3DECF;
+  --accent: #5E9E12;
+  --accent-bg: #EEF7D9;
+  --warn: #B4561A;
+  --warn-bg: #FCEBDD;
+  --danger: #C2372D;
+  --danger-bg: #FBE3E0;
+  --code-bg: #F0EEE6;
+  --term: #0F1626;
+  --term-fg: #C9D1E0;
+  --hl: #B6E61F;
+  --pcb: #1E2B45;
+  --body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #12161F; --surface: #1A2030; --fg: #EDEFF5; --muted: #A2A8BB; --line: #2C3448; --accent: #A6D84A; --accent-bg: #23301A; --warn: #F0A06A; --warn-bg: #3A2618; --danger: #F08377; --danger-bg: #3B1E1B; --code-bg: #222A3B; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #12161F; --surface: #1A2030; --fg: #EDEFF5; --muted: #A2A8BB; --line: #2C3448; --accent: #A6D84A; --accent-bg: #23301A; --warn: #F0A06A; --warn-bg: #3A2618; --danger: #F08377; --danger-bg: #3B1E1B; --code-bg: #222A3B; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.65; margin: 0; }
+.wrap { max-width: 780px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; text-wrap: balance; font-weight: 800; }
+h2 { font-size: 22px; line-height: 1.3; margin: 0; font-weight: 800; text-wrap: balance; }
+p { margin: 0 0 12px; }
+.lead { font-size: 18px; color: var(--muted); }
+.eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: 2px 6px; border-radius: 6px; }
+ul, ol { padding-left: 22px; margin: 0 0 12px; }
+li { margin-bottom: 6px; }
+.not { border-radius: 14px; padding: 14px 16px; margin: 16px 0; font-size: 15px; }
+.not b { font-weight: 800; }
+.not.iyi { background: var(--accent-bg); }
+.not.dikkat { background: var(--warn-bg); }
+.not.tehlike { background: var(--danger-bg); }
+
+.ozet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 24px 0 8px; }
+@media (max-width: 600px) { .ozet { grid-template-columns: minmax(0, 1fr); } }
+.ozet div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.ozet b { display: block; font-size: 15px; }
+.ozet span { font-size: 13.5px; color: var(--muted); line-height: 1.5; display: block; margin-top: 2px; }
+
+.adim { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; margin: 18px 0; display: grid; gap: 10px; }
+.adim-ust { display: flex; gap: 14px; align-items: center; }
+.no { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--fg); color: var(--bg); font-weight: 800; font-size: 17px; display: grid; place-items: center; }
+.adim-ust small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kontrol { background: var(--accent-bg); border-radius: 12px; padding: 10px 14px; font-size: 14.5px; }
+.kontrol b { font-weight: 800; }
+.term { background: var(--term); color: var(--term-fg); border-radius: 12px; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; margin: 0; }
+.term .hl { color: #0F1626; background: var(--hl); border-radius: 3px; padding: 0 3px; font-weight: 700; }
+.term .dim { color: #7D879C; }
+
+.cizim { overflow-x: auto; }
+.cizim svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.svgt { font-family: var(--body); }
+
+.kodlar { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 12px 0; }
+.sekmeler { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; background: var(--code-bg); }
+.sekmeler button { font: inherit; font-size: 13px; font-weight: 700; border: 0; border-radius: 10px; padding: 7px 12px; cursor: pointer; background: transparent; color: var(--muted); }
+.sekmeler button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.sekmeler button:focus-visible, .kopyala:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kod-ust { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.kod-ust b { font-family: var(--mono); color: var(--fg); }
+.kopyala { font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; background: var(--fg); color: var(--bg); }
+.kodlar pre { margin: 0; padding: 14px 16px; overflow: auto; max-height: 460px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+.tablo { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 480px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 800; }
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Akıllı Bitki · donanım</div>
+  <h1>Pompa testi yol haritası</h1>
+  <p class="lead">Kartına yeni bir program yükleyip pompayı Erdem’in telefonundan, internet üzerinden açıp kapatacağız. Kablolara dokunmuyorsun; her şey senin kartındaki mevcut bağlantıyla çalışıyor. Toplam yarım saat kadar sürer.</p>
+
+  <div class="ozet">
+    <div><b>Senin işin</b><span>Programı yüklemek, kartı Wi-Fi’a bağlamak, iki bilgiyi Erdem’e göndermek.</span></div>
+    <div><b>Erdem’in işi</b><span>O iki bilgiyi uygulamaya girip pompayı açıp kapatmak.</span></div>
+    <div><b>Sonunda</b><span>Kendi programını geri yüklersin; kart aldığın gibi olur.</span></div>
+  </div>
+
+  <div class="not tehlike"><b>Bu kartta yalnız <code>pompa_testi</code> programını kullan.</b> Klasördeki <code>akilli_bitki</code> programı başka bir kablo düzeni için yazıldı; senin kartında açılır açılmaz pompayı çalıştırabilir.</div>
+
+  <!-- 0 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">0</span><div><small>5 dakika · hazırlık</small><h2>Önce mevcut programınla pompayı dene</h2></div></div>
+    <p>Kartındaki programı değiştirmeden kartı çalıştır. Röleler sırayla tıklamalı, pompa 5’er saniye dönmeli. Bu, kabloların doğru olduğunu gösterir; yeni program da aynı kabloları aynı şekilde kullanacak.</p>
+    <div class="cizim"><svg viewBox="0 0 620 220" role="img" aria-label="Bağlantı: ESP32'nin GPIO26 pini pompa rölesine, GPIO27 vana 1 rölesine, GPIO14 vana 2 rölesine gider; pompa ve vanalar kendi güç kaynağından röle üzerinden beslenir.">
+      <rect x="20" y="40" width="170" height="140" rx="14" fill="#1E2B45"/>
+      <rect x="36" y="56" width="62" height="56" rx="4" fill="#C9CED8"/>
+      <text class="svgt" x="67" y="88" text-anchor="middle" font-size="10" font-weight="800" fill="#4A5068">ESP32</text>
+      <g class="svgt" font-size="12" font-weight="700" fill="#DDE3F0"><text x="178" y="82" text-anchor="end">GPIO26</text><text x="178" y="116" text-anchor="end">GPIO27</text><text x="178" y="150" text-anchor="end">GPIO14</text></g>
+      <g fill="#D8B45A"><circle cx="190" cy="78" r="5"/><circle cx="190" cy="112" r="5"/><circle cx="190" cy="146" r="5"/></g>
+      <g stroke-width="3.5" fill="none"><path d="M195 78H300" stroke="#8A5BC4"/><path d="M195 112H300" stroke="#4E9A2E"/><path d="M195 146H300" stroke="#2F7FC0"/></g>
+      <rect x="300" y="50" width="130" height="120" rx="12" fill="#2F6FB5"/>
+      <g class="svgt" font-size="11.5" font-weight="700" fill="#fff"><text x="314" y="82">IN1 · pompa</text><text x="314" y="116">IN2 · vana 1</text><text x="314" y="150">IN3 · vana 2</text></g>
+      <text class="svgt" x="365" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">Röle (HIGH ile çeker)</text>
+      <path d="M430 110H500" stroke="#E07B30" stroke-width="3" stroke-dasharray="7 5"/>
+      <rect x="500" y="70" width="104" height="80" rx="12" fill="#FCEBDD" stroke="#E07B30" stroke-width="2"/>
+      <text class="svgt" x="552" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="#15203A">Pompa ve</text>
+      <text class="svgt" x="552" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#15203A">vanalar</text>
+      <text class="svgt" x="552" y="168" text-anchor="middle" font-size="11" fill="currentColor">kendi güç kaynağı</text>
+      <text class="svgt" x="105" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">kablolar aynen kalsın</text>
+    </svg></div>
+    <div class="kontrol"><b>Doğru gidiyor:</b> röleler tıklıyor ve pompa dönüyor. Dönmüyorsa önce bunu çöz; yeni program da dönmez.</div>
+  </section>
+
+  <!-- 1 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">1</span><div><small>10 dakika · bir kez</small><h2>Arduino IDE’yi hazırla</h2></div></div>
+    <ol>
+      <li><b>Tools → Board → Boards Manager</b>: “esp32” ara, <b>esp32 by Espressif Systems</b>’i kur.</li>
+      <li><b>Tools → Manage Libraries</b>: <b>WiFiManager</b> (tzapu) ve <b>ArduinoJson</b> (Benoit Blanchon) kur.</li>
+      <li><b>Tools → Board</b>: <b>ESP32 Dev Module</b>.</li>
+      <li>Kartı USB ile tak, <b>Tools → Port</b>’tan beliren portu seç (örneğin COM3).</li>
+    </ol>
+    <div class="kontrol"><b>Doğru gidiyor:</b> Port menüsünde kartın portu görünüyor. Görünmüyorsa kablo yalnız şarj ediyordur; başka kablo dene.</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">2</span><div><small>3 dakika</small><h2>Programı hazırla</h2></div></div>
+    <ol>
+      <li>Bilgisayarında <code>pompa_testi</code> adında bir klasör aç. <b>Klasörün adı tam olarak bu olmalı.</b></li>
+      <li>İçine iki dosya koy: <code>pompa_testi.ino</code> ve <code>config.h</code>. İkisinin de tam hâli en alttaki “Kodlar” bölümünde; <b>Kopyala</b> ile al, Not Defteri’ne yapıştırıp bu adlarla kaydet.</li>
+      <li>Arduino IDE’de <b>File → Open</b> ile <code>pompa_testi.ino</code>’yu aç. Üstte iki sekme görmelisin.</li>
+    </ol>
+    <p>Kendi programını kaybetmemek için onu da <code>arkadas_role_testi</code> adıyla Kodlar bölümünde bıraktık; zaten bu sayfada duruyor.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">3</span><div><small>2 dakika</small><h2>Yükle</h2></div></div>
+    <p>Sol üstteki <b>→ (Upload)</b> düğmesine bas. Altta açılan Output penceresinde yükleme başında kartın kimliği yazar:</p>
+<pre class="term"><span class="dim">Connecting....</span>
+Chip is ESP32-D0WD-V3 (revision v3.1)
+MAC: <span class="hl">24:6f:28:a1:b2:c3</span>
+<span class="dim">Writing at 0x00010000... (100 %)
+Hard resetting via RTS pin...</span></pre>
+    <div class="kontrol"><b>Doğru gidiyor:</b> “Hard resetting” yazdı. “Connecting…” takılırsa kartın <b>BOOT</b> düğmesine basılı tut, ilerleyince bırak.</div>
+  </section>
+
+  <!-- 4 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">4</span><div><small>3 dakika</small><h2>Kartı Wi-Fi’a bağla</h2></div></div>
+    <ol>
+      <li>Sağ üstteki büyüteçle <b>Serial Monitor</b>’ü aç, sağ alttan hızı <b>115200</b> yap.</li>
+      <li>Telefonunun Wi-Fi listesinde <b>AkilliBitki-XXXX</b> ağına bağlan.</li>
+      <li>Açılan sayfada (açılmazsa tarayıcıya <code>192.168.4.1</code> yaz) <b>Configure WiFi</b>’a dokun, evinin Wi-Fi’ını seç, şifresini gir, <b>Save</b>.</li>
+    </ol>
+    <div class="not dikkat"><b>ESP32 yalnız 2,4 GHz Wi-Fi’ı görür.</b> Modemin adı “…_5G” olan ağını listede bulamazsın; 2,4 GHz olanı seç. Hiçbiri görünmüyorsa telefonundan bir hotspot açıp onu seçebilirsin.</div>
+    <div class="kontrol"><b>Doğru gidiyor:</b> Serial Monitor’de sırayla <code>Baglandi: 192.168.x.x</code> ve <code>Cihaz buluta kaydedildi.</code> yazdı.</div>
+  </section>
+
+  <!-- 5 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">5</span><div><small>1 dakika</small><h2>İki bilgiyi Erdem’e gönder</h2></div></div>
+    <p>Serial Monitor’de “Cihaz buluta kaydedildi.” satırının hemen altında şu kutu var. Bu iki satırı (ya da ekranın fotoğrafını) Erdem’e gönder:</p>
+<pre class="term">========================================
+ Akilli Bitki - pompa testi
+ Cihaz kimligi : <span class="hl">246F28A1B2C3</span>
+ Eslesme kodu  : <span class="hl">K7QM4XRP</span>
+========================================</pre>
+    <p>Kutuyu kaçırdıysan kartın <b>EN</b> düğmesine bir kez bas; kart yeniden başlar ve kutuyu tekrar yazar. Kod her açılışta aynıdır.</p>
+    <div class="not dikkat"><b>Eşleşme kodunu yalnız Erdem’le paylaş.</b> Kodu bilen, karta ilk sahip çıkan olur.</div>
+  </section>
+
+  <!-- 6 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">6</span><div><small>5 dakika · Erdem’le birlikte</small><h2>Pompayı telefondan dene</h2></div></div>
+    <p>Erdem uygulamada kartı ekleyip “Pompayı aç”a basacak. Sen Serial Monitor’e ve pompaya bak:</p>
+<pre class="term">Komut geldi: pompa on
+<span class="hl">&gt;&gt;&gt; POMPA ACILDI (GPIO26 = HIGH)</span>
+<span class="dim">... en fazla 60 saniye sonra ya da Erdem kapatınca:</span>
+Komut geldi: pompa off
+<span class="hl">&gt;&gt;&gt; POMPA KAPANDI (GPIO26 = LOW)</span></pre>
+    <ul>
+      <li>Basıştan en fazla <b>2–3 saniye</b> sonra pompa rölesi tıklar ve pompa döner.</li>
+      <li>Pompa en fazla <b>60 saniye</b> açık kalır; sonra kart onu kendisi kapatır.</li>
+      <li>Bu testte vanalar kapalı kalır, yalnız pompa çalışır. Senin pompan çıkışı kapalıyken çalışmayı sevmiyorsa <code>pompa_testi.ino</code>’da <code>POMPA_ILE_VANA = 0</code> satırını <code>1</code> yap: pompa 1. vanayla birlikte açılır.</li>
+    </ul>
+    <div class="not dikkat"><b>İlk denemede hortumu boş bir kovaya koy.</b></div>
+    <div class="kontrol"><b>Bitti:</b> Erdem’in telefonundan basınca pompa döndü ve kapattığında durdu.</div>
+  </section>
+
+  <!-- 7 -->
+  <section class="adim">
+    <div class="adim-ust"><span class="no">7</span><div><small>3 dakika</small><h2>Kartını eski hâline getir</h2></div></div>
+    <ol>
+      <li>Erdem uygulamadan <b>Cihazı kaldır</b> desin.</li>
+      <li>Wi-Fi şifreni karttan sil: kartı <b>BOOT</b> düğmesine basılı tutarak USB’ye tak, 3 saniye bekle. Serial Monitor’de <code>Wi-Fi ayarlari silindi.</code></li>
+      <li><code>arkadas_role_testi</code> klasörünü aç (Kodlar bölümünde), kendi programını yükle. Röleler yine 5’er saniyelik sırayla çalışır.</li>
+    </ol>
+  </section>
+
+  <h2 style="margin:40px 0 8px">Sorun çıkarsa</h2>
+  <div class="tablo"><table>
+    <thead><tr><th>Ne görüyorsun</th><th>Ne yapmalı</th></tr></thead>
+    <tbody>
+      <tr><td>Derlerken “WiFiManager.h: No such file”</td><td>1. adımdaki kütüphaneleri kur.</td></tr>
+      <tr><td>“config.h: No such file”</td><td><code>config.h</code>, <code>pompa_testi.ino</code> ile aynı klasörde olmalı.</td></tr>
+      <tr><td>Port yok</td><td>Başka bir USB kablo dene; olmazsa kartın USB çipine göre CP210x ya da CH340 sürücüsünü kur.</td></tr>
+      <tr><td>AkilliBitki ağı çıkmıyor</td><td>Kart daha önce bir Wi-Fi’a bağlandıysa onu dener. 3 dakika bekle ya da BOOT ile açıp ayarları sil.</td></tr>
+      <tr><td>“Firebase giris hatasi”</td><td>Kartın bağlandığı Wi-Fi internete çıkmıyor. Başka ağ ya da telefon hotspot’u dene.</td></tr>
+      <tr><td>“Kayit reddedildi”</td><td>Bu kart daha önce başka bir kodla kaydedilmiş. Erdem’e yaz; eski kaydı siler.</td></tr>
+      <tr><td>Komut geliyor ama pompa dönmüyor</td><td>Serial’da “POMPA ACILDI” varsa sorun kabloda ya da pompanın gücünde: 0. adıma dön.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 style="margin:40px 0 8px">Kodlar</h2>
+  <p>Her dosyanın tam hâli. Dosya adı ve klasörü sekmenin altında yazıyor.</p>
+  <div class="kodlar">
+    <div class="sekmeler" role="tablist" aria-label="Kod dosyaları">
+      <button type="button" role="tab" aria-selected="true" data-k="0">pompa_testi.ino</button>
+      <button type="button" role="tab" aria-selected="false" data-k="1">config.h</button>
+      <button type="button" role="tab" aria-selected="false" data-k="2">arkadas_role_testi.ino</button>
+      <button type="button" role="tab" aria-selected="false" data-k="3">cip_bilgisi.ino</button>
+    </div>
+    <div class="kod-ust"><span id="kodNot"></span><button type="button" class="kopyala" id="kopyala">Kopyala</button></div>
+    <pre id="kodAlan" tabindex="0"></pre>
+  </div>
+</div>
+
+<template id="k0">/*
+ * Akıllı Bitki - Pompa testi (arkadaşın kartı için)
+ *
+ * Yalnız pompayı uzaktan açıp kapatır. Sensör ve otomatik sulama yok; böylece
+ * sensörü olmayan kartta pompa kendiliğinden çalışmaz.
+ *
+ * Bağlantı (arkadaşın orijinal programıyla aynı):
+ *   Pompa rölesi  -&gt; GPIO26
+ *   Vana 1 rölesi -&gt; GPIO27  (bu testte kapalı tutulur)
+ *   Vana 2 rölesi -&gt; GPIO14  (bu testte kapalı tutulur)
+ *   Röleler HIGH sinyaliyle çeker.
+ *
+ * Kütüphaneler: WiFiManager (tzapu), ArduinoJson. Kart: &quot;ESP32 Dev Module&quot;.
+ *
+ * Akış:
+ *   Uygulama &quot;pompayı aç&quot; der -&gt; Firebase&#x27;de devices/{kimlik}/commands altına
+ *   {type: &quot;pump&quot;, action: &quot;on&quot;} yazılır -&gt; bu kart 2 sn&#x27;de bir oraya bakar -&gt;
+ *   komutu görünce GPIO26&#x27;yı HIGH yapar -&gt; röle çeker -&gt; pompa çalışır -&gt;
+ *   kart devices/{kimlik}/latest altına {pompa: true} yazar -&gt; uygulama görür.
+ *
+ * Arkadaşın programına dönmek için ../arkadas_role_testi klasöründekini yükle.
+ */
+
+#include &lt;WiFi.h&gt;
+#include &lt;WiFiClientSecure.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;Preferences.h&gt;
+#include &lt;WiFiManager.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;time.h&gt;
+#include &quot;config.h&quot;
+
+const int POMPA_ROLE = 26;
+const int VANA1_ROLE = 27;
+const int VANA2_ROLE = 14;
+const int BOOT_PIN   = 0;
+
+// Röleler HIGH sinyaliyle aktif oluyor (arkadaşın kodundaki gibi)
+const int ROLE_ACIK = HIGH;
+const int ROLE_KAPALI = LOW;
+
+// Pompa açıkken hangi vananın da açılacağı: 0 = hiçbiri (yalnız pompa), 1 ya da 2.
+// Bazı pompalar çıkışı tamamen kapalıyken uzun çalışmayı sevmez; o durumda 1 yapın.
+const int POMPA_ILE_VANA = 0;
+
+// Pompa en fazla bu kadar açık kalır, sonra kendiliğinden kapanır.
+const unsigned long POMPA_MAX_MS = 60000;
+const unsigned long OLCUM_ARALIK = 15000;
+const unsigned long KOMUT_ARALIK = 2000;
+const double KOMUT_GECERLILIK_MS = 120000;  // daha eski komutlar uygulanmaz
+
+Preferences prefs;
+WiFiClientSecure dbTls, authTls;
+HTTPClient dbHttp;
+
+String cihazId, eslesmeKodu, cihazUid, yenilemeToken, idToken;
+bool pompaAcik = false, kayitli = false, kayitReddedildi = false;
+unsigned long pompaBaslangic = 0, tokenBitis = 0, sonOlcum = 0, sonKomut = 0, sonGiris = 0, sonWifiDeneme = 0;
+
+void durumYaz();
+
+// ─────────────── Pompa ───────────────
+
+void pompaAyarla(bool acik) {
+  pompaAcik = acik;
+  if (acik) pompaBaslangic = millis();
+  digitalWrite(POMPA_ROLE, acik ? ROLE_ACIK : ROLE_KAPALI);
+  digitalWrite(VANA1_ROLE, (acik &amp;&amp; POMPA_ILE_VANA == 1) ? ROLE_ACIK : ROLE_KAPALI);
+  digitalWrite(VANA2_ROLE, (acik &amp;&amp; POMPA_ILE_VANA == 2) ? ROLE_ACIK : ROLE_KAPALI);
+  Serial.println(acik ? &quot;&gt;&gt;&gt; POMPA ACILDI (GPIO26 = HIGH)&quot; : &quot;&gt;&gt;&gt; POMPA KAPANDI (GPIO26 = LOW)&quot;);
+}
+
+// ─────────────── Kimlik ───────────────
+
+String kodUret() {
+  // 0/O ve 1/I gibi karışan karakterler yok; 32 karakter, esp_random ile eşit dağılır.
+  const char* harfler = &quot;ABCDEFGHJKLMNPQRSTUVWXYZ23456789&quot;;
+  String kod;
+  for (int i = 0; i &lt; 8; i++) kod += harfler[esp_random() % 32];
+  return kod;
+}
+
+void bilgiYaz() {
+  Serial.println();
+  Serial.println(&quot;========================================&quot;);
+  Serial.println(&quot; Akilli Bitki - pompa testi&quot;);
+  Serial.println(&quot; Cihaz kimligi : &quot; + cihazId);
+  Serial.println(&quot; Eslesme kodu  : &quot; + eslesmeKodu);
+  Serial.println(&quot; Bu iki bilgiyi uygulamada &#x27;Cihaz ekle&#x27; ekranina girin.&quot;);
+  Serial.println(&quot;========================================&quot;);
+}
+
+// ─────────────── Firebase: giriş ───────────────
+
+int authIstek(const String&amp; url, const String&amp; govde, const char* tip, DynamicJsonDocument&amp; doc) {
+  HTTPClient http;
+  http.begin(authTls, url);
+  http.addHeader(&quot;Content-Type&quot;, tip);
+  int kod = http.POST(govde);
+  String cevap = http.getString();
+  http.end();
+  if (kod == 200) {
+    if (deserializeJson(doc, cevap)) return -2;
+  } else {
+    Serial.printf(&quot;Firebase giris hatasi (%d): %s\n&quot;, kod, cevap.c_str());
+  }
+  return kod;
+}
+
+bool girisYap() {
+  DynamicJsonDocument doc(6144);
+  if (yenilemeToken.length()) {
+    int kod = authIstek(&quot;https://securetoken.googleapis.com/v1/token?key=&quot; FIREBASE_API_KEY,
+                        &quot;grant_type=refresh_token&amp;refresh_token=&quot; + yenilemeToken,
+                        &quot;application/x-www-form-urlencoded&quot;, doc);
+    if (kod == 200) {
+      idToken = doc[&quot;id_token&quot;].as&lt;String&gt;();
+      yenilemeToken = doc[&quot;refresh_token&quot;].as&lt;String&gt;();
+      cihazUid = doc[&quot;user_id&quot;].as&lt;String&gt;();
+      tokenBitis = millis() + (doc[&quot;expires_in&quot;].as&lt;String&gt;().toInt() - 300) * 1000UL;
+      prefs.putString(&quot;rt&quot;, yenilemeToken);
+      return true;
+    }
+    if (kod != 400) return false;
+    Serial.println(&quot;Bulut kimligi gecersiz, yeni kimlik aliniyor.&quot;);
+    yenilemeToken = &quot;&quot;;
+    kayitli = false;
+    prefs.putBool(&quot;kayit&quot;, false);
+  }
+  int kod = authIstek(&quot;https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=&quot; FIREBASE_API_KEY,
+                      &quot;{\&quot;returnSecureToken\&quot;:true}&quot;, &quot;application/json&quot;, doc);
+  if (kod != 200) return false;
+  idToken = doc[&quot;idToken&quot;].as&lt;String&gt;();
+  yenilemeToken = doc[&quot;refreshToken&quot;].as&lt;String&gt;();
+  cihazUid = doc[&quot;localId&quot;].as&lt;String&gt;();
+  tokenBitis = millis() + (doc[&quot;expiresIn&quot;].as&lt;String&gt;().toInt() - 300) * 1000UL;
+  prefs.putString(&quot;rt&quot;, yenilemeToken);
+  return true;
+}
+
+// ─────────────── Firebase: veritabanı ───────────────
+
+int dbIstek(const char* yontem, const String&amp; yol, const String&amp; govde, String* cevap = nullptr) {
+  if (idToken.isEmpty()) return -1;
+  dbHttp.begin(dbTls, String(FIREBASE_DB_URL) + &quot;/&quot; + yol + &quot;.json?auth=&quot; + idToken);
+  dbHttp.addHeader(&quot;Content-Type&quot;, &quot;application/json&quot;);
+  int kod = dbHttp.sendRequest(yontem, govde);
+  String c = dbHttp.getString();
+  dbHttp.end();
+  if (cevap) *cevap = c;
+  return kod;
+}
+
+void kaydol() {
+  if (kayitli || kayitReddedildi) return;
+  String govde = &quot;{\&quot;deviceUid\&quot;:\&quot;&quot; + cihazUid + &quot;\&quot;,\&quot;secret\&quot;:\&quot;&quot; + eslesmeKodu + &quot;\&quot;}&quot;;
+  int kod = dbIstek(&quot;PUT&quot;, &quot;deviceKeys/&quot; + cihazId, govde);
+  if (kod == 200) {
+    kayitli = true;
+    prefs.putBool(&quot;kayit&quot;, true);
+    Serial.println(&quot;Cihaz buluta kaydedildi.&quot;);
+    bilgiYaz();
+  } else if (kod == 401 || kod == 403) {
+    kayitReddedildi = true;
+    Serial.println(&quot;Kayit reddedildi: bu kimlikle daha once kayit yapilmis.&quot;);
+  }
+}
+
+// devices/{kimlik}/latest = {pompa, kalanSn, rssi, uptime, ts}
+void durumYaz() {
+  DynamicJsonDocument d(256);
+  d[&quot;pompa&quot;] = pompaAcik;
+  d[&quot;kalanSn&quot;] = pompaAcik ? (long)((POMPA_MAX_MS - (millis() - pompaBaslangic)) / 1000) : 0;
+  d[&quot;rssi&quot;] = WiFi.RSSI();
+  d[&quot;uptime&quot;] = millis() / 1000;
+  d[&quot;ts&quot;][&quot;.sv&quot;] = &quot;timestamp&quot;;
+  String govde;
+  serializeJson(d, govde);
+  dbIstek(&quot;PUT&quot;, &quot;devices/&quot; + cihazId + &quot;/latest&quot;, govde);
+}
+
+// commands/{anahtar} = {type: &quot;pump&quot;, action: &quot;on&quot; | &quot;off&quot;, at}
+void komutlariIsle() {
+  String cevap;
+  if (dbIstek(&quot;GET&quot;, &quot;devices/&quot; + cihazId + &quot;/commands&quot;, &quot;&quot;, &amp;cevap) != 200 || cevap == &quot;null&quot;) return;
+  DynamicJsonDocument d(2048);
+  if (deserializeJson(d, cevap)) return;
+
+  time_t simdi = time(nullptr);
+  bool saatVar = simdi &gt; 1700000000;
+  for (JsonPair p : d.as&lt;JsonObject&gt;()) {
+    JsonObject k = p.value().as&lt;JsonObject&gt;();
+    String tip = k[&quot;type&quot;] | &quot;&quot;;
+    String islem = k[&quot;action&quot;] | &quot;&quot;;
+    double at = k[&quot;at&quot;] | 0.0;
+    if (saatVar &amp;&amp; at &gt; 0 &amp;&amp; (double)simdi * 1000.0 - at &gt; KOMUT_GECERLILIK_MS) {
+      Serial.println(&quot;Eski komut atlandi.&quot;);
+    } else if (tip == &quot;pump&quot;) {
+      Serial.println(&quot;Komut geldi: pompa &quot; + islem);
+      pompaAyarla(islem == &quot;on&quot;);
+    }
+    dbIstek(&quot;DELETE&quot;, &quot;devices/&quot; + cihazId + &quot;/commands/&quot; + String(p.key().c_str()), &quot;&quot;);
+  }
+  durumYaz();  // uygulama sonucu hemen görsün
+}
+
+// ─────────────── Kurulum ───────────────
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(POMPA_ROLE, OUTPUT);
+  pinMode(VANA1_ROLE, OUTPUT);
+  pinMode(VANA2_ROLE, OUTPUT);
+  // Başlangıçta hepsi kapalı
+  digitalWrite(POMPA_ROLE, ROLE_KAPALI);
+  digitalWrite(VANA1_ROLE, ROLE_KAPALI);
+  digitalWrite(VANA2_ROLE, ROLE_KAPALI);
+  pinMode(BOOT_PIN, INPUT_PULLUP);
+
+  prefs.begin(&quot;bitki&quot;, false);
+  yenilemeToken = prefs.getString(&quot;rt&quot;, &quot;&quot;);
+  kayitli = prefs.getBool(&quot;kayit&quot;, false);
+
+  WiFi.mode(WIFI_STA);
+  cihazId = WiFi.macAddress();
+  cihazId.replace(&quot;:&quot;, &quot;&quot;);
+  // Kod, Wi-Fi radyosu açıldıktan sonra üretilir: esp_random ancak o zaman gerçekten rastgeledir.
+  eslesmeKodu = prefs.getString(&quot;kod&quot;, &quot;&quot;);
+  if (eslesmeKodu.isEmpty()) {
+    eslesmeKodu = kodUret();
+    prefs.putString(&quot;kod&quot;, eslesmeKodu);
+  }
+  bilgiYaz();
+
+  WiFiManager wm;
+  if (digitalRead(BOOT_PIN) == LOW) {
+    delay(3000);
+    if (digitalRead(BOOT_PIN) == LOW) {
+      wm.resetSettings();
+      Serial.println(&quot;Wi-Fi ayarlari silindi.&quot;);
+    }
+  }
+  wm.setConfigPortalTimeout(180);
+  wm.setConnectTimeout(20);
+  String ap = &quot;AkilliBitki-&quot; + cihazId.substring(8);
+  Serial.println(&quot;Wi-Fi baglaniyor (kurulum agi: &quot; + ap + &quot;)&quot;);
+  if (wm.autoConnect(ap.c_str())) Serial.println(&quot;Baglandi: &quot; + WiFi.localIP().toString());
+  else Serial.println(&quot;Wi-Fi yok; baglanti gelince yeniden denenecek.&quot;);
+  WiFi.setAutoReconnect(true);
+
+  // Sertifika doğrulaması kapalı (test için). Ürünleşirken Google kök sertifikaları eklenmeli.
+  dbTls.setInsecure();
+  authTls.setInsecure();
+  dbHttp.setReuse(true);
+  configTime(0, 0, &quot;pool.ntp.org&quot;, &quot;time.google.com&quot;);
+}
+
+void loop() {
+  unsigned long simdi = millis();
+
+  // Güvenlik: pompa en fazla POMPA_MAX_MS açık kalır; internet kopsa bile kapanır.
+  if (pompaAcik &amp;&amp; simdi - pompaBaslangic &gt; POMPA_MAX_MS) {
+    Serial.println(&quot;Pompa suresi doldu.&quot;);
+    pompaAyarla(false);
+    durumYaz();
+  }
+
+  if (WiFi.status() != WL_CONNECTED) {
+    if (simdi - sonWifiDeneme &gt; 30000) {
+      sonWifiDeneme = simdi;
+      WiFi.reconnect();
+    }
+    return;
+  }
+
+  if (idToken.isEmpty() || (long)(simdi - tokenBitis) &gt; 0) {
+    if (sonGiris != 0 &amp;&amp; simdi - sonGiris &lt; 30000) return;
+    sonGiris = simdi;
+    if (!girisYap()) return;
+  }
+  kaydol();
+
+  if (simdi - sonKomut &gt;= KOMUT_ARALIK) {
+    sonKomut = simdi;
+    komutlariIsle();
+  }
+  unsigned long aralik = pompaAcik ? 3000 : OLCUM_ARALIK;
+  if (simdi - sonOlcum &gt;= aralik || sonOlcum == 0) {
+    sonOlcum = simdi;
+    durumYaz();
+  }
+}
+</template>
+<template id="k1">#pragma once
+
+// Firebase projesinin ayarları. API anahtarı gizli değildir; uygulamadaki
+// google-services.json ile aynıdır. Erişimi veritabanı kuralları sınırlar.
+#define FIREBASE_API_KEY &quot;AIzaSyASyUVZKLx2IFFNKtbX4YEylYQ_o1rob38&quot;
+#define FIREBASE_DB_URL &quot;https://bitki-18fcb-default-rtdb.europe-west1.firebasedatabase.app&quot;
+</template>
+<template id="k2">// Arkadaşın kartındaki orijinal program (röle sırası testi).
+// Kartı geri verirken bu dosyayı Arduino IDE ile yeniden yükle.
+const int POMPA_ROLE = 26;
+const int VANA1_ROLE = 27;
+const int VANA2_ROLE = 14;
+
+// Röleler HIGH sinyaliyle aktif oluyorsa
+const int ROLE_ACIK = HIGH;
+const int ROLE_KAPALI = LOW;
+
+void setup() {
+  pinMode(POMPA_ROLE, OUTPUT);
+  pinMode(VANA1_ROLE, OUTPUT);
+  pinMode(VANA2_ROLE, OUTPUT);
+
+  // Başlangıçta hepsi kapalı
+  digitalWrite(POMPA_ROLE, ROLE_KAPALI);
+  digitalWrite(VANA1_ROLE, ROLE_KAPALI);
+  digitalWrite(VANA2_ROLE, ROLE_KAPALI);
+}
+
+void loop() {
+  // 1. vana açılır, pompa çalışır
+  digitalWrite(VANA2_ROLE, ROLE_KAPALI);
+  digitalWrite(VANA1_ROLE, ROLE_ACIK);
+  digitalWrite(POMPA_ROLE, ROLE_ACIK);
+
+  delay(5000);
+
+  // 1. vana kapanır, 2. vana açılır
+  digitalWrite(VANA1_ROLE, ROLE_KAPALI);
+  digitalWrite(VANA2_ROLE, ROLE_ACIK);
+  digitalWrite(POMPA_ROLE, ROLE_ACIK);
+
+  delay(5000);
+
+  // İkinci vana kapanır, pompa durur
+  digitalWrite(VANA2_ROLE, ROLE_KAPALI);
+  digitalWrite(POMPA_ROLE, ROLE_KAPALI);
+
+  delay(1000);
+}
+</template>
+<template id="k3">// Çip bilgilerini Serial Monitor&#x27;e (115200) yazar.
+// Dikkat: bunu yüklemek karttaki programı siler. Hiçbir şey silmeden okumak için
+// esptool kullanın: python -m esptool --port COM3 read_mac / flash_id
+#include &lt;WiFi.h&gt;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  WiFi.mode(WIFI_STA);  // MAC ancak Wi-Fi başlatılınca okunur
+
+  String mac = WiFi.macAddress();
+  String kimlik = mac;
+  kimlik.replace(&quot;:&quot;, &quot;&quot;);
+
+  Serial.println();
+  Serial.println(&quot;===== Cip bilgileri =====&quot;);
+  Serial.printf(&quot;Model         : %s (revizyon %d)\n&quot;, ESP.getChipModel(), ESP.getChipRevision());
+  Serial.printf(&quot;Cekirdek      : %d, %d MHz\n&quot;, ESP.getChipCores(), ESP.getCpuFreqMHz());
+  Serial.printf(&quot;Flash boyutu  : %u MB\n&quot;, ESP.getFlashChipSize() / (1024 * 1024));
+  Serial.println(&quot;MAC adresi    : &quot; + mac);
+  Serial.println(&quot;Cihaz kimligi : &quot; + kimlik);
+  Serial.println(&quot;=========================&quot;);
+}
+
+void loop() {}
+</template>
+
+<script>
+const notlar = [
+  'Klasör <b>pompa_testi/</b> · dosya <b>pompa_testi.ino</b> · yüklenecek program',
+  'Klasör <b>pompa_testi/</b> · dosya <b>config.h</b> · .ino ile aynı klasörde',
+  'Klasör <b>arkadas_role_testi/</b> · dosya <b>arkadas_role_testi.ino</b> · senin orijinal programın',
+  'Klasör <b>cip_bilgisi/</b> · isteğe bağlı · yalnız çip bilgisini yazar',
+];
+function goster(k) {
+  document.getElementById('kodAlan').textContent = document.getElementById('k' + k).content.textContent;
+  document.getElementById('kodNot').innerHTML = notlar[k];
+  document.querySelectorAll('.sekmeler button').forEach(b => b.setAttribute('aria-selected', +b.dataset.k === k));
+}
+document.querySelector('.sekmeler').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goster(+b.dataset.k); });
+document.getElementById('kopyala').addEventListener('click', async () => {
+  const btn = document.getElementById('kopyala'), alan = document.getElementById('kodAlan');
+  try { await navigator.clipboard.writeText(alan.textContent); btn.textContent = 'Kopyalandı'; }
+  catch (err) { const r = document.createRange(); r.selectNodeContents(alan); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Seçildi, Ctrl+C ile kopyala'; }
+  setTimeout(() => { btn.textContent = 'Kopyala'; }, 2200);
+});
+goster(0);
+</script>
+
+</body>
+</html>

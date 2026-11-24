@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uygulama başlarken görünen zemin: Tasarım5 açılış ekranının gökyüzü rengi (beyaz/siyah parlama olmasın). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="#667DD0" />
+    </item>
+</layer-list>
