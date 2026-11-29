@@ -6,7 +6,7 @@ Proje üç parçadan oluşur:
 
 | Parça | Klasör | Ne yapar |
 |---|---|---|
-| Mobil uygulama | `flutter_app/` | Flutter (Android öncelikli). Bitkilerim, hastalık analizi (ısı haritalı), bitki tanıma, Çiko sohbet asistanı, akıllı sulama ve ana ekran widget'ı. Giriş ve veriler Firebase'de. |
+| Mobil uygulama | `flutter_app/` | Flutter (Android öncelikli). Bitkilerim, hastalık analizi, bitki tanıma, Çiko sohbet asistanı, akıllı sulama ve ana ekran widget'ı. Giriş ve veriler Firebase'de. |
 | Yapay zekâ sunucusu | `ai_backend/` | FastAPI + PyTorch. Fotoğraftan bitki türü (47 tür) ve hastalık (16 sınıf) tahmini. |
 | Sulama cihazı | `flutter_app/esp32_firmware/` | ESP32 + 2 toprak nem sensörü + 2 selenoid vana + pompa. Eşik altında otomatik sulama. |
 
@@ -16,8 +16,8 @@ Uygulamanın ayrıntılı mantığı (kurallar, ekranlar, algoritmalar) için: [
 BitirmeProjem/
 ├── ai_backend/                 FastAPI sunucusu
 │   ├── main.py                 uç noktalar: /, /predict, /predict-disease, /chat
-│   ├── predict.py              tür tanıma (EfficientNet-B0)
-│   ├── disease_predict.py      hastalık tespiti (ResNet50 %75 + EfficientNet-B0 %25) + Grad-CAM++ ısı haritası
+│   ├── predict.py              tür tanıma (YOLOv8s-cls, 48 tür)
+│   ├── disease_predict.py      hastalık tespiti (YOLOv8s-cls, 16 sınıf)
 │   ├── filiz_chat.py           Çiko sohbet asistanı (LangGraph + Gemini)
 │   ├── requirements.txt
 │   ├── .env.example            Gemini anahtarı şablonu (.env olarak kopyalanır)
@@ -28,7 +28,7 @@ BitirmeProjem/
 │   │   ├── ui/leafy/           Tasarım5 (Leafy) ekranları ve kiti (leafy_kit.dart)
 │   │   ├── ui/ak/              eski ekranlar (veri sınıfları ve bazı ortak parçalar hâlâ buradan)
 │   │   ├── services/           API, Firebase, ESP32, bitki deposu
-│   │   ├── models/ database/   veri modelleri, 47 türlük bitki bilgi kartları
+│   │   ├── models/ database/   veri modelleri, 48 türlük bitki bilgi kartları
 │   │   └── main.dart           uygulama girişi
 │   ├── android/app/src/main/   ana ekran widget'ı (PlantWidgetProvider.kt, layout/plant_widget.xml)
 │   ├── esp32_firmware/akilli_bitki/akilli_bitki.ino
@@ -69,15 +69,19 @@ Repo gizlidir; erişim için repo sahibinin sizi GitHub'da **collaborator** olar
 ## 2. Model dosyaları (önemli)
 
 Model ağırlıkları **Git LFS** ile repodadır; `git clone` (LFS kuruluyken) ile otomatik iner.
-Klasörde şu dosyalar bulunmalıdır:
+Sunucunun kullandığı dosyalar:
 
 ```
 ai_backend/model/
-├── class_names.json                     47 tür adı
-├── bitki_model_stage2.pth               tür tanıma · EfficientNet-B0 (~16 MB)
-├── hastalik_resnet50_stage3_best.pth    hastalık · ResNet50 (~91 MB)
-└── hastalik_model_stage6.pth            hastalık · EfficientNet-B0 (~16 MB)
+├── tanima_best.pt      tür tanıma · YOLOv8s-cls, 48 tür (~10 MB)
+└── hastalik_best.pt    hastalık tespiti · YOLOv8s-cls, 16 sınıf (~10 MB)
 ```
+
+Sınıf adları modelin içinde saklıdır (`model.names`); ayrı bir liste dosyası gerekmez. Modeller
+[ultralytics](https://docs.ultralytics.com) ile yüklenir (`requirements.txt` içinde).
+
+Klasördeki `bitki_model_stage2.pth`, `hastalik_resnet50_stage3_best.pth`, `hastalik_model_stage6.pth` ve
+`class_names.json` eski EfficientNet/ResNet modellerine aittir; sunucu artık bunları kullanmaz.
 
 Dosya adları `predict.py` ve `disease_predict.py` içinde sabittir. Biri eksikse sunucu açılır ama ilgili istekte
 `... bulunamadı` hatası döner. Dosyalar yalnızca ~130 baytlık metin ise LFS inmemiştir: `git lfs pull`.
@@ -118,7 +122,7 @@ curl http://127.0.0.1:8765/
 |---|---|---|---|
 | GET | `/` | – | sağlık kontrolü |
 | POST | `/predict` | multipart, alan adı `file` (fotoğraf) | `class`, `confidence` (%), `top5` |
-| POST | `/predict-disease` | multipart, alan adı `file` (fotoğraf) | `class`, `confidence`, `resnet50`, `efficientnet`, `top5`, `heatmap` (base64 JPEG) |
+| POST | `/predict-disease` | multipart, alan adı `file` (fotoğraf) | `class`, `confidence` (%), `top5`, `heatmap` (artık hep `null`) |
 | POST | `/chat` | JSON `message`, `history`, `context` | Çiko yanıtı (`reply`, `steps`, `actions`) |
 
 Modeller ilk istekte yüklenir; ilk yanıt birkaç saniye sürebilir. CUDA'lı ekran kartı varsa otomatik kullanılır.
