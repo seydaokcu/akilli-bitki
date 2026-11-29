@@ -120,7 +120,7 @@ final Map<String, (double, Widget Function())> akCatalog = {
       )),
   '16_dusuk_guven': (844, () => const LowConfidenceView(confidence: 42, best: 'Yaprak Lekesi', asset: 'aloe_lekeli')),
   '17_sunucu_hatasi': (844, () => const ServerErrorView(server: '192.168.1.20:8765', asset: 'aloe_lekeli')),
-  '18_analiz': (844, () => const AnalysisProgressView(title: 'Yaprağın inceleniyor…', progress: 0.55, asset: 'aloe_lekeli', steps: [('done', 'Görsel alındı'), ('done', 'Bölge hazırlandı'), ('now', 'Sınıflandırılıyor · ResNet50 + EfficientNet'), ('todo', 'Bakım önerileri hazırlanıyor')])),
+  '18_analiz': (844, () => const AnalysisProgressView(title: 'Yaprağın inceleniyor…', progress: 0.55, asset: 'aloe_lekeli', steps: [('done', 'Görsel alındı'), ('done', 'Bölge hazırlandı'), ('now', 'Sınıflandırılıyor · YOLOv8'), ('todo', 'Bakım önerileri hazırlanıyor')])),
   '19_tanima_kamera': (844, () => CameraView(preview: Image.asset('assets/images/monstera.png', fit: BoxFit.contain), mode: 0)),
   '20_tanima_sonuc': (1250, () => const RecognitionResultView(
         name: 'Deve Tabanı',

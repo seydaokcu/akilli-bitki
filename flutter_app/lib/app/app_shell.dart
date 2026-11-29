@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/ad_service.dart';
 import '../services/plant_provider.dart';
 import '../services/reminder_service.dart';
 import '../services/weather_service.dart';
+import '../ui/banner_reklam.dart';
 import '../ui/leafy/ana_sayfa_view.dart' show KabukMenusu, LeafyMenu;
 
 import 'analysis_pages.dart';
@@ -27,6 +29,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
   int _tab = 0, _onceki = 0;
+  bool _reklamVar = false; // alttaki banner görünüyor mu
   late final _gecis = AnimationController(vsync: this, duration: const Duration(milliseconds: 380))..value = 1;
 
   @override
@@ -42,6 +45,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       if (mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarPage(bugunuAc: true)));
     };
     ReminderService.baslat();
+    AdService.baslat();
   }
 
   @override
@@ -94,14 +98,27 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    final s = mq.size.width / 390;
     return PopScope(
       canPop: _tab == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _go(0);
       },
-      child: Stack(children: [
+      child: Column(children: [
+        // Banner görünürken alttaki sistem çubuğu boşluğunu banner bırakır; sekmeler ve menü onu görmez.
+        Expanded(child: MediaQuery.removePadding(
+          context: context,
+          removeBottom: _reklamVar,
+          child: Builder(builder: (context) => _govde(MediaQuery.of(context))),
+        )),
+        // Bitki Analizi (tam ekran kamera) açıkken banner gizlenir.
+        BannerReklam(gizli: _tab == 1, onGorunur: (v) => setState(() => _reklamVar = v)),
+      ]),
+    );
+  }
+
+  Widget _govde(MediaQueryData mq) {
+    final s = mq.size.width / 390;
+    return Stack(children: [
         Positioned.fill(child: KabukMenusu(child: AnimatedBuilder(
           animation: _gecis,
           builder: (_, __) => Stack(fit: StackFit.expand, children: [
@@ -130,8 +147,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
             ),
           )),
         )),
-      ]),
-    );
+      ]);
   }
 }
 

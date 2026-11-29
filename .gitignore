@@ -6,12 +6,14 @@ ai_backend/venv/
 ai_backend/temp/*
 !ai_backend/temp/.gitkeep
 
-# Model ağırlıkları: yalnız sunucunun kullandığı üç dosya Git LFS ile repoda (README › "Model dosyaları").
+# Model ağırlıkları: sunucunun kullandığı YOLO modelleri (ve eski .pth dosyaları) Git LFS ile repoda (README › "Model dosyaları").
 ai_backend/model/*.pth
 ai_backend/model/*.pt
 !ai_backend/model/bitki_model_stage2.pth
 !ai_backend/model/hastalik_resnet50_stage3_best.pth
 !ai_backend/model/hastalik_model_stage6.pth
+!ai_backend/model/tanima_best.pt
+!ai_backend/model/hastalik_best.pt
 
 # ── Flutter ── (ayrıntılar flutter_app/.gitignore içinde)
 flutter_app/build/

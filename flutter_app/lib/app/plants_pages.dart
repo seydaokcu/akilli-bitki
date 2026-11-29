@@ -57,10 +57,25 @@ class _PlantsTabState extends State<PlantsTab> {
   // Sekme görünür mü? Zamanlayıcı geri çağrısında context'e bakmak güvenli değil
   // (widget geçici olarak deaktif olabilir), bu yüzden değeri burada saklıyoruz.
   bool _tickerEnabled = true;
+  // Aynı sebeple sağlayıcı da burada saklanır: deaktif widget'ta context.read hata atar.
+  PlantProvider? _provider;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
+    _provider = Provider.of<PlantProvider>(context, listen: false);
+  }
+
+  @override
+  void deactivate() {
+    _tickerEnabled = false;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
     _tickerEnabled = TickerMode.valuesOf(context).enabled;
   }
 
@@ -72,8 +87,8 @@ class _PlantsTabState extends State<PlantsTab> {
 
   Future<void> _yenileSensor() async {
     if (!mounted || !_tickerEnabled) return;
-    final provider = context.read<PlantProvider>();
-    if (!provider.plants.any((p) => p.iotEnabled)) return;
+    final provider = _provider;
+    if (provider == null || !provider.plants.any((p) => p.iotEnabled)) return;
     final d = await IoTService.fetchSensorData();
     if (!mounted) return;
     if (IoTService.lastConnected) {

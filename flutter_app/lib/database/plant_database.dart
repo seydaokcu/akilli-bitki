@@ -18,6 +18,7 @@ class PlantDatabase {
     'Bird of Paradise (Strelitzia reginae)': 'Strelitzia reginae',
     'Birds Nest Fern (Asplenium nidus)': 'Asplenium nidus',
     'Boston Fern (Nephrolepis exaltata)': 'Nephrolepis exaltata',
+    'cactus': 'cactus',
     'Calathea': 'Calathea orbifolia',
     'Calathea orbifolia': 'Calathea orbifolia',
     'Cast Iron Plant (Aspidistra elatior)': 'Aspidistra elatior',
@@ -124,6 +125,24 @@ class PlantDatabase {
       generalInfo:
           "İnce, tüy gibi yaprakları olan; aslında eğrelti değil zambakgiller familyasından bir bitkidir.",
       otherFeatures: ["Sarkan dallar", "Dekoratif görünüm"],
+    ),
+    "cactus": PlantRecognitionResult(
+      plantName: "Kaktüs",
+      latinName: "Cactaceae",
+      growingConditions: "İç mekan, sıcak ve kuru ortam",
+      sunRequirement: "Bol, parlak ışık ve mümkünse doğrudan güneş",
+      wateringFrequency:
+          "Toprak tamamen kuruduktan sonra sulayın. Kış aylarında sulamayı azaltın.",
+      soilType: "Kaktüs ve sukulentler için özel, geçirgen ve kumlu toprak",
+      averageHeight: "5-100 cm (türüne göre değişir)",
+      generalInfo:
+          "Kalın ve etli gövdesinde su depolayabilen, dikenli veya dikensiz türleri bulunan kuraklığa dayanıklı bir bitki grubudur.",
+      otherFeatures: [
+        "Kuraklığa dayanıklı",
+        "Az bakım gerektirir",
+        "Su depolayan gövde",
+        "Farklı boyut ve şekillerde türleri bulunur"
+      ],
     ),
     "Begonia spp.": PlantRecognitionResult(
       plantName: "Begonya",
@@ -658,7 +677,10 @@ class PlantDatabase {
 
     // Kullanıcının yazdığı yaygın adlar: "Pothos" → 'Pothos (Ivy arum)' takma adı.
     for (final alias in plantAliases.entries) {
-      final names = alias.key.split(RegExp(r'[()]')).map(_normalizeKey).where((n) => n.isNotEmpty);
+      final names = alias.key
+          .split(RegExp(r'[()]'))
+          .map(_normalizeKey)
+          .where((n) => n.isNotEmpty);
       if (names.contains(normalizedInput) && plants[alias.value] != null) {
         return plants[alias.value]!;
       }

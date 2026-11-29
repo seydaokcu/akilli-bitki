@@ -64,6 +64,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- AdMob uygulama kimliği. Şimdilik Google'ın test kimliği; yayından önce AdMob panelindeki kimlikle değiştir. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
     </application>
     <!-- Android 11+: konuşma tanıma ve metin okuma servislerini görebilmek için -->
     <queries>

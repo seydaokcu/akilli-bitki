@@ -31,3 +31,5 @@ langchain-google-genai==4.4.0
 langgraph==1.2.14
 pytest==9.1.1
 python-dotenv==1.2.4
+ultralytics==8.4.220
+opencv-python==4.13.0.92

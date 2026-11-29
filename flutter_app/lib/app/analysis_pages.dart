@@ -136,6 +136,8 @@ class _RecognitionTabState extends State<RecognitionTab> with WidgetsBindingObse
   bool _busy = false;
   String? _error;
   bool _denied = false;
+  // Galeri seçici ya da kırpma/sonuç sayfası açıkken true: kamera bu sürede açılmaz.
+  bool _acik = false;
 
   @override
   void initState() {
@@ -154,7 +156,7 @@ class _RecognitionTabState extends State<RecognitionTab> with WidgetsBindingObse
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
       _close();
-    } else if (state == AppLifecycleState.resumed && widget.active && ModalRoute.of(context)?.isCurrent == true) {
+    } else if (state == AppLifecycleState.resumed && widget.active && !_acik && ModalRoute.of(context)?.isCurrent == true) {
       _init();
     }
   }
@@ -184,7 +186,9 @@ class _RecognitionTabState extends State<RecognitionTab> with WidgetsBindingObse
       final c = CameraController(_cams![_camIdx % _cams!.length], ResolutionPreset.high, enableAudio: false);
       await c.initialize();
       await c.setFlashMode(_flash ? FlashMode.always : FlashMode.off);
-      if (!mounted || !widget.active) {
+      // Başlatma sürerken üstte başka sayfa açıldıysa (galeriden dönüşte kırpma/sonuç
+      // sayfası) kamerayı arkada açık bırakma: bellek tüketir, emülatörde ekranı dondurur.
+      if (!mounted || !widget.active || _acik || ModalRoute.of(context)?.isCurrent != true) {
         await c.dispose();
         return;
       }
@@ -204,14 +208,19 @@ class _RecognitionTabState extends State<RecognitionTab> with WidgetsBindingObse
   }
 
   Future<void> _open(File f) async {
-    await _close();
-    if (!mounted) return;
-    setState(() => _sonFoto = f);
-    if (_mode == 0) {
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => RecognitionFlowPage(file: f)));
-    } else {
-      final chosen = await Navigator.push<File>(context, MaterialPageRoute(builder: (_) => CropPage(file: f)));
-      if (chosen != null && mounted) await Navigator.push(context, MaterialPageRoute(builder: (_) => DiseaseFlowPage(file: chosen)));
+    _acik = true;
+    try {
+      await _close();
+      if (!mounted) return;
+      setState(() => _sonFoto = f);
+      if (_mode == 0) {
+        await Navigator.push(context, MaterialPageRoute(builder: (_) => RecognitionFlowPage(file: f)));
+      } else {
+        final chosen = await Navigator.push<File>(context, MaterialPageRoute(builder: (_) => CropPage(file: f)));
+        if (chosen != null && mounted) await Navigator.push(context, MaterialPageRoute(builder: (_) => DiseaseFlowPage(file: chosen)));
+      }
+    } finally {
+      _acik = false;
     }
     if (mounted && widget.active) _init();
   }
@@ -232,8 +241,22 @@ class _RecognitionTabState extends State<RecognitionTab> with WidgetsBindingObse
   }
 
   Future<void> _gallery() async {
-    final f = await pickPhoto(context, ImageSource.gallery);
-    if (f != null) await _open(f);
+    // Galeri açıkken kamera boşuna bellek tutmasın (düşük bellekte sistem uygulamayı
+    // öldürüp seçilen fotoğraf kayboluyordu); seçim iptal edilirse yeniden açılır.
+    _acik = true;
+    await _close();
+    File? f;
+    try {
+      if (!mounted) return;
+      f = await pickPhoto(context, ImageSource.gallery);
+    } finally {
+      _acik = false;
+    }
+    if (f != null) {
+      await _open(f);
+    } else if (mounted && widget.active) {
+      _init();
+    }
   }
 
   Future<void> _flip() async {
@@ -358,7 +381,7 @@ class _RecognitionFlowPageState extends State<RecognitionFlowPage> with _Progres
         sozDevam: ' türünü bulacağım…',
         file: widget.file,
         progress: progress,
-        steps: stepsFor(const ['Görsel alındı', 'Fotoğraf yönü düzeltildi', 'Tür belirleniyor · EfficientNet-B0', 'Bakım bilgileri hazırlanıyor']),
+        steps: stepsFor(const ['Görsel alındı', 'Fotoğraf yönü düzeltildi', 'Tür belirleniyor · YOLOv8', 'Bakım bilgileri hazırlanıyor']),
         onCancel: () => Navigator.pop(context),
       );
     }
@@ -705,7 +728,7 @@ class _DiseaseFlowPageState extends State<DiseaseFlowPage> with _ProgressMixin {
       return IncelemeView(
         file: widget.file,
         progress: progress,
-        steps: stepsFor(const ['Görsel alındı', 'Bölge hazırlandı', 'Sınıflandırılıyor · ResNet50 + EfficientNet', 'Bakım önerileri hazırlanıyor']),
+        steps: stepsFor(const ['Görsel alındı', 'Bölge hazırlandı', 'Sınıflandırılıyor · YOLOv8', 'Bakım önerileri hazırlanıyor']),
         onCancel: () => Navigator.pop(context),
       );
     }
