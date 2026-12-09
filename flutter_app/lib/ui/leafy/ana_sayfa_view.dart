@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'leafy_yuz.dart' show kLeafyFont, kLeafyNavy;
+import '../genis_fit.dart';
 
 const _cream = Color(0xFFFBF6E9);
 const _card = Color(0xFFFFFDF8);
@@ -120,10 +121,10 @@ class AnaSayfaView extends StatelessWidget {
             Positioned.fill(
               child: SingleChildScrollView(
                 padding: EdgeInsets.only(bottom: navH + 12),
-                child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: SizedBox(width: 390, child: _icerik())),
+                child: GenisFit(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: SizedBox(width: 390, child: _icerik())),
               ),
             ),
-            Positioned(left: 0, right: 0, bottom: 0, height: navH + 8 * s, child: FittedBox(
+            Positioned(left: 0, right: 0, bottom: 0, height: navH + 8 * s, child: GenisFit(
               fit: BoxFit.fitWidth,
               alignment: Alignment.bottomCenter,
               child: SizedBox(width: 390, height: 105 + mq.padding.bottom / s, child: LeafyMenu(aktif: 0, onNav: onNav)),

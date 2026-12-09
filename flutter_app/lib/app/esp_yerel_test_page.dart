@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../services/yerel_cihaz_service.dart';
 import 'esp_durum_page.dart';
 
-/// Yerel ağ testi: ESP32 kartı FastAPI sunucusuna (esp_server) WebSocket ile bağlıdır.
-/// Kimlik ve eşleşme kodu girilir; "LED Blink" sunucu üzerinden karta komut gönderir.
+/// Kart eşleştirme: kart Wi-Fi üzerinden Firebase'e bağlıdır. Kimlik ve eşleşme kodu
+/// girilir; "LED Blink" bulut üzerinden karta komut gönderip bağlantıyı doğrular.
 class EspYerelTestPage extends StatefulWidget {
   const EspYerelTestPage({super.key});
 
@@ -13,7 +13,6 @@ class EspYerelTestPage extends StatefulWidget {
 }
 
 class _EspYerelTestPageState extends State<EspYerelTestPage> {
-  final _sunucu = TextEditingController(text: YerelCihazService.sunucu);
   final _kimlik = TextEditingController(text: YerelCihazService.kimlik ?? '');
   final _kod = TextEditingController(text: YerelCihazService.kod ?? '');
 
@@ -28,7 +27,6 @@ class _EspYerelTestPageState extends State<EspYerelTestPage> {
       _mesgul = true;
       _mesaj = null;
     });
-    await YerelCihazService.kaydet(sunucuAdresi: _sunucu.text);
     final h = await is_();
     if (!mounted) return;
     setState(() {
@@ -56,7 +54,6 @@ class _EspYerelTestPageState extends State<EspYerelTestPage> {
 
   @override
   void dispose() {
-    _sunucu.dispose();
     _kimlik.dispose();
     _kod.dispose();
     super.dispose();
@@ -67,27 +64,16 @@ class _EspYerelTestPageState extends State<EspYerelTestPage> {
     const yesil = Color(0xFF2E7D32);
     void degisti(String _) => setState(() => _eslesti = false);
     return Scaffold(
-      appBar: AppBar(title: const Text('ESP32 (yerel ağ)')),
+      appBar: AppBar(title: const Text('Kartı eşleştir')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const Text(
-            'Serial Monitor’deki "MOBIL UYGULAMAYA GIRILECEK" bölümündeki kimliği ve kodu gir. '
-            'Kart her yeniden başladığında yeni bir eşleşme kodu üretir.',
+            'Kartın kimliğini ve eşleşme kodunu gir (Serial Monitor’de "MOBIL UYGULAMAYA GIRILECEK" bölümünde yazar; '
+            'kod karta özeldir, değişmez). Kartın internete çıkan bir Wi-Fi’a bağlı olması yeterli.',
             style: TextStyle(fontSize: 14.5, height: 1.4),
           ),
           const SizedBox(height: 20),
-          TextField(
-            controller: _sunucu,
-            keyboardType: TextInputType.url,
-            decoration: const InputDecoration(
-              labelText: 'Sunucu adresi',
-              hintText: 'Boş bırak: ana sunucu (ngrok)',
-              helperText: 'Boş = ana sunucu üzerinden · Yerel: 192.168.137.1:8000',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 16),
           TextField(
             controller: _kimlik,
             textCapitalization: TextCapitalization.characters,
@@ -101,7 +87,7 @@ class _EspYerelTestPageState extends State<EspYerelTestPage> {
             textCapitalization: TextCapitalization.characters,
             autocorrect: false,
             onChanged: degisti,
-            decoration: const InputDecoration(labelText: 'Eşleşme kodu', hintText: '52772UC', border: OutlineInputBorder()),
+            decoration: const InputDecoration(labelText: 'Eşleşme kodu', hintText: '54XRBGN', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 20),
           FilledButton.icon(

@@ -63,7 +63,7 @@ class PlantDatabase {
   };
 
   // ---------------------------------------------------------------------
-  // BİTKİ VERİTABANI (47 sınıfın tamamı)
+  // BİTKİ VERİTABANI (48 sınıfın tamamı, kaktüs dahil)
   // ---------------------------------------------------------------------
   static final Map<String, PlantRecognitionResult> plants = {
     "Saintpaulia ionantha": PlantRecognitionResult(
@@ -647,6 +647,85 @@ class PlantDatabase {
       otherFeatures: ["Kuraklığa dayanıklı"],
     ),
   };
+
+  // ---------------------------------------------------------------------
+  // SULAMA EŞİKLERİ (toprak nemi, %)
+  // Toprak nemi bu değerin altına inince sulama başlar. %100 = sulanıp süzülmüş
+  // toprak (su tutma kapasitesi), %0 = kuru toprak. Yöntem ve kaynaklar:
+  // "48 Bitki Türü İçin Sulama Eşikleri ve Kaynakça" dokümanı.
+  //  1) Türün nem kategorisi üniversite yayım kaynaklarından alındı:
+  //     W/M/I/D: Streich (2007) NebGuide G837, UNL; NC State Extension Gardener
+  //     Plant Toolbox; Clemson HGIC; UF/IFAS EP480; UW–Madison Extension.
+  //  2) Kategori FAO-56 (Allen vd., 1998) izin verilen tüketim oranı p ile
+  //     yüzdeye çevrildi: eşik = (1 − p) × 100. W 0,20 → 80 · M 0,30 → 70 ·
+  //     I-M 0,40 → 60 · I 0,50 → 50 · D 0,70 → 30 · D+ 0,80 → 20.
+  //  Değerler FAO-56 tablolarının geçerli olduğu ETc ≈ 5 mm/gün içindir.
+  //  İç mekân ETc'si ölçülünce p = p5 + 0,04 × (5 − ETc) ile düşürülür.
+  // ---------------------------------------------------------------------
+  static const Map<String, int> sulamaEsikleri = {
+    'Saintpaulia ionantha': 50, // I
+    'Aloe vera': 30, // D
+    'Anthurium andraeanum': 70, // M
+    'Dypsis lutescens': 70, // M
+    'Asparagus setaceus': 70, // M
+    'Begonia spp.': 50, // I
+    'Strelitzia reginae': 50, // I
+    'Asplenium nidus': 70, // M
+    'Nephrolepis exaltata': 70, // M
+    'cactus': 20, // D+
+    'Calathea orbifolia': 70, // M
+    'Aspidistra elatior': 70, // M
+    'Aglaonema': 50, // I
+    'Pilea peperomioides': 70, // M
+    'Schlumbergera bridgesii': 70, // M
+    'Chrysanthemum': 70, // M
+    'Ctenanthe': 70, // M
+    'Narcissus spp.': 70, // M
+    'Dracaena': 70, // M
+    'Dieffenbachia spp.': 50, // I
+    'Alocasia spp.': 70, // M
+    'Hedera helix': 50, // I
+    'Hyacinthus orientalis': 70, // M
+    'Begonia masoniana': 50, // I
+    'Crassula ovata': 30, // D
+    'Kalanchoe': 30, // D
+    'Hemerocallis': 50, // I
+    'Convallaria majalis': 70, // M
+    'Pachira aquatica': 70, // M
+    'Monstera deliciosa': 70, // M
+    'Phalaenopsis': 50, // I
+    'Chamaedorea elegans': 50, // I
+    'Spathiphyllum': 70, // M
+    'Euphorbia pulcherrima': 70, // M
+    'Hypoestes phyllostachya': 60, // I-M
+    'Beaucarnea recurvata': 50, // I
+    'Epipremnum aureum': 70, // M
+    'Maranta leuconeura': 70, // M
+    'Calathea lancifolia': 70, // M
+    'Ficus elastica': 50, // I
+    'Cycas revoluta': 70, // M
+    'Schefflera': 30, // D
+    'Sansevieria trifasciata': 60, // I-M
+    'Tradescantia': 50, // I
+    'Tulipa': 70, // M
+    'Dionaea muscipula': 80, // W
+    'Yucca': 30, // D
+    'Zamioculcas zamiifolia': 30, // D
+  };
+
+  /// Bitkinin kaynaklı sulama eşiği (toprak nemi, %). Bilinmeyen tür için null.
+  static int? sulamaEsigi(String? latinVeyaAd) {
+    final ad = (latinVeyaAd ?? '').trim();
+    if (ad.isEmpty) return null;
+    final bulunan = getPlant(ad);
+    for (final e in plants.entries) {
+      if (identical(e.value, bulunan)) return sulamaEsikleri[e.key];
+    }
+    return null;
+  }
+
+  /// Eşiğe göre kartın sulamayı durduracağı hedef nem (karttaki HEDEF_FARKI ile aynı).
+  static int hedefNem(int esik) => (esik + 20).clamp(0, 100);
 
   static String _normalizeKey(String value) {
     return value.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();

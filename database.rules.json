@@ -3,18 +3,23 @@
     "deviceKeys": {
       "$id": {
         ".read": false,
-        ".write": "auth != null && ((!data.exists() && newData.child('deviceUid').val() === auth.uid) || (!newData.exists() && root.child('devices/' + $id + '/owner').val() === auth.uid))",
-        ".validate": "newData.hasChildren(['deviceUid', 'secret']) && newData.child('secret').isString() && newData.child('secret').val().length >= 8"
+        ".write": "auth != null && newData.child('deviceUid').val() === auth.uid && (!data.exists() || data.child('secret').val() === newData.child('secret').val())",
+        ".validate": "newData.hasChildren(['deviceUid', 'secret']) && newData.child('secret').isString() && newData.child('secret').val().length >= 6"
       }
     },
     "devices": {
       "$id": {
-        ".read": "auth != null && (auth.uid === data.child('owner').val() || auth.uid === root.child('deviceKeys/' + $id + '/deviceUid').val())",
+        ".read": "auth != null && (auth.uid === data.child('owner').val() || data.child('members').child(auth.uid).exists() || auth.uid === root.child('deviceKeys/' + $id + '/deviceUid').val())",
         "owner": {
           ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid && newData.parent().child('claimCode').val() === root.child('deviceKeys/' + $id + '/secret').val()) || (data.val() === auth.uid && !newData.exists()))"
         },
         "claimCode": {
           ".write": "auth != null && ((!data.parent().child('owner').exists() && newData.parent().child('owner').val() === auth.uid) || (data.parent().child('owner').val() === auth.uid && !newData.exists()))"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.val() === root.child('deviceKeys/' + $id + '/secret').val())"
+          }
         },
         "latest": {
           ".write": "auth != null && auth.uid === root.child('deviceKeys/' + $id + '/deviceUid').val()"
@@ -25,7 +30,7 @@
           }
         },
         "commands": {
-          ".write": "auth != null && (auth.uid === data.parent().child('owner').val() || auth.uid === root.child('deviceKeys/' + $id + '/deviceUid').val())"
+          ".write": "auth != null && (auth.uid === data.parent().child('owner').val() || data.parent().child('members').child(auth.uid).exists() || auth.uid === root.child('deviceKeys/' + $id + '/deviceUid').val())"
         },
         "$other": {
           ".validate": false

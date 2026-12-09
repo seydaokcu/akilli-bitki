@@ -15,6 +15,7 @@ import 'chat_page.dart';
 import 'cihaz_pages.dart' show sulamaCihaziAc;
 import 'plants_pages.dart';
 import 'profile_page.dart';
+import '../ui/genis_fit.dart';
 
 /// Uygulamanın ana kabuğu: alt menüyle geçilen sekmeler (Ana Sayfa, Bitki Analizi, Profil), ortada
 /// Çiko sohbetini açan Leafy ve sulama cihazı akışını açan ESP32. Takvim Profil'den ve Ana Sayfa'dan açılır. Alt menü (A · Kayan damla) kabukta bir kez çizilir; sekmeler onun altında
@@ -29,7 +30,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
   int _tab = 0, _onceki = 0;
-  bool _reklamVar = false; // alttaki banner görünüyor mu
+  double _reklamBoy = 0; // menünün üstündeki banner'ın yüksekliği (gizliyken 0)
   late final _gecis = AnimationController(vsync: this, duration: const Duration(milliseconds: 380))..value = 1;
 
   @override
@@ -55,6 +56,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
   }
 
   void _go(int i) {
+    if (i != _tab) AdService.sayfaGecisi();
     if (i == 2) return _sohbetAc();
     // ESP32 sekmesi mevcut sulama cihazı akışını (Cihazım ya da kurulum rehberi) açar.
     if (i == 3) {
@@ -103,23 +105,20 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _go(0);
       },
-      child: Column(children: [
-        // Banner görünürken alttaki sistem çubuğu boşluğunu banner bırakır; sekmeler ve menü onu görmez.
-        Expanded(child: MediaQuery.removePadding(
-          context: context,
-          removeBottom: _reklamVar,
-          child: Builder(builder: (context) => _govde(MediaQuery.of(context))),
-        )),
-        // Bitki Analizi (tam ekran kamera) açıkken banner gizlenir.
-        BannerReklam(gizli: _tab == 1, onGorunur: (v) => setState(() => _reklamVar = v)),
-      ]),
+      child: _govde(MediaQuery.of(context)),
     );
   }
 
   Widget _govde(MediaQueryData mq) {
     final s = mq.size.width / 390;
+    // Banner alt menünün hemen üstünde durur; menüdeki Leafy düğmesi menüden ~19 birim taştığı için
+    // banner onun üstünde kalacak kadar yukarıdadır. Sekmeler banner kadar kısalır, böylece
+    // içerik ne banner'ın ne menünün altında kalır.
+    final bannerAlt = (105 + 24) * s + mq.padding.bottom;
+    final sekmeAlt = _reklamBoy > 0 ? _reklamBoy + 24 * s + mq.padding.bottom : 0.0;
     return Stack(children: [
-        Positioned.fill(child: KabukMenusu(child: AnimatedBuilder(
+        const Positioned.fill(child: ColoredBox(color: Color(0xFFFBF6EA))),
+        Positioned(left: 0, right: 0, top: 0, bottom: sekmeAlt, child: KabukMenusu(child: AnimatedBuilder(
           animation: _gecis,
           builder: (_, __) => Stack(fit: StackFit.expand, children: [
             _sekme(0, PlantsTab(goTab: _go)),
@@ -128,7 +127,12 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
             _sekme(4, ProfileTab(goTab: _go)),
           ]),
         ))),
-        Positioned(left: 0, right: 0, bottom: 0, height: (105 + 8) * s + mq.padding.bottom, child: FittedBox(
+        // Bitki Analizi (tam ekran kamera) açıkken banner gizlenir.
+        Positioned(left: 0, right: 0, bottom: bannerAlt, child: BannerReklam(
+          gizli: _tab == 1,
+          onYukseklik: (v) => setState(() => _reklamBoy = v),
+        )),
+        Positioned(left: 0, right: 0, bottom: 0, height: (105 + 8) * s + mq.padding.bottom, child: GenisFit(
           fit: BoxFit.fitWidth,
           alignment: Alignment.bottomCenter,
           child: SizedBox(width: 390, height: 113 + mq.padding.bottom / s, child: Align(

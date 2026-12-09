@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'leafy_yuz.dart' show kLeafyFont, kLeafyNavy;
+import '../genis_fit.dart';
 
 const _cream = Color(0xFFFBF6EA);
 TextStyle _ts(double size, FontWeight w, Color c, {double? h}) => TextStyle(fontFamily: kLeafyFont, fontSize: size, fontWeight: w, color: c, height: h);
@@ -69,7 +70,7 @@ class AnalizSonucView extends StatelessWidget {
         body: LayoutBuilder(builder: (context, c) {
           return SingleChildScrollView(
             padding: EdgeInsets.only(bottom: mq.padding.bottom + 12),
-            child: FittedBox(
+            child: GenisFit(
               fit: BoxFit.fitWidth,
               alignment: Alignment.topCenter,
               child: SizedBox(width: 390, child: _icerik()),

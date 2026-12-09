@@ -6,12 +6,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../database/plant_database.dart';
 import '../models/plant_models.dart';
 import '../services/auth_service.dart';
 import '../services/iot_service.dart';
 import '../services/plant_provider.dart';
 import '../services/reminder_service.dart';
 import '../services/widget_service.dart';
+import '../services/yerel_cihaz_service.dart';
 import '../ui/ak/ak_kit.dart';
 import '../ui/ak/home_screen.dart';
 import '../ui/leafy/hava_seridi.dart';
@@ -454,6 +456,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     final photos = [for (final e in p.careLog.where((e) => e.type == 'photo' && e.photo != null && File(e.photo!).existsSync())) e]..sort((a, b) => b.date.compareTo(a.date));
 
     final health = plantHealth(provider, p);
+    // Türün kaynaklı sulama eşiği (toprak nemi, %); tür tanınmazsa null.
+    final esik = PlantDatabase.sulamaEsigi(p.latinName) ?? PlantDatabase.sulamaEsigi(p.name);
     return BitkiDetayView(
       journal: [for (final e in photos) (File(e.photo!), f.format(e.date))],
       onAddPhoto: () => _addPhoto(context, p),
@@ -462,15 +466,16 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
       onHealth: () => showHealthSheet(context, p, health),
       insights: insightCards(context, provider, [p], seasonal: true),
       name: p.name,
+      sensor: p.iotEnabled && p.sensorIndex != null ? p.sensorIndex! + 1 : null,
       subtitle: [if ((p.latinName ?? '').isNotEmpty) p.latinName!, capitalize(p.location.isEmpty ? 'ev' : p.location), sensorLabel(p)].join(' · '),
       state: st,
       status: const ['İyi durumda', 'Bugün sulanacak', 'Sulanmalı'][st],
       photo: st == 2 && key == 'aloe' ? 'aloe_susuz' : key,
       file: key == null && p.imagePath != null && File(p.imagePath!).existsSync() ? File(p.imagePath!) : null,
       moisture: m != null ? '%${m.round()}' : '—',
-      thresholdTarget: p.iotEnabled ? '%40 / %60' : '—',
+      thresholdTarget: esik != null ? '%$esik / %${PlantDatabase.hedefNem(esik)}' : '—',
       lastWater: p.lastWatered == null ? 'Kayıt yok' : _ago(p.lastWatered!),
-      threshold: 40,
+      threshold: esik ?? 40,
       bars: bars,
       planTitle: 'Sulama planı ›',
       planSub: '${plan?.intervalDays ?? 3} günde bir · $time · bildirim ${notify ? 'açık' : 'kapalı'}',
@@ -605,6 +610,15 @@ class _AddPlantPageState extends State<AddPlantPage> {
     );
     try {
       await context.read<PlantProvider>().addPlant(plant);
+      // Sensöre bağlanan bitkinin türe özel eşiği karta yazılır (kart eşleşmişse).
+      final esik = PlantDatabase.sulamaEsigi(plant.latinName) ?? PlantDatabase.sulamaEsigi(plant.name);
+      if (plant.iotEnabled && plant.sensorIndex != null && esik != null) {
+        final bitki = plant.sensorIndex! + 1;
+        unawaited(() async {
+          await YerelCihazService.yukle();
+          if (YerelCihazService.kayitli) await YerelCihazService.esik(bitki, esik);
+        }());
+      }
       if (!mounted) return;
       final first = DateTime.now().add(Duration(days: _interval));
       Navigator.pushReplacement(

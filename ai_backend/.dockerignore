@@ -1,0 +1,9 @@
+venv/
+.env
+temp/
+__pycache__/
+.pytest_cache/
+*.jpg
+*.pth
+test_*.py
+create_class_names.py

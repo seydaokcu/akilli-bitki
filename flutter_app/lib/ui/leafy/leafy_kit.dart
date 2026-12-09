@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'leafy_yuz.dart' show kLeafyFont, kLeafyNavy;
+import '../genis_fit.dart';
 
 const kKrem = Color(0xFFFBF6EA);
 const kKartRenk = Color(0xFFFFFCF4);
@@ -40,7 +41,7 @@ class LTuval extends StatelessWidget {
           backgroundColor: zemin,
           body: LayoutBuilder(builder: (context, k) {
             final h = k.maxHeight / (k.maxWidth / 390);
-            return FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: SizedBox(width: 390, height: h, child: cocuk(h)));
+            return GenisFit(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: SizedBox(width: 390, height: h, child: cocuk(h)));
           }),
         ),
       );
@@ -58,7 +59,7 @@ class LKaydir extends StatelessWidget {
           backgroundColor: kKrem,
           body: SingleChildScrollView(
             padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 12),
-            child: FittedBox(
+            child: GenisFit(
               fit: BoxFit.fitWidth,
               alignment: Alignment.topCenter,
               child: SizedBox(width: 390, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cocuklar)),

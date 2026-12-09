@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Yapay zekâ sunucusunun adresi.
+/// Yapay zekâ sunucusunun adresi (Google Cloud Run).
 ///
 /// Varsayılan derleme sırasında verilir:
 ///   flutter build apk --dart-define=API_URL=http://127.0.0.1:8765
@@ -10,11 +10,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Kullanıcı adresi uygulama içinden (sunucu hatası ekranı) değiştirebilir;
 /// seçilen adres cihazda saklanır.
 class ApiConfig {
-  static const String defaultUrl = String.fromEnvironment('API_URL', defaultValue: 'https://deodorize-thyself-poncho.ngrok-free.dev');
+  static const String defaultUrl = String.fromEnvironment('API_URL', defaultValue: 'https://akilli-bitki-ai-719563888997.europe-west3.run.app');
 
   /// ngrok'un ücretsiz plandaki "bu siteye girmek üzeresin" uyarı sayfasını atlatır.
   static const Map<String, String> ekBasliklar = {'ngrok-skip-browser-warning': '1'};
-  static const _key = 'api_base_url_v2';
+  // v3: Cloud Run'a geçişte eski kayıtlı ngrok adresleri kullanılmasın.
+  static const _key = 'api_base_url_v3';
 
   static String _baseUrl = defaultUrl;
   static String get baseUrl => _baseUrl;

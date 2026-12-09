@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'leafy_yuz.dart' show kLeafyFont, kLeafyNavy;
+import '../genis_fit.dart';
 
 TextStyle _ts(double size, FontWeight w, Color c, {double? h}) => TextStyle(fontFamily: kLeafyFont, fontSize: size, fontWeight: w, color: c, height: h);
 
@@ -71,7 +72,7 @@ class TaramaView extends StatelessWidget {
               begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x66000000), Color(0x00000000)]))))),
             Positioned(left: 0, right: 0, bottom: 0, height: 340 * s, child: const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
               begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0x8C000000), Color(0x00000000)]))))),
-            Positioned(left: 0, top: 0, width: 390 * s, height: c.maxHeight, child: FittedBox(
+            Positioned(left: 0, top: 0, width: 390 * s, height: c.maxHeight, child: GenisFit(
               fit: BoxFit.fitWidth,
               alignment: Alignment.topCenter,
               child: SizedBox(width: 390, height: h, child: _katman(h, alt - navPad * 0.6)),

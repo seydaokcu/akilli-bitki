@@ -168,33 +168,5 @@ def filiz_chat(request: dict):
         ) from exc
 
 
-
-# ============================================================
-# 📡 ESP32 KÖPRÜSÜ (ngrok için)
-# Uygulama tek bir genel adres (ngrok) kullanır: /esp/eslestir, /esp/durum,
-# /esp/blink istekleri bu bilgisayardaki esp_server'a (port 8000) aktarılır.
-# Kart esp_server'a yerel ağdan (192.168.137.1:8000) bağlı kalır.
-# ============================================================
-
-import httpx
-from fastapi import Request
-from fastapi.responses import Response
-
-ESP_SUNUCU = "http://127.0.0.1:8000"
-_ESP_YOLLARI = {"eslestir", "durum", "blink"}
-
-
-@app.post("/esp/{yol}")
-async def esp_kopru(yol: str, request: Request):
-    if yol not in _ESP_YOLLARI:
-        raise HTTPException(404, "Bilinmeyen ESP komutu.")
-    try:
-        async with httpx.AsyncClient(timeout=15) as c:
-            r = await c.post(
-                f"{ESP_SUNUCU}/{yol}",
-                content=await request.body(),
-                headers={"Content-Type": "application/json"},
-            )
-    except httpx.HTTPError:
-        raise HTTPException(503, "ESP32 sunucusu (port 8000) çalışmıyor.")
-    return Response(r.content, status_code=r.status_code, media_type="application/json")
+# ESP32 kartı artık doğrudan Firebase Realtime Database'e bağlanıyor
+# (esp_server köprüsü ve /esp/... uçları kaldırıldı).

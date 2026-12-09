@@ -12,6 +12,7 @@ import '../ak/watering_screens.dart' show WInsight;
 import 'ana_sayfa_view.dart' show LeafyMenu;
 import 'leafy_kit.dart';
 import 'leafy_yuz.dart' show kLeafyNavy;
+import '../genis_fit.dart';
 
 /// Kaydırılan içerik + altta sabit düğme şeridi (390 genişliğe ölçeklenir).
 class _AltliKaydir extends StatelessWidget {
@@ -31,9 +32,9 @@ class _AltliKaydir extends StatelessWidget {
             return Stack(children: [
               SingleChildScrollView(
                 padding: EdgeInsets.only(bottom: altBoy * s + alt0),
-                child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: SizedBox(width: 390, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cocuklar))),
+                child: GenisFit(fit: BoxFit.fitWidth, alignment: Alignment.topCenter, child: SizedBox(width: 390, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cocuklar))),
               ),
-              Positioned(left: 0, right: 0, bottom: alt0, child: FittedBox(fit: BoxFit.fitWidth, alignment: Alignment.bottomCenter, child: SizedBox(width: 390, child: lAltSerit(alt)))),
+              Positioned(left: 0, right: 0, bottom: alt0, child: GenisFit(fit: BoxFit.fitWidth, alignment: Alignment.bottomCenter, child: SizedBox(width: 390, child: lAltSerit(alt)))),
             ]);
           }),
         ),
@@ -129,9 +130,13 @@ class BitkiDetayView extends StatelessWidget {
     this.journal,
     this.onAddPhoto,
     this.onOpenJournal,
+    this.sensor,
   });
 
   final String name, subtitle, status, moisture, thresholdTarget, lastWater;
+
+  /// Bağlı nem sensörünün numarası (1 ya da 2); sensöre bağlı değilse null.
+  final int? sensor;
 
   /// 0 iyi, 1 bugün, 2 sulanmalı
   final int state;
@@ -194,6 +199,25 @@ class BitkiDetayView extends StatelessWidget {
           ('Eşik / hedef', thresholdTarget, const Color(0xFFFFE9DA), const Color(0xFFC2561A)),
           ('Son sulama', lastWater, const Color(0xFFE6F4C3), const Color(0xFF2F6B2A)),
         ]),
+        const SizedBox(height: 10),
+        _satir(
+          ikon: _ikonKutu(
+            sensor != null ? const Color(0xFFE6F4C3) : const Color(0xFFECEAF2),
+            sensor != null ? Icons.sensors_rounded : Icons.sensors_off_rounded,
+            sensor != null ? const Color(0xFF2F6B2A) : const Color(0xFF8A8FA6),
+          ),
+          baslik: sensor != null ? "Sensör $sensor${sensor == 2 ? "'ye" : "'e"} bağlı" : "Sensöre bağlı değil",
+          alt: sensor != null ? 'Nemi kart ölçüyor, eşiğin altında kendiliğinden sular' : 'Nemi ölçülmüyor; sulamayı hatırlatmayla takip ediyorsun',
+          sag: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: sensor != null ? const Color(0xFFE6F4C3) : const Color(0xFFF1EFF5),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(sensor != null ? 'Sensör $sensor' : 'Sensörsüz',
+                style: lTs(12, FontWeight.w800, sensor != null ? const Color(0xFF2F6B2A) : const Color(0xFF6B7088))),
+          ),
+        ),
         if (health != null) ...[
           const SizedBox(height: 10),
           _satir(
@@ -559,7 +583,11 @@ class BosRafView extends StatelessWidget {
           const SizedBox(height: 6),
           Text(yazi, textAlign: TextAlign.center, style: lTs(12, FontWeight.w700, kLeafyNavy, h: 1.3)),
         ]));
+    // Ekran kısaysa (ör. banner reklam açıkken) öğeler üst üste binmesin: içerik en az bu
+    // yükseklikte çizilir ve kaydırılır. Alt menü kaydırılan alanın dışında sabit kalır.
+    const enAz = 860.0;
     return LTuval(cocuk: (h) => Stack(clipBehavior: Clip.none, children: [
+      Positioned.fill(child: SingleChildScrollView(child: SizedBox(height: h < enAz ? enAz : h, child: Stack(clipBehavior: Clip.none, children: [
           Positioned(left: 0, right: 0, top: 0, child: _cayirSahne(soz: 'Rafın henüz boş!', alt: 'İlk bitkini birlikte ekleyelim.')),
           Positioned(left: 22, top: 52, right: 22, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(dateLabel, style: lTs(13, FontWeight.w600, const Color(0xFF2B4A7A))),
@@ -581,8 +609,9 @@ class BosRafView extends StatelessWidget {
             lLime('Bitkimi tanı', onRecognize, ikon: lKamera(kLeafyNavy)),
             lDuz('Elle ekle', onAdd),
           ])),
-          Positioned(left: 0, right: 0, bottom: 0, height: 105, child: LeafyMenu(aktif: 0, onNav: onNav)),
-        ]));
+      ])))),
+      Positioned(left: 0, right: 0, bottom: 0, height: 105, child: LeafyMenu(aktif: 0, onNav: onNav)),
+    ]));
   }
 }
 
@@ -681,7 +710,6 @@ class BitkiEkleView extends StatelessWidget {
           alignment: Alignment.center,
           child: lKamera(kLime),
         ), radius: 24, etiket: 'Fotoğraf seç')),
-        Positioned(left: -80, top: -6, width: 86, child: IgnorePointer(child: Transform.flip(flipX: true, child: Image.asset('assets/ana/tarama_leafy.webp')))),
       ])));
 
   @override

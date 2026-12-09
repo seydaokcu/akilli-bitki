@@ -1,0 +1,15 @@
+# Cloud Run imajı için bağımlılıklar (yalnızca sunucunun kullandıkları).
+# torch/torchvision Dockerfile'da CPU sürümü olarak ayrıca kurulur (GPU paketleri ~2 GB daha büyük).
+fastapi==0.141.1
+uvicorn==0.52.1
+python-multipart==0.0.32
+pillow==12.3.0
+numpy==2.5.1
+httpx==0.28.1
+python-dotenv==1.2.4
+ultralytics==8.4.220
+opencv-python-headless==4.13.0.92
+google-genai==2.29.0
+langchain-core==1.6.9
+langchain-google-genai==4.4.0
+langgraph==1.2.14

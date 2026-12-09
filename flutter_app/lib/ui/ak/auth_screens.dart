@@ -61,7 +61,7 @@ class OnboardingView extends StatelessWidget {
           child: t(
             first
                 ? 'Hangisi susadı, ne zaman sulanmalı; hepsini tek bakışta gör.'
-                : 'Yapay zekâ 47 türü tanır, yapraktaki olası hastalığı söyler; sensörlü saksılar kendiliğinden sulanır.',
+                : 'Yapay zekâ 48 türü tanır, yapraktaki olası hastalığı söyler; sensörlü saksılar kendiliğinden sulanır.',
             15, w4, AkC.muted, height: 22, align: TextAlign.center),
         )),
         P(16, 756, AkPill(first ? 'İleri' : 'Başlayalım', width: 358, onTap: onNext)),

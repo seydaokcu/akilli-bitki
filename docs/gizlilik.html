@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıllı Bitki · Gizlilik Politikası</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#15181d);--ink:light-dark(#1f2a1a,#e7ebe3);--soft:light-dark(#5f665a,#a9b0a4);--line:light-dark(#e6dec9,#2c323a);--acc:light-dark(#3d7a2a,#9cd07a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) 20px 64px}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.15;margin:0 0 6px}
+h2{font-size:20px;margin:34px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.tarih{color:var(--soft);margin:0 0 24px}
+ul{padding-left:22px}
+li{margin:4px 0}
+a{color:var(--acc)}
+.not{border-left:3px solid var(--acc);padding:2px 0 2px 14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Akıllı Bitki · Gizlilik Politikası</h1>
+<p class="tarih">Son güncelleme: 9 Aralık 2026</p>
+
+<p>Bu politika, Akıllı Bitki mobil uygulamasının ("Uygulama") hangi bilgileri topladığını, bunları ne için kullandığını ve kimlerle paylaştığını açıklar. Uygulamayı kullanarak bu politikada anlatılan uygulamaları kabul etmiş olursunuz.</p>
+
+<h2>1. Topladığımız bilgiler</h2>
+<p><strong>Hesap bilgileri.</strong> E-posta ve şifreyle ya da Google hesabınızla giriş yaptığınızda adınız, e-posta adresiniz ve (Google ile girişte) profil fotoğrafınızın bağlantısı kaydedilir. Şifreniz bizim tarafımızdan görülmez; Google Firebase Authentication tarafından saklanır.</p>
+<p><strong>Bitki ve bakım verileri.</strong> Eklediğiniz bitkiler, bakım hatırlatmaları, hastalık analizi sonuçları, sohbet geçmişi, geri bildirimleriniz ve ev (paylaşılan bitki listesi) bilgileri hesabınıza bağlı olarak saklanır.</p>
+<p><strong>Fotoğraflar.</strong> Bitki tanıma ya da hastalık analizi için çektiğiniz veya galeriden seçtiğiniz fotoğraflar, analiz edilmek üzere uygulamanın sunucusuna gönderilir. Fotoğraflar yalnızca analiz için kullanılır.</p>
+<p><strong>Konum.</strong> İzin verirseniz, bulunduğunuz yerin hava durumunu göstermek ve bitkileriniz için hava uyarıları vermek amacıyla yaklaşık veya kesin konumunuz kullanılır. Konumunuz hava durumu servisine (Open-Meteo) yalnızca koordinat olarak gönderilir ve hesabınıza kaydedilmez.</p>
+<p><strong>Mikrofon.</strong> Sesli komut özelliğini kullandığınızda konuşmanız, cihazınızın konuşma tanıma servisiyle metne çevrilir. Ses kaydı tarafımızca saklanmaz.</p>
+<p><strong>Akıllı saksı (ESP32) verileri.</strong> Bağladığınız cihazdan gelen toprak nemi, su deposu doluluğu, sulama eşikleri ve sulama komutları, cihaz kimliği ve eşleşme kodunuzla birlikte uygulamanın sunucusu üzerinden iletilir.</p>
+<p><strong>Reklam ve cihaz bilgileri.</strong> Uygulama, Google AdMob ile reklam gösterir. AdMob; reklam kimliği, IP adresi, cihaz modeli ve işletim sistemi gibi bilgileri toplayabilir. Ayrıntılar için aşağıdaki "Reklamlar" bölümüne bakın.</p>
+
+<h2>2. Bilgileri ne için kullanıyoruz</h2>
+<ul>
+<li>Hesabınızı oluşturmak ve oturumunuzu açık tutmak</li>
+<li>Bitkilerinizi, hatırlatmalarınızı ve analiz geçmişinizi cihazlarınız arasında saklamak</li>
+<li>Bitki türünü tanımak, hastalıkları tespit etmek ve bakım önerileri sunmak</li>
+<li>Asistan sohbetinde sorularınıza yanıt vermek</li>
+<li>Hava durumu ve sulama uyarıları göstermek, bakım bildirimleri göndermek</li>
+<li>Akıllı saksınızı izlemek ve uzaktan sulamak</li>
+<li>Uygulamanın ücretsiz kalabilmesi için reklam göstermek</li>
+</ul>
+
+<h2>3. Bilgileri paylaştığımız hizmetler</h2>
+<p>Bilgilerinizi satmayız. Uygulamanın çalışması için aşağıdaki hizmet sağlayıcılarla paylaşılır:</p>
+<ul>
+<li><strong>Google Firebase</strong> (Authentication, Cloud Firestore, Realtime Database): hesap ve uygulama verilerinin saklanması</li>
+<li><strong>Google Gemini</strong>: asistan sohbetinde yazdığınız mesajların yanıtlanması</li>
+<li><strong>Google AdMob</strong>: reklam gösterimi</li>
+<li><strong>Open-Meteo</strong>: hava durumu bilgisi (yalnızca konum koordinatı)</li>
+</ul>
+<p>Bu hizmetlerin kendi gizlilik politikaları geçerlidir: <a href="https://policies.google.com/privacy">Google Gizlilik Politikası</a>, <a href="https://open-meteo.com/en/terms">Open-Meteo Kullanım Şartları</a>.</p>
+<p>Yasal bir zorunluluk olduğunda bilgiler yetkili mercilerle paylaşılabilir.</p>
+
+<h2>4. Reklamlar</h2>
+<p>Uygulama, Google AdMob aracılığıyla banner reklamlar gösterir. AdMob, size daha ilgili reklamlar göstermek için cihazınızın reklam kimliğini ve çerezlere benzer teknolojileri kullanabilir.</p>
+<ul>
+<li>Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'deki kullanıcılardan, kişiselleştirilmiş reklam gösterilmeden önce uygulama içinde izin istenir.</li>
+<li>Android'de <em>Ayarlar → Gizlilik → Reklamlar</em> bölümünden reklam kimliğinizi sıfırlayabilir veya silebilirsiniz.</li>
+<li>Google'ın verileri nasıl kullandığı hakkında: <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a></li>
+</ul>
+
+<h2>5. İzinler</h2>
+<ul>
+<li><strong>Kamera:</strong> bitki fotoğrafı çekmek için</li>
+<li><strong>Fotoğraflar / depolama:</strong> galeriden fotoğraf seçmek için</li>
+<li><strong>Konum:</strong> yerel hava durumu ve uyarılar için</li>
+<li><strong>Mikrofon:</strong> sesli komut için</li>
+<li><strong>Bildirimler:</strong> bakım hatırlatmaları için</li>
+<li><strong>İnternet:</strong> hesap, analiz, sohbet, akıllı saksı ve reklamlar için</li>
+</ul>
+<p>İzinleri istediğiniz zaman cihaz ayarlarından kapatabilirsiniz; bu durumda ilgili özellik çalışmaz.</p>
+
+<h2>6. Saklama süresi ve silme</h2>
+<p>Hesap ve bitki verileriniz, hesabınız açık olduğu sürece saklanır. Hesabınızın ve ona bağlı tüm verilerin silinmesini istediğinizde aşağıdaki iletişim adresine yazmanız yeterlidir; talebiniz en geç 30 gün içinde yerine getirilir. Cihazınızda saklanan veriler, uygulamayı kaldırdığınızda silinir.</p>
+
+<h2>7. Güvenlik</h2>
+<p>Verileriniz Google Firebase altyapısında, erişim kurallarıyla korunarak saklanır ve aktarım sırasında şifrelenir. Hiçbir sistem tamamen güvenli değildir; ancak verilerinizi korumak için makul önlemleri alırız.</p>
+
+<h2>8. Çocuklar</h2>
+<p>Uygulama 13 yaşından küçük çocuklara yönelik değildir ve bilerek bu yaştaki çocuklardan bilgi toplamaz. Böyle bir durumu fark ederseniz bizimle iletişime geçin; ilgili veriler silinir.</p>
+
+<h2>9. Haklarınız (KVKK ve GDPR)</h2>
+<p>6698 sayılı Kişisel Verilerin Korunması Kanunu ve (Avrupa'daki kullanıcılar için) GDPR kapsamında; verilerinizin işlenip işlenmediğini öğrenme, bir kopyasını isteme, düzeltilmesini veya silinmesini isteme ve işlenmesine itiraz etme haklarına sahipsiniz. Bu haklarınızı kullanmak için bize yazabilirsiniz.</p>
+
+<h2>10. Değişiklikler</h2>
+<p>Bu politika güncellenebilir. Değişiklikler bu sayfada yayınlanır ve "Son güncelleme" tarihi değiştirilir.</p>
+
+<h2>11. İletişim</h2>
+<p>Sorularınız ve talepleriniz için: <a href="mailto:erdemkk2330@gmail.com">erdemkk2330@gmail.com</a></p>
+</main>
+</body>
+</html>

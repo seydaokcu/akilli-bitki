@@ -1,41 +1,42 @@
 {
   "project_info": {
-    "project_number": "292932132779",
-    "project_id": "bitki-18fcb",
-    "storage_bucket": "bitki-18fcb.firebasestorage.app"
+    "project_number": "719563888997",
+    "firebase_url": "https://akilli-bitki-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "akilli-bitki",
+    "storage_bucket": "akilli-bitki.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:292932132779:android:09cbdba4d64befc95fbcee",
+        "mobilesdk_app_id": "1:719563888997:android:4c95299d87f58c3073698c",
         "android_client_info": {
           "package_name": "com.example.akilli_bitki_app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "292932132779-o7unvrlefbjiav41gcq83t8v8gc4vn45.apps.googleusercontent.com",
+          "client_id": "719563888997-7um7q52pqd3esestraurfotgdvtgbu36.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.akilli_bitki_app",
-            "certificate_hash": "e7a494c56318a4ef2393f50a1d717085eccdbcf2"
+            "certificate_hash": "7c53df4a9f117eec4903dc40df69202d079ae7da"
           }
         },
         {
-          "client_id": "292932132779-fiodnnms84vicc1ar3su55nq3bftit94.apps.googleusercontent.com",
+          "client_id": "719563888997-s1b75e9ld15nocgq62tj1veipa0npm69.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyASyUVZKLx2IFFNKtbX4YEylYQ_o1rob38"
+          "current_key": "AIzaSyBCDKYiu-ZJt-JSoOdhSGxHbpqQjXIAY4o"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "292932132779-fiodnnms84vicc1ar3su55nq3bftit94.apps.googleusercontent.com",
+              "client_id": "719563888997-s1b75e9ld15nocgq62tj1veipa0npm69.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

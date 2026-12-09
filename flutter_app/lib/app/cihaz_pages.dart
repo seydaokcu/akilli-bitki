@@ -16,7 +16,7 @@ Future<void> sulamaCihaziAc(BuildContext context) async {
   await IoTService.ensureLoaded();
   await YerelCihazService.yukle();
   if (!context.mounted) return;
-  // Yerel ağ (WebSocket sunucusu) ile eşleştirilmiş kart: doğrudan canlı durum ekranı.
+  // Bulut (Firebase) üzerinden eşleştirilmiş kart: doğrudan canlı durum ekranı.
   if (YerelCihazService.kayitli) {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => const EspDurumPage()));
     return;
@@ -49,7 +49,7 @@ Future<void> sulamaCihaziAc(BuildContext context) async {
     ),
   );
   if (!context.mounted) return;
-  // Yerel ağ testi: FastAPI sunucusu üzerinden WebSocket ile karttaki LED'i yakıp söndürür.
+  // Kart eşleştirme: bulut üzerinden karttaki LED'i yakıp söndürerek bağlantıyı doğrular.
   if (sonuc == 'ip') {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => const EspYerelTestPage()));
     return;

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../services/api_config.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/household_service.dart';
 import '../services/plant_provider.dart';
@@ -234,6 +235,16 @@ class _ProfileTabState extends State<ProfileTab> {
         ],
       );
 
+  static final _gizlilikUrl = Uri.parse(
+      'https://docs.google.com/document/d/e/2PACX-1vSHjXPL_NA4pWJegBBtRQd7M_lgLTukOfLf8P01_W988XkIN4yWD91FLrh0wjR2e8Z91OdC1A4aNDH-/pub');
+
+  Future<void> _gizlilik() async {
+    final ok = await launchUrl(_gizlilikUrl, mode: LaunchMode.inAppWebView);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gizlilik politikası açılamadı.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
@@ -257,7 +268,7 @@ class _ProfileTabState extends State<ProfileTab> {
         ProfileRow('Yapay zekâ sunucusu', sub: ApiConfig.baseUrl.replaceFirst(RegExp(r'^https?://'), ''), onTap: () => editServerUrl(context, onSaved: () => setState(() {}))),
         ProfileRow('Pompa debisi', sub: '${PlantProvider.pumpMlPerSecond.round()} ml/sn · su tüketimi hesabı için', onTap: _editPump),
         ProfileRow('Çiko asistan', sub: 'Bitki bakımı soruların için', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FilizChatPage()))),
-        const ProfileRow('Gizlilik ve KVKK'),
+        ProfileRow('Gizlilik ve KVKK', sub: 'Gizlilik politikası', onTap: _gizlilik),
         ProfileRow('Hakkında', sub: 'Sürüm 1.0 · atıflar', onTap: _about),
       ],
       onSignOut: () => confirmSignOut(context),

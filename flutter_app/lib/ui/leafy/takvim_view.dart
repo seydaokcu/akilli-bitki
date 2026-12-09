@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import 'ana_sayfa_view.dart' show LeafyMenu;
 import 'leafy_yuz.dart' show kLeafyFont, kLeafyNavy;
+import '../genis_fit.dart';
 
 const _gunRenk = Color(0xFF3A4060);
 const _tarihRenk = Color(0xFF2A2F45);
@@ -119,7 +120,7 @@ class TakvimView extends StatelessWidget {
             child: SizedBox(
               width: c.maxWidth,
               height: o.h * s,
-              child: FittedBox(
+              child: GenisFit(
                 fit: BoxFit.fitWidth,
                 alignment: Alignment.topCenter,
                 child: SizedBox(width: 390, height: o.h, child: _icerik(o)),
@@ -129,7 +130,7 @@ class TakvimView extends StatelessWidget {
           if (onNav == null) return liste;
           return Stack(children: [
             Positioned.fill(child: liste),
-            Positioned(left: 0, right: 0, bottom: 0, height: (menuH + 8) * s, child: FittedBox(
+            Positioned(left: 0, right: 0, bottom: 0, height: (menuH + 8) * s, child: GenisFit(
               fit: BoxFit.fitWidth,
               alignment: Alignment.bottomCenter,
               child: SizedBox(width: 390, height: menuH + 8, child: LeafyMenu(aktif: 3, onNav: onNav!)),

@@ -10,7 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../models/plant_models.dart';
+import '../services/ad_service.dart';
 import '../services/ai_service.dart';
+import '../services/chat_hakki.dart';
 import '../services/chat_memory.dart';
 import '../services/chat_service.dart';
 import '../services/iot_service.dart';
@@ -118,6 +120,7 @@ class _FilizChatPageState extends State<FilizChatPage> {
     super.initState();
     _greet();
     _restore();
+    _hakOku();
     SharedPreferences.getInstance().then((p) => _readAloud = p.getBool('filiz_sesli') ?? false);
   }
 
@@ -260,9 +263,56 @@ class _FilizChatPageState extends State<FilizChatPage> {
         if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
       });
 
+  /// Kalan soru hakkı; null iken henüz okunmadı.
+  int? _hak;
+
+  Future<void> _hakOku() async {
+    final k = await ChatHakki.kalan();
+    if (mounted) setState(() => _hak = k);
+  }
+
+  /// Hak bitince sohbete reklam teklifi ekler.
+  void _hakBittiMesaji() {
+    setState(() {
+      _messages.removeWhere((m) => m.error);
+      _messages.add(ChatMessage(
+        fromUser: false,
+        error: true,
+        text: 'Bugünkü ${ChatHakki.gunlukUcretsiz} ücretsiz soru hakkın bitti. Kısa bir reklam izlersen ${ChatHakki.reklamOdulu} soru hakkı daha kazanırsın; ücretsiz hakların yarın yenilenir.',
+        buttons: [ChatButton('Reklam izle · +${ChatHakki.reklamOdulu} soru', primary: true, onTap: _reklamIzle)],
+      ));
+    });
+    _toEnd();
+  }
+
+  Future<void> _reklamIzle() async {
+    final m = ScaffoldMessenger.of(context);
+    if (!AdService.odulluHazir.value) {
+      AdService.odulluGoster(); // yüklenmeye başlasın
+      m.showSnackBar(const SnackBar(content: Text('Reklam hazırlanıyor, birkaç saniye sonra tekrar dene.')));
+      return;
+    }
+    final izledi = await AdService.odulluGoster();
+    if (!mounted) return;
+    if (!izledi) {
+      m.showSnackBar(const SnackBar(content: Text('Reklam sonuna kadar izlenmediği için hak eklenmedi.')));
+      return;
+    }
+    await ChatHakki.odulEkle();
+    await _hakOku();
+    if (!mounted) return;
+    setState(() => _messages.removeWhere((m) => m.error));
+    m.showSnackBar(const SnackBar(content: Text('+${ChatHakki.reklamOdulu} soru hakkı eklendi.')));
+  }
+
   Future<void> _send([String? preset, File? image]) async {
     final text = (preset ?? _input.text).trim();
     if (text.isEmpty || _typing) return;
+    if (await ChatHakki.kalan() <= 0) {
+      if (mounted) _hakBittiMesaji();
+      return;
+    }
+    if (!mounted) return;
     if (preset == null || image != null) _input.clear();
     final history = List<ChatTurn>.from(_turns);
     setState(() {
@@ -290,6 +340,8 @@ class _FilizChatPageState extends State<FilizChatPage> {
         _turns.add(ChatTurn(false, [r.reply, ...r.steps.asMap().entries.map((e) => '${e.key + 1}. ${e.value}'), if (r.tip != null) r.tip!].join('\n')));
         _store.add(StoredMessage(fromUser: false, text: r.reply, steps: r.steps, tip: r.tip, at: DateTime.now(), badge: _messages.last.badge));
       });
+      await ChatHakki.kullan();
+      await _hakOku();
       _remember();
       _speak(r);
     } on ChatException catch (e) {
@@ -401,7 +453,10 @@ class _FilizChatPageState extends State<FilizChatPage> {
       messages: _messages,
       input: _input,
       typing: _typing,
-      timeLabel: DateUtils.isSameDay(_opened, DateTime.now()) ? 'Bugün ${DateFormat('HH:mm').format(_opened)}' : DateFormat('d MMMM HH:mm', 'tr').format(_opened),
+      timeLabel: [
+        DateUtils.isSameDay(_opened, DateTime.now()) ? 'Bugün ${DateFormat('HH:mm').format(_opened)}' : DateFormat('d MMMM HH:mm', 'tr').format(_opened),
+        if (_hak != null) '$_hak soru hakkı',
+      ].join(' · '),
       quick: _quick,
       contextTitle: name == null && d == null ? null : [if (name != null) name, if (d != null) d.name].join(' · '),
       contextSub: sub,

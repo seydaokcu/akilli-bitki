@@ -8,7 +8,11 @@ Akış:
   3) Mobil uygulama  POST /eslestir  ile kodları doğrular,
      POST /blink  ile karta {"komut": "blink", "sayi": N} gönderir,
      POST /durum  ile kartın son sensör ölçümünü (nem 1, nem 2, depo) alır.
-     Kart ölçümleri saniyede bir {"tip": "veri", ...} olarak gönderir.
+     POST /sula   ile bir bitkiyi elle sular   -> {"komut": "sula", "bitki": 1|2},
+     POST /durdur ile sulamayı durdurur        -> {"komut": "durdur"},
+     POST /esik   ile sulama eşiğini değiştirir -> {"komut": "esik", "bitki": 1|2, "deger": 5-95}.
+     Kart ölçümleri saniyede bir {"tip": "veri", ...} olarak gönderir; sulama
+     başlayıp bittiğinde {"tip": "sulama", "olay": "basladi"|"bitti", ...} yollar.
   4) ESP32 LED'i yakıp söndürür ve {"tip": "cevap", "komut": "blink", "durum": "tamam"} döner.
 
 Çalıştırma:
@@ -22,7 +26,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("esp_server")
@@ -49,6 +53,8 @@ class Baglanti:
     # Kartın gönderdiği son sensör ölçümü ve zamanı.
     son_veri: dict | None = None
     son_veri_zamani: datetime | None = None
+    # Kartın bildirdiği son sulama olayı (başladı / bitti) ve zamanı.
+    son_sulama: dict | None = None
 
 
 class WebSocketManager:
@@ -115,6 +121,16 @@ class BlinkIstegi(EslesmeIstegi):
     sayi: int = 5
 
 
+class SulaIstegi(EslesmeIstegi):
+    bitki: int = Field(ge=1, le=2)
+
+
+class EsikIstegi(EslesmeIstegi):
+    # bitki verilmezse iki bitkinin eşiği birden değişir
+    bitki: int | None = Field(default=None, ge=1, le=2)
+    deger: int = Field(ge=5, le=95)
+
+
 @app.post("/eslestir")
 def eslestir(istek: EslesmeIstegi):
     b = manager.bul(istek.cihazKimligi, istek.eslesmeKodu)
@@ -135,6 +151,45 @@ async def blink(istek: BlinkIstegi):
     return {"gonderildi": True, "kartCevabi": cevap}
 
 
+async def _komut_gonder(b: Baglanti, mesaj: dict) -> dict:
+    """Komutu karta yollar; kart cevap vermezse 504, hata dönerse 409 verir."""
+    log.info("%s komutu -> %s %s", mesaj.get("komut"), b.cihaz_kimligi, mesaj)
+    try:
+        cevap = await manager.gonder(b, mesaj)
+    except Exception as e:  # bağlantı tam o anda koptuysa
+        manager.cikar(b.ws)
+        raise HTTPException(503, f"Karta gönderilemedi: {e}")
+    if cevap is None:
+        raise HTTPException(504, "Komut gönderildi ama kart 5 sn içinde cevap vermedi.")
+    if cevap.get("durum") != "tamam":
+        raise HTTPException(409, f"Kart komutu reddetti: {cevap.get('mesaj', 'bilinmeyen hata')}")
+    return {"gonderildi": True, "kartCevabi": cevap}
+
+
+@app.post("/sula")
+async def sula(istek: SulaIstegi):
+    """Bitkiyi hedef neme kadar (en fazla 60 sn) sular."""
+    b = manager.bul(istek.cihazKimligi, istek.eslesmeKodu)
+    return await _komut_gonder(b, {"komut": "sula", "bitki": istek.bitki})
+
+
+@app.post("/durdur")
+async def durdur(istek: EslesmeIstegi):
+    """Vana ve pompayı hemen kapatır."""
+    b = manager.bul(istek.cihazKimligi, istek.eslesmeKodu)
+    return await _komut_gonder(b, {"komut": "durdur"})
+
+
+@app.post("/esik")
+async def esik(istek: EsikIstegi):
+    """Sulama eşiğini (%5-%95) değiştirir; kart kalıcı hafızaya yazar."""
+    b = manager.bul(istek.cihazKimligi, istek.eslesmeKodu)
+    mesaj: dict = {"komut": "esik", "deger": istek.deger}
+    if istek.bitki is not None:
+        mesaj["bitki"] = istek.bitki
+    return await _komut_gonder(b, mesaj)
+
+
 @app.post("/durum")
 def durum(istek: EslesmeIstegi):
     """Kartın son sensör ölçümü: bitki1Nem, bitki2Nem (%), depoDoluluk (% ya da null)."""
@@ -142,7 +197,7 @@ def durum(istek: EslesmeIstegi):
     if b.son_veri is None:
         return {"veriVar": False}
     yas = (datetime.now() - b.son_veri_zamani).total_seconds()
-    return {"veriVar": True, "saniyeOnce": round(yas, 1), **b.son_veri}
+    return {"veriVar": True, "saniyeOnce": round(yas, 1), **b.son_veri, "sonSulama": b.son_sulama}
 
 
 @app.websocket("/ws/cihaz")
@@ -174,6 +229,12 @@ async def cihaz_ws(ws: WebSocket):
             elif tip == "veri" and baglanti is not None:
                 baglanti.son_veri = {k: v for k, v in veri.items() if k != "tip"}
                 baglanti.son_veri_zamani = datetime.now()
+            elif tip == "sulama" and baglanti is not None:
+                baglanti.son_sulama = {
+                    **{k: v for k, v in veri.items() if k != "tip"},
+                    "zaman": datetime.now().isoformat(timespec="seconds"),
+                }
+                log.info("Sulama olayı (%s): %s", baglanti.cihaz_kimligi, baglanti.son_sulama)
             elif tip == "cevap" and baglanti is not None:
                 await baglanti.cevaplar.put(veri)
             else:

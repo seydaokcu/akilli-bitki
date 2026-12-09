@@ -7,7 +7,7 @@ Proje üç parçadan oluşur:
 | Parça | Klasör | Ne yapar |
 |---|---|---|
 | Mobil uygulama | `flutter_app/` | Flutter (Android öncelikli). Bitkilerim, hastalık analizi, bitki tanıma, Çiko sohbet asistanı, akıllı sulama ve ana ekran widget'ı. Giriş ve veriler Firebase'de. |
-| Yapay zekâ sunucusu | `ai_backend/` | FastAPI + PyTorch. Fotoğraftan bitki türü (47 tür) ve hastalık (16 sınıf) tahmini. |
+| Yapay zekâ sunucusu | `ai_backend/` | FastAPI + PyTorch. Fotoğraftan bitki türü (48 tür, kaktüs dahil) ve hastalık (16 sınıf) tahmini. |
 | Sulama cihazı | `flutter_app/esp32_firmware/` | ESP32 + 2 toprak nem sensörü + 2 selenoid vana + pompa. Eşik altında otomatik sulama. |
 
 Uygulamanın ayrıntılı mantığı (kurallar, ekranlar, algoritmalar) için: [`Akilli_Bitki_Uygulama_Mantigi.txt`](Akilli_Bitki_Uygulama_Mantigi.txt)
@@ -197,7 +197,7 @@ Golden testleri ekranları `test/*_out/` klasörlerine PNG olarak yazar.
 
 ## 5. Firebase
 
-Proje kimliği: **`bitki-18fcb`** (`.firebaserc`). Android ayar dosyası `flutter_app/android/app/google-services.json`
+Proje kimliği: **`akilli-bitki`** (`.firebaserc`). Android ayar dosyası `flutter_app/android/app/google-services.json`
 repoda bulunur; ek bir şey yapmadan e-posta/şifre ile giriş çalışır.
 
 - **Kimlik doğrulama:** Firebase Authentication → *E-posta/Şifre* ve *Google* sağlayıcıları açık olmalı.
@@ -297,3 +297,27 @@ flutter run
 | Google ile giriş olmuyor | Bu bilgisayarın SHA-1 parmak izini Firebase'e ekleyin (bölüm 5). |
 | Sulama sekmesi "Demo modu" | ESP32 kapalı ya da farklı ağda; IP adresini kontrol edip **Yeniden bağlan**. |
 | Gradle derlemesi yarıda kesiliyor | Diskte yer açın (Gradle önbelleği `C:\Users\<kullanıcı>\.gradle` altında birkaç GB kullanır). |
+
+## Bulut mimarisi (`cloud-run` dalı)
+
+Bilgisayar, köprü sunucusu (`esp_server`) ve ngrok artık gerekmiyor:
+
+| Parça | Nerede |
+| --- | --- |
+| Yapay zekâ sunucusu (`ai_backend`: tanıma, hastalık, Çiko sohbeti) | Google Cloud Run, `akilli-bitki-ai` servisi, `europe-west3` |
+| ESP32 kartı ↔ uygulama | Firebase Realtime Database (`devices/{kimlik}/latest`, `commands`, `members`) |
+| Hesaplar, bitkiler | Firebase Auth + Firestore (değişmedi) |
+
+**Kart (`flutter_app/esp32_firmware/tamkod`)**: internete çıkan herhangi bir Wi-Fi yeter.
+- Kart kayıtlı ağa bağlanamazsa `AkilliBitki-XXXX` adında açık bir ağ kurar. Telefonla bu ağa bağlanınca açılan sayfadan (açılmazsa `http://192.168.4.1`) Wi-Fi seçilir.
+- BOOT düğmesi 5 sn basılı tutulursa kurulum sayfası yeniden açılır.
+- Kart anonim Firebase hesabıyla giriş yapar, ölçümleri 5 sn'de bir yazar, komutları 3 sn'de bir alır. 2 dakikadan eski komutları uygulamaz.
+
+**Uygulama**: Cihazım → kimlik + eşleşme kodu. Kod, kuralların karşılaştırdığı gizli koddur. Aynı kart birden fazla telefona eşleştirilebilir.
+
+**Sunucuyu güncellemek**:
+```
+cd ai_backend
+gcloud run deploy akilli-bitki-ai --source . --region europe-west3
+```
+Gemini anahtarı Secret Manager'da (`GOOGLE_API_KEY`); imaja girmez.

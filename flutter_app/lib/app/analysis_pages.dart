@@ -14,6 +14,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../models/plant_models.dart';
+import '../services/ad_service.dart';
 import '../services/ai_service.dart';
 import '../services/feedback_service.dart';
 import '../services/api_config.dart';
@@ -215,9 +216,13 @@ class _RecognitionTabState extends State<RecognitionTab> with WidgetsBindingObse
       setState(() => _sonFoto = f);
       if (_mode == 0) {
         await Navigator.push(context, MaterialPageRoute(builder: (_) => RecognitionFlowPage(file: f)));
+        AdService.analizBitti();
       } else {
         final chosen = await Navigator.push<File>(context, MaterialPageRoute(builder: (_) => CropPage(file: f)));
-        if (chosen != null && mounted) await Navigator.push(context, MaterialPageRoute(builder: (_) => DiseaseFlowPage(file: chosen)));
+        if (chosen != null && mounted) {
+          await Navigator.push(context, MaterialPageRoute(builder: (_) => DiseaseFlowPage(file: chosen)));
+          AdService.analizBitti();
+        }
       }
     } finally {
       _acik = false;
@@ -439,6 +444,7 @@ class _DiseaseTabState extends State<DiseaseTab> {
     final chosen = await Navigator.push<File>(context, MaterialPageRoute(builder: (_) => CropPage(file: f)));
     if (chosen == null || !mounted) return;
     await Navigator.push(context, MaterialPageRoute(builder: (_) => DiseaseFlowPage(file: chosen)));
+    AdService.analizBitti();
     if (mounted) setState(() {});
   }
 

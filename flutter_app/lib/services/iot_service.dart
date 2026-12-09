@@ -18,7 +18,7 @@ class IoTService {
   static String esp32BaseUrl = 'http://192.168.1.100';
   static Timer? _pollingTimer;
 
-  static const _dbUrl = 'https://bitki-18fcb-default-rtdb.europe-west1.firebasedatabase.app';
+  static const _dbUrl = 'https://akilli-bitki-default-rtdb.europe-west1.firebasedatabase.app';
   static FirebaseDatabase get _db => FirebaseDatabase.instanceFor(app: Firebase.app(), databaseURL: _dbUrl);
 
   /// Cihaz 15 sn'de bir ölçüm yazar; bundan eski ölçüm "bağlı değil" sayılır.
