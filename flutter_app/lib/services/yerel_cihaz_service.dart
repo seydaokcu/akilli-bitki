@@ -38,10 +38,19 @@ class YerelCihazService {
   static double? get sonDepo => sonOlcum['depo']?.deger;
   static DateTime? get sonDepoZamani => sonOlcum['depo']?.zaman;
 
+  /// Kullanıcının istediği eşikler (bitki → %). Kart o an çevrimdışıysa eşik komutu
+  /// kaybolabiliyor; uygulama bu değeri saklar ve kart farklı bildirdikçe yeniden gönderir.
+  static final Map<int, int> istenenEsik = {};
+  static final Map<int, DateTime> _esikGonderimi = {};
+
   static Future<void> yukle() async {
     final p = await SharedPreferences.getInstance();
     kimlik = p.getString(_kKimlik);
     kod = p.getString(_kKod);
+    for (final b in const [1, 2]) {
+      final e = p.getInt('esp_istenen_esik_$b');
+      if (e != null) istenenEsik[b] = e;
+    }
     for (final ad in sonOlcumAdlari) {
       final d = p.getDouble('esp_son_$ad');
       final z = DateTime.tryParse(p.getString('esp_son_${ad}_zamani') ?? '');
@@ -185,10 +194,22 @@ class YerelCihazService {
         _ => m,
       };
 
+  /// Kart cevabındaki "otomatik_durduruldu:<bitki>:<nem>:<esik>" uyarısını Türkçe metne çevirir.
+  static String? otomatikDurdurmaUyarisi(String? mesaj) {
+    if (mesaj == null || !mesaj.startsWith('otomatik_durduruldu:')) return null;
+    final p = mesaj.split(':');
+    if (p.length < 4) return 'Otomatik sulama başlamıştı ama elle durduruldu. Nem hâlâ eşiğin altında.';
+    return 'Otomatik sulama başlamıştı ama elle durduruldu. Bitki ${p[1]} nemi %${p[2]}, '
+        'eşiğin (%${p[3]}) altında. Otomatik sulama 5 dk sonra yeniden başlayabilir.';
+  }
+
   /// Komutu buluta yazar ve kartın cevabını (latest/cevap) bekler. Hata metni ya da null döner.
+  static Future<String?> _komut(Map<String, Object?> govde) async => (await _komutCevap(govde)).hata;
+
+  /// [_komut] gibi; başarıda kartın cevap mesajını da döner.
   /// Kart 15 sn içinde cevap vermezse komut geri alınır: kart sonradan açılınca beklenmedik sulama olmasın.
-  static Future<String?> _komut(Map<String, Object?> govde) async {
-    if (!kayitli) return 'Kart eşleştirilmedi.';
+  static Future<({String? hata, String? mesaj})> _komutCevap(Map<String, Object?> govde) async {
+    if (!kayitli) return (hata: 'Kart eşleştirilmedi.', mesaj: null);
     final ref = _db.ref('devices/$kimlik/commands').push();
     final cevapRef = _db.ref('devices/$kimlik/latest/cevap');
     final tamam = Completer<Map<Object?, Object?>?>();
@@ -206,14 +227,15 @@ class YerelCihazService {
       final c = await tamam.future;
       if (c == null) {
         unawaited(ref.remove().catchError((_) {}));
-        return 'Kart cevap vermedi. Kart açık ve Wi-Fi\'a bağlı mı?';
+        return (hata: 'Kart cevap vermedi. Kart açık ve Wi-Fi\'a bağlı mı?', mesaj: null);
       }
-      return c['durum'] == 'hata' ? _kartMesaji('${c['mesaj']}') : null;
+      if (c['durum'] == 'hata') return (hata: _kartMesaji('${c['mesaj']}'), mesaj: null);
+      return (hata: null, mesaj: c['mesaj']?.toString());
     } on _Hata catch (e) {
-      return e.mesaj;
+      return (hata: e.mesaj, mesaj: null);
     } catch (e) {
       debugPrint('Kart komutu gönderilemedi: $e');
-      return _yetkiYok(e) ? 'Bu karta erişim yok; kartı yeniden eşleştir.' : _internetYok;
+      return (hata: _yetkiYok(e) ? 'Bu karta erişim yok; kartı yeniden eşleştir.' : _internetYok, mesaj: null);
     } finally {
       sure?.cancel();
       await dinleyici?.cancel();
@@ -227,11 +249,37 @@ class YerelCihazService {
   /// ya da 60 sn dolunca kendisi kapatır. Hata metni ya da null döner.
   static Future<String?> sula(int bitki) => _komut({'komut': 'sula', 'bitki': bitki});
 
-  /// Vana ve pompayı hemen kapatır. Hata metni ya da null döner.
-  static Future<String?> durdur() => _komut({'komut': 'durdur'});
+  /// Vana ve pompayı hemen kapatır. [uyari]: otomatik sulama nem eşiğin altındayken
+  /// elle durdurulduysa gösterilecek metin.
+  static Future<({String? hata, String? uyari})> durdur() async {
+    final c = await _komutCevap({'komut': 'durdur'});
+    return (hata: c.hata, uyari: otomatikDurdurmaUyarisi(c.mesaj));
+  }
 
-  /// [bitki] için sulama eşiğini (%5–%95) karta kaydeder. Hata metni ya da null döner.
-  static Future<String?> esik(int bitki, int deger) => _komut({'komut': 'esik', 'bitki': bitki, 'deger': deger.clamp(5, 95)});
+  /// [bitki] için sulama eşiğini (%5–%95) karta kaydeder ve istenen eşik olarak saklar.
+  /// [sulamaBasladi]: nem yeni eşiğin altında olduğu için kart sulamaya başladı.
+  static Future<({String? hata, bool sulamaBasladi})> esik(int bitki, int deger) async {
+    final v = deger.clamp(5, 95);
+    istenenEsik[bitki] = v;
+    _esikGonderimi[bitki] = DateTime.now();
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('esp_istenen_esik_$bitki', v);
+    final c = await _komutCevap({'komut': 'esik', 'bitki': bitki, 'deger': v});
+    return (hata: c.hata, sulamaBasladi: (c.mesaj ?? '').contains('sulama basladi'));
+  }
+
+  /// Kartın bildirdiği eşik kullanıcının istediğinden farklıysa (komut kart çevrimdışıyken
+  /// kaybolduysa) eşiği yeniden gönderir; en fazla 20 sn'de bir.
+  static Future<void> esikleriEsitle(SensorDurumu d) async {
+    for (final b in const [1, 2]) {
+      final istenen = istenenEsik[b], kart = d.esik(b);
+      if (istenen == null || kart == null || istenen == kart) continue;
+      final son = _esikGonderimi[b];
+      if (son != null && DateTime.now().difference(son).inSeconds < 20) continue;
+      _esikGonderimi[b] = DateTime.now();
+      unawaited(_komut({'komut': 'esik', 'bitki': b, 'deger': istenen}));
+    }
+  }
 }
 
 class _Hata implements Exception {

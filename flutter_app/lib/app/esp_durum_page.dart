@@ -96,6 +96,7 @@ class _EspDurumPageState extends State<EspDurumPage> {
     });
     final d = r.hata == null ? r.durum : null;
     if (d != null && d.guncel) {
+      unawaited(YerelCihazService.esikleriEsitle(d));
       for (final (ad, v) in [('depo', d.depoDoluluk), ('nem1', d.bitki1Nem), ('nem2', d.bitki2Nem)]) {
         if (v != null) await YerelCihazService.olcumKaydet(ad, v);
       }
@@ -124,10 +125,16 @@ class _EspDurumPageState extends State<EspDurumPage> {
     return _canli ? _durum!.sulananBitki : 0;
   }
 
+  /// Kullanıcının istediği eşik önce gelir (kart çevrimdışıyken kaybolan komut
+  /// [YerelCihazService.esikleriEsitle] ile yeniden gönderilir); yoksa kartın eşiği.
   int _esikDegeri(int bitki) {
     final t = _esikDokunma[bitki];
+    final istenen = YerelCihazService.istenenEsik[bitki];
     final kart = _durum?.esik(bitki);
-    if (kart != null && (t == null || DateTime.now().difference(t).inSeconds >= 6)) _esik[bitki] = kart.clamp(5, 95);
+    if (t == null || DateTime.now().difference(t).inSeconds >= 6) {
+      final v = istenen ?? kart;
+      if (v != null) _esik[bitki] = v.clamp(5, 95);
+    }
     return _esik[bitki]!;
   }
 
@@ -140,7 +147,14 @@ class _EspDurumPageState extends State<EspDurumPage> {
     HapticFeedback.lightImpact();
     final durdur = _sulanan == bitki;
     setState(() => _bekleyen.add(bitki));
-    final h = durdur ? await YerelCihazService.durdur() : await YerelCihazService.sula(bitki);
+    String? h, uyari;
+    if (durdur) {
+      final c = await YerelCihazService.durdur();
+      h = c.hata;
+      uyari = c.uyari;
+    } else {
+      h = await YerelCihazService.sula(bitki);
+    }
     if (!mounted) return;
     setState(() {
       _bekleyen.remove(bitki);
@@ -149,8 +163,22 @@ class _EspDurumPageState extends State<EspDurumPage> {
         _yerelZaman = DateTime.now();
       }
     });
+    if (uyari != null) {
+      _uyariGoster(uyari);
+      return;
+    }
     _bildir(h ?? (durdur ? 'Sulama durduruldu' : "Bitki $bitki sulanıyor. Durdur'a basınca ya da 60 sn dolunca kapanır."));
   }
+
+  void _uyariGoster(String yazi) => showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          icon: const Icon(Icons.warning_amber_rounded, color: Color(0xFFD9822B), size: 32),
+          title: const Text('Otomatik sulama durduruldu'),
+          content: Text(yazi),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Tamam'))],
+        ),
+      );
 
   void _esikAc(int bitki) {
     // Bu sensöre bağlı bitki ve türünün kaynaklı eşiği (öneri olarak gösterilir).
@@ -167,8 +195,16 @@ class _EspDurumPageState extends State<EspDurumPage> {
             _esik[bitki] = v;
             _esikDokunma[bitki] = DateTime.now();
           });
-          final h = await YerelCihazService.esik(bitki, v);
-          if (mounted) _bildir(h ?? 'Bitki $bitki eşiği %$v olarak kaydedildi');
+          final c = await YerelCihazService.esik(bitki, v);
+          if (!mounted) return;
+          if (c.hata != null) {
+            _bildir('${c.hata} Eşik kaydedildi; kart bağlanınca gönderilecek.');
+          } else if (c.sulamaBasladi) {
+            _bildir('Bitki $bitki eşiği %$v. Nem eşiğin altında olduğu için sulama başladı.');
+            _oku();
+          } else {
+            _bildir('Bitki $bitki eşiği %$v olarak kaydedildi');
+          }
         },
       );
   }

@@ -14,9 +14,11 @@
 // 1. WIFI BILGILERI
 // =====================================
 
-// Varsayilan ag. Kart bu aga baglanamazsa kendi "AkilliBitki-XXXX" agini acar:
-// telefonla o aga baglanip acilan sayfadan evdeki/okuldaki Wi-Fi secilir ve
-// kalici hafizaya yazilir. BOOT dugmesi 5 sn basili tutulursa bu sayfa yeniden acilir.
+// Varsayilan ag. Kart bu aga baglanamazsa 10 sn'de bir yeniden dener (etkin nokta
+// sonradan acilsa da birkac saniyede bulur); bu sirada sensorler ve otomatik sulama
+// calismaya devam eder. Baska bir aga gecmek icin BOOT dugmesi 5 sn basili tutulur:
+// kart "AkilliBitki-XXXX" agini acar, telefonla o aga baglanip acilan sayfadan
+// Wi-Fi secilir ve kalici hafizaya yazilir.
 // Bos birakilirsa kart ilk acilista dogrudan Wi-Fi kurulum sayfasini acar.
 const char* VARSAYILAN_SSID = "";
 const char* VARSAYILAN_SIFRE = "";
@@ -25,6 +27,9 @@ String wifiSifresi = "";
 
 // Wi-Fi kurulum sayfasi en fazla bu kadar acik kalir, sonra kart yeniden dener
 const unsigned long PORTAL_SURESI_MS = 180000;
+
+// Baglanti yokken yeniden deneme araligi
+const unsigned long WIFI_DENEME_ARALIGI_MS = 10000;
 
 WebServer server(80);
 
@@ -180,8 +185,9 @@ float depoDoluluk = 0;
 int nem1HamDeger = 0;
 int nem2HamDeger = 0;
 
-float nem1Yuzde = 0;
-float nem2Yuzde = 0;
+// -1: henuz olcum yok (ilk gecerli olcum filtresiz kabul edilir)
+float nem1Yuzde = -1;
+float nem2Yuzde = -1;
 
 // =====================================
 // 6b. SULAMA DURUMU
@@ -418,19 +424,28 @@ float depoDolulukHesapla(float mesafe) {
 // 10. NEM SENSORU OKUMA
 // =====================================
 
+// 15 okumanin medyani: role/pompa anahtarlanirken gelen tek tek sapmalar
+// ortalamayi bozmasin.
 int nemHamDegerOku(int pin) {
 
-  long toplam = 0;
+  int olcumler[15];
 
-  // Daha kararlı ölçüm için 10 okuma
-  for (int i = 0; i < 10; i++) {
-
-    toplam += analogRead(pin);
-
-    delay(10);
+  for (int i = 0; i < 15; i++) {
+    olcumler[i] = analogRead(pin);
+    delay(5);
   }
 
-  return toplam / 10;
+  for (int i = 1; i < 15; i++) {
+    int k = olcumler[i];
+    int j = i - 1;
+    while (j >= 0 && olcumler[j] > k) {
+      olcumler[j + 1] = olcumler[j];
+      j--;
+    }
+    olcumler[j + 1] = k;
+  }
+
+  return olcumler[7];
 }
 
 // =====================================
@@ -472,6 +487,31 @@ float nemYuzdesiHesapla(
   return constrain(yuzde, 0, 100);
 }
 
+// Ani sicrama filtresi: nem bir olcumde 25 puandan fazla degisirse (or. pompa
+// calisirken besleme dusup sensor %100 okursa) yeni deger hemen kabul edilmez;
+// ayni yonde 3 olcum ust uste gelirse gercek degisim sayilir.
+const float NEM_SICRAMA_SINIRI = 25.0;
+
+float nemFiltrele(float yeni, float onceki, int& supheliSayisi) {
+
+  if (yeni < 0 || onceki < 0) {
+    supheliSayisi = 0;
+    return yeni;
+  }
+
+  if (fabs(yeni - onceki) <= NEM_SICRAMA_SINIRI) {
+    supheliSayisi = 0;
+    return yeni;
+  }
+
+  if (++supheliSayisi >= 3) {
+    supheliSayisi = 0;
+    return yeni;
+  }
+
+  return onceki;
+}
+
 // =====================================
 // 12. TUM SENSORLERI OKUMA
 // =====================================
@@ -498,27 +538,28 @@ void sensorleriOku() {
     depoMesafe = -1;
   }
 
+  static int supheli1 = 0;
+  static int supheli2 = 0;
+
   // Birinci nem sensoru
   nem1HamDeger =
     nemHamDegerOku(NEM_SENSOR_1);
 
-  nem1Yuzde =
-    nemYuzdesiHesapla(
-      nem1HamDeger,
-      NEM1_KURU,
-      NEM1_ISLAK
-    );
+  nem1Yuzde = nemFiltrele(
+    nemYuzdesiHesapla(nem1HamDeger, NEM1_KURU, NEM1_ISLAK),
+    nem1Yuzde,
+    supheli1
+  );
 
   // Ikinci nem sensoru
   nem2HamDeger =
     nemHamDegerOku(NEM_SENSOR_2);
 
-  nem2Yuzde =
-    nemYuzdesiHesapla(
-      nem2HamDeger,
-      NEM2_KURU,
-      NEM2_ISLAK
-    );
+  nem2Yuzde = nemFiltrele(
+    nemYuzdesiHesapla(nem2HamDeger, NEM2_KURU, NEM2_ISLAK),
+    nem2Yuzde,
+    supheli2
+  );
 }
 
 // =====================================
@@ -1077,12 +1118,22 @@ void komutIsle(const String& id, const String& mesaj) {
     // {"komut":"durdur"} -> vana ve pompayi hemen kapatir.
     // Nem hala esigin altindaysa otomatik sulama hemen tekrar
     // baslamasin diye iki bitki de bir sure bekletilir.
-    sulamayiBitir("durduruldu");
+    int bitki = sulananBitki;
+    bool otomatikti = bitki != 0 && sulamaKaynagi == "otomatik";
+    bool hedefAltinda = otomatikti && bitkiNemi(bitki) >= 0 && bitkiNemi(bitki) < sulamaEsigi[bitki];
+
+    sulamayiBitir(otomatikti ? "otomatik_durduruldu" : "durduruldu");
 
     otomatigiBeklet(1);
     otomatigiBeklet(2);
 
-    cevapKaydet(id, komut, true, "sulama durduruldu");
+    if (hedefAltinda) {
+      // Uygulama bu cevabi uyari olarak gosterir: "otomatik_durduruldu:<bitki>:<nem>:<esik>"
+      cevapKaydet(id, komut, true,
+        "otomatik_durduruldu:" + String(bitki) + ":" + String((int)bitkiNemi(bitki)) + ":" + String(sulamaEsigi[bitki]));
+    } else {
+      cevapKaydet(id, komut, true, "sulama durduruldu");
+    }
 
   } else if (komut == "esik") {
 
@@ -1104,7 +1155,14 @@ void komutIsle(const String& id, const String& mesaj) {
       if (bitki == 0 || bitki == 1) esikKaydet(1, deger);
       if (bitki == 0 || bitki == 2) esikKaydet(2, deger);
 
-      cevapKaydet(id, komut, true, "esik guncellendi");
+      // Kullanici esigi degistirdi: o bitkinin otomatik beklemesi kalkar ve
+      // nem yeni esigin altindaysa sulama hemen baslar.
+      if (bitki == 0 || bitki == 1) beklemeVar[1] = false;
+      if (bitki == 0 || bitki == 2) beklemeVar[2] = false;
+
+      otomatikSulamaKarari();
+
+      cevapKaydet(id, komut, true, sulananBitki != 0 ? "esik guncellendi, sulama basladi" : "esik guncellendi");
     }
   }
 
@@ -1563,10 +1621,26 @@ void wifiKurulumPortali() {
   unsigned long sonLed = 0;
   bool led = false;
 
+  // Kurulum sayfasi acikken kayitli ag da denenir: etkin nokta bu arada
+  // acilirsa kart sayfayi kapatip normal calismaya doner.
+  WiFi.begin(wifiAdi.c_str(), wifiSifresi.c_str());
+  unsigned long sonStaDeneme = millis();
+
   while (millis() - baslangic < PORTAL_SURESI_MS) {
 
     dns.processNextRequest();
     portal.handleClient();
+
+    if (WiFi.status() == WL_CONNECTED) {
+      Serial.println("Kayitli aga baglanildi, kurulum sayfasi kapatiliyor...");
+      delay(300);
+      ESP.restart();
+    }
+
+    if (millis() - sonStaDeneme >= 15000) {
+      sonStaDeneme = millis();
+      WiFi.begin(wifiAdi.c_str(), wifiSifresi.c_str());
+    }
 
     // Kurulum modunda LED yavas yanip soner
     if (millis() - sonLed >= 700) {
@@ -1642,6 +1716,7 @@ void setup() {
   randomSeed(esp_random());
 
   // Wi-Fi baglantisi
+  WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
   // Guc tasarrufu kapali: aciksa baglanti ara ara kopuyordu
   WiFi.setSleep(false);
@@ -1666,7 +1741,8 @@ void setup() {
   }
   wifiHafiza.end();
 
-  if (portalIstendi) {
+  // BOOT 5 sn ile istendiyse ya da hic ag kaydedilmemisse kurulum sayfasi acilir
+  if (portalIstendi || wifiAdi.length() == 0) {
     wifiKurulumPortali();
   }
 
@@ -1686,18 +1762,21 @@ void setup() {
     deneme++;
   }
 
-  if (WiFi.status() != WL_CONNECTED) {
-
-    Serial.println();
-    Serial.print("Wi-Fi BAGLANTISI BASARISIZ: ");
-    Serial.println(wifiAdi);
-
-    // Ag yok ya da sifre yanlis: telefondan yeni ag secilebilsin
-    wifiKurulumPortali();
-  }
-
   Serial.println();
-  Serial.println("WI-FI BAGLANTISI BASARILI!");
+
+  if (WiFi.status() == WL_CONNECTED) {
+
+    Serial.println("WI-FI BAGLANTISI BASARILI!");
+
+  } else {
+
+    // Etkin nokta henuz acik degil olabilir: kart beklemeden calismaya baslar,
+    // loop() 10 sn'de bir yeniden dener. Baska ag icin BOOT 5 sn.
+    Serial.print("Wi-Fi BAGLANTISI YOK (");
+    Serial.print(wifiAdi);
+    Serial.println("), arka planda denenmeye devam edecek.");
+    Serial.println("Baska bir aga gecmek icin BOOT dugmesini 5 sn basili tut.");
+  }
 
 
   // Eslesme kodu: kalici hafizadan (ilk acilista bir kez uretilir)
@@ -1739,7 +1818,15 @@ void loop() {
   // hedef nem / 60 sn sinirinda vana ve pompa kapanir.
   sulamaTakibi();
 
+  // BOOT 5 sn: Wi-Fi kurulum sayfasi (baglanti yokken de calisir)
+  sifirlamaDugmesiniKontrolEt();
+
   if (WiFi.status() == WL_CONNECTED) {
+
+    if (wifiKopmaZamani != 0) {
+      Serial.print("Wi-Fi baglandi. IP: ");
+      Serial.println(WiFi.localIP());
+    }
 
     wifiKopmaZamani = 0;
 
@@ -1751,8 +1838,6 @@ void loop() {
     while (komutKuyrugu != nullptr && xQueueReceive(komutKuyrugu, &k, 0) == pdTRUE) {
       komutIsle(String(k.id), String(k.govde));
     }
-
-    sifirlamaDugmesiniKontrolEt();
 
     // Eslesme bilgileri sensor ciktilari arasinda kaybolmasin
     static unsigned long kodYazmaZamani = 0;
@@ -1766,20 +1851,24 @@ void loop() {
 
   } else {
 
-    // Wi-Fi koptu: 10 sn'de bir yeniden dene, 60 sn'de gelmezse karti yeniden baslat
+    // Wi-Fi yok/koptu: 10 sn'de bir bastan baglan (reconnect() etkin nokta
+    // kapanip acildiginda takilabiliyor). 10 dk boyunca gelmezse, sulama
+    // yoksa kart yeniden baslatilir.
     static unsigned long sonDeneme = 0;
 
     if (wifiKopmaZamani == 0) {
       wifiKopmaZamani = millis();
-      Serial.println("Wi-Fi koptu, yeniden baglaniliyor...");
-    }
-
-    if (millis() - sonDeneme >= 10000) {
       sonDeneme = millis();
-      WiFi.reconnect();
+      Serial.println("Wi-Fi yok, yeniden baglaniliyor...");
     }
 
-    if (millis() - wifiKopmaZamani >= 60000 && sulananBitki == 0) {
+    if (millis() - sonDeneme >= WIFI_DENEME_ARALIGI_MS) {
+      sonDeneme = millis();
+      WiFi.disconnect(false);
+      WiFi.begin(wifiAdi.c_str(), wifiSifresi.c_str());
+    }
+
+    if (millis() - wifiKopmaZamani >= 600000UL && sulananBitki == 0) {
       ESP.restart();
     }
   }
