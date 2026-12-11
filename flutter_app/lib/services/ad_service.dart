@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// AdMob kurulumu: önce kullanıcı onayı (UMP, KVKK/GDPR), sonra SDK başlatılır.
@@ -59,18 +60,20 @@ class AdService {
   }
 
   // ---------- Geçiş reklamı ----------
-  // Analiz sonucundan çıkınca ve sayfalar arası geçişlerde gösterilir. Kullanıcıyı yormamak
-  // (ve AdMob'un sık geçiş reklamı kuralına uymak) için sıklık sınırlı: her 2 analizde ya da
-  // her 3 sayfa geçişinde bir, iki gösterim arasında en az 2 dakika.
+  // Analiz sonucundan çıkınca, alt menüde sekme değişince ve açılan bir sayfadan geri
+  // dönülünce gösterilir: her analizde, her 2 sekme geçişinde ya da her 3 sayfa dönüşünde bir.
+  // AdMob'un sık geçiş reklamı kuralına uymak için iki gösterim arasında en az 60 sn olur.
 
   static InterstitialAd? _gecis;
   static bool _gecisYukleniyor = false;
   static int _analizSayaci = 0;
   static int _sayfaSayaci = 0;
+  static int _donusSayaci = 0;
   static DateTime? _sonGecis;
-  static const _gecisAraligi = Duration(minutes: 2);
-  static const _gecisHerAnaliz = 2;
-  static const _gecisHerSayfa = 3;
+  static const _gecisAraligi = Duration(seconds: 60);
+  static const _gecisHerAnaliz = 1;
+  static const _gecisHerSayfa = 2;
+  static const _gecisHerDonus = 3;
 
   static void _gecisYukle() {
     if (!hazir.value || _gecis != null || _gecisYukleniyor) return;
@@ -101,6 +104,12 @@ class AdService {
     if (_sayfaSayaci % _gecisHerSayfa == 0) _gecisGoster();
   }
 
+  /// Açılan bir sayfadan (bitki detayı, Cihazım, ayarlar…) geri dönüldüğünde çağrılır.
+  static void sayfaKapandi() {
+    _donusSayaci++;
+    if (_donusSayaci % _gecisHerDonus == 0) _gecisGoster();
+  }
+
   static void _gecisGoster() {
     final ad = _gecis;
     if (ad == null) {
@@ -108,7 +117,11 @@ class AdService {
       return;
     }
     final son = _sonGecis;
-    if (son != null && DateTime.now().difference(son) < _gecisAraligi) return;
+    // Aralık dolmadıysa sayaç bir sonraki geçişte yeniden denesin diye geri alınır.
+    if (son != null && DateTime.now().difference(son) < _gecisAraligi) {
+      _analizSayaci = _sayfaSayaci = _donusSayaci = -1;
+      return;
+    }
     _gecis = null;
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
@@ -175,5 +188,14 @@ class AdService {
     );
     ad.show(onUserEarnedReward: (_, __) => kazandi = true);
     return sonuc.future;
+  }
+}
+
+/// Tam ekran sayfalardan geri dönüşleri [AdService.sayfaKapandi]'ya bildirir.
+/// Alttan açılan sayfalar, diyaloglar ve reklamın kendisi sayılmaz.
+class ReklamGozlemcisi extends NavigatorObserver {
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute && route is! PopupRoute) AdService.sayfaKapandi();
   }
 }

@@ -7,6 +7,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'app/app_shell.dart';
 import 'app/onboarding_page.dart';
 import 'screens/auth/login_screen.dart';
+import 'services/ad_service.dart';
 import 'services/api_config.dart';
 import 'services/auth_service.dart';
 import 'services/plant_provider.dart';
@@ -48,6 +49,7 @@ class AkilliBitkiApp extends StatelessWidget {
         platform: TargetPlatform.android,
       ),
       themeMode: ThemeMode.light,
+      navigatorObservers: [ReklamGozlemcisi()],
       home: const AuthGate(),
     );
   }
