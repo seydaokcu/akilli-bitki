@@ -455,7 +455,6 @@ class _FilizChatPageState extends State<FilizChatPage> {
       typing: _typing,
       timeLabel: [
         DateUtils.isSameDay(_opened, DateTime.now()) ? 'Bugün ${DateFormat('HH:mm').format(_opened)}' : DateFormat('d MMMM HH:mm', 'tr').format(_opened),
-        if (_hak != null) '$_hak soru hakkı',
       ].join(' · '),
       quick: _quick,
       contextTitle: name == null && d == null ? null : [if (name != null) name, if (d != null) d.name].join(' · '),
@@ -470,6 +469,10 @@ class _FilizChatPageState extends State<FilizChatPage> {
       onPhoto: _photo,
       onMic: _mic,
       listening: _listening,
+      hak: _hak,
+      hakToplam: ChatHakki.gunlukUcretsiz,
+      hakOdul: ChatHakki.reklamOdulu,
+      onReklam: _reklamIzle,
     );
   }
 }

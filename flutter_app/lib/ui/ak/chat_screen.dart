@@ -78,7 +78,20 @@ class FilizChatView extends StatelessWidget {
     this.onPhoto,
     this.onMic,
     this.listening = false,
+    this.hak,
+    this.hakToplam = 3,
+    this.hakOdul = 2,
+    this.onReklam,
   });
+
+  /// Kalan soru hakkı; null iken rozet gösterilmez. Başlıkta damla rozeti olarak görünür.
+  final int? hak;
+
+  /// Günlük ücretsiz hak (damla sayısı) ve reklam başına kazanılan hak.
+  final int hakToplam, hakOdul;
+
+  /// Rozet kartındaki "Reklam izle" bağlantısı.
+  final VoidCallback? onReklam;
 
   final VoidCallback? onPhoto;
 
@@ -185,8 +198,117 @@ class FilizChatView extends StatelessWidget {
             t(typing ? 'yazıyor…' : 'Bitki asistanın · çevrimiçi', 12.5, w6, FilizC.yesil),
           ]),
         ),
+        if (hak != null) ...[_hakRozeti(), const SizedBox(width: 8)],
         if (onMenu != null) _kare(_menu('#0F1438'), onMenu, 'Menü'),
       ]);
+
+  static String _damla(bool dolu, String bos) => dolu
+      ? '<svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 1C3 5 1.5 7.3 1.5 9a4.5 4.5 0 0 0 9 0C10.5 7.3 9 5 6 1Z" fill="#7DB51A"/></svg>'
+      : '<svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 1C3 5 1.5 7.3 1.5 9a4.5 4.5 0 0 0 9 0C10.5 7.3 9 5 6 1Z" fill="none" stroke="$bos" stroke-width="1.4"/></svg>';
+
+  /// Başlıktaki kalan hak rozeti: dolu damla = kalan hak. Dokununca ayrıntı kartı açılır.
+  Widget _hakRozeti() => Builder(builder: (context) {
+        final k = hak!;
+        final bitti = k <= 0;
+        return Semantics(
+          button: true,
+          label: bitti ? 'Soru hakkın bitti' : 'Kalan soru hakkı: $k',
+          child: Material(
+            color: bitti ? FilizC.rozetZemin : Colors.white,
+            shape: StadiumBorder(side: BorderSide(color: bitti ? const Color(0xFFF3C9BA) : FilizC.hizliCizgi)),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => _hakKarti(context),
+              child: Container(
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 11),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (var i = 0; i < hakToplam; i++) ...[
+                    if (i > 0) const SizedBox(width: 3),
+                    svgS(_damla(i < k, bitti ? '#E0A08A' : '#C9C2AE')),
+                  ],
+                  const SizedBox(width: 7),
+                  t('$k', 14, w8, bitti ? FilizC.rozetYazi : FilizC.hizliYazi),
+                ]),
+              ),
+            ),
+          ),
+        );
+      });
+
+  void _hakKarti(BuildContext context) {
+    final k = hak ?? 0;
+    final ucretsiz = k.clamp(0, hakToplam);
+    final ek = k - ucretsiz;
+    final top = MediaQuery.of(context).padding.top + 66;
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Kapat',
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 140),
+      pageBuilder: (ctx, _, __) => Stack(children: [
+        Positioned(
+          top: top,
+          right: 16,
+          width: 250,
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            elevation: 0,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: [_golge(0.16, 30, 10)]),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                t('Bugünkü soru hakkın', 13, w8, FilizC.lacivert),
+                const SizedBox(height: 10),
+                Row(children: [
+                  for (var i = 0; i < hakToplam; i++) ...[
+                    if (i > 0) const SizedBox(width: 5),
+                    Expanded(
+                      child: Container(
+                        height: 8,
+                        decoration: BoxDecoration(color: i < ucretsiz ? const Color(0xFF7DB51A) : const Color(0xFFECE6D6), borderRadius: BorderRadius.circular(4)),
+                      ),
+                    ),
+                  ],
+                ]),
+                const SizedBox(height: 10),
+                t(
+                  [
+                    if (ucretsiz == hakToplam)
+                      '$hakToplam ücretsiz sorunun hepsi duruyor.'
+                    else if (ucretsiz == 0)
+                      'Bugünkü ücretsiz soruların bitti.'
+                    else
+                      '$hakToplam ücretsiz sorudan $ucretsiz${const ["'i", "'si", "'ü", "'ü", "'i", "'sı", "'si", "'i", "'u"][(ucretsiz - 1) % 9]} kaldı.',
+                    if (ek > 0) 'Reklamla kazandığın $ek soru da duruyor.',
+                    'Gece yarısı yeniden $hakToplam olur.',
+                  ].join(' '),
+                  12.5, w6, const Color(0xFF5E6375),
+                ),
+                if (onReklam != null) ...[
+                  const SizedBox(height: 10),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      onReklam!();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: t('Reklam izle · +$hakOdul soru', 12.5, w8, FilizC.yesil),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      ]),
+      transitionBuilder: (ctx, a, _, child) => FadeTransition(opacity: a, child: ScaleTransition(alignment: Alignment.topRight, scale: Tween(begin: 0.92, end: 1.0).animate(a), child: child)),
+    );
+  }
 
   Widget _baglam() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
