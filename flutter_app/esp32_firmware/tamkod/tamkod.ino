@@ -19,7 +19,6 @@
 // calismaya devam eder. Baska bir aga gecmek icin BOOT dugmesi 5 sn basili tutulur:
 // kart "AkilliBitki-XXXX" agini acar, telefonla o aga baglanip acilan sayfadan
 // Wi-Fi secilir ve kalici hafizaya yazilir.
-// Bos birakilirsa kart ilk acilista dogrudan Wi-Fi kurulum sayfasini acar.
 const char* VARSAYILAN_SSID = "";
 const char* VARSAYILAN_SIFRE = "";
 String wifiAdi = "";
@@ -210,6 +209,26 @@ bool pompaAcik = false;
 
 // Son bitirilen sulamanin sonucu (sunucuya bildirmek icin)
 String sonSulamaSonucu = "";
+
+// Kartin son acilis sebebi (setup'ta esp_reset_reason ile okunur):
+// guc_verildi, dusuk_gerilim (brownout), yazilim (kod yeniden baslatti),
+// cokme (panic), watchdog, harici_reset (EN dugmesi / USB), diger
+String resetSebebi = "bilinmiyor";
+
+String resetSebebiOku() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:  return "guc_verildi";
+    case ESP_RST_BROWNOUT: return "dusuk_gerilim";
+    case ESP_RST_SW:       return "yazilim";
+    case ESP_RST_PANIC:    return "cokme";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:      return "watchdog";
+    case ESP_RST_EXT:      return "harici_reset";
+    case ESP_RST_DEEPSLEEP:return "uyku";
+    default:               return "diger";
+  }
+}
 
 // =====================================
 // 7. ESLESME KODU OLUSTURMA
@@ -909,7 +928,8 @@ String sulamaDurumuJson() {
   json += "\"vana2\":" + String(vana2Acik ? "true" : "false") + ",";
   json += "\"pompa\":" + String(pompaAcik ? "true" : "false") + ",";
   json += "\"sulananBitki\":" + String(sulananBitki) + ",";
-  json += "\"sonSulamaSonucu\":\"" + sonSulamaSonucu + "\"";
+  json += "\"sonSulamaSonucu\":\"" + sonSulamaSonucu + "\",";
+  json += "\"resetSebebi\":\"" + resetSebebi + "\"";
   return json;
 }
 
@@ -1697,6 +1717,10 @@ void setup() {
 
   Serial.println();
   Serial.println("AKILLI BITKI SISTEMI BASLATILIYOR...");
+
+  resetSebebi = resetSebebiOku();
+  Serial.print("Son acilis sebebi: ");
+  Serial.println(resetSebebi);
 
   // Sensor pinleri
   pinMode(TRIG_PIN, OUTPUT);
