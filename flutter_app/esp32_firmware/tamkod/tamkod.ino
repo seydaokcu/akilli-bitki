@@ -145,6 +145,12 @@ const unsigned long SULAMA_OLCUM_ARALIGI_MS = 500;
 // Guvenlik: tek bir sulama en fazla 60 sn surer
 const unsigned long MAKS_SULAMA_SURESI_MS = 60000;
 
+// Depo doluluk yuzdesi bunun altindaysa pompa calistirilmaz (kuru calismayi onler).
+// Ultrasonik olcum yoksa (sensor hatasi) bu kontrol uygulanmaz.
+const float DEPO_BOS_ESIK_YUZDE = 5.0;
+// Sulama sirasinda depo bu kadar art arda bos olculurse sulama kesilir
+const int DEPO_BOS_ART_ARDA = 3;
+
 // Sure asimi veya kullanici durdurmasindan sonra o bitki icin otomatik
 // sulama bu sure boyunca tekrar baslamaz (sensor arizasi / bos depo
 // durumunda pompanin surekli acilip kapanmasini onler).
@@ -430,6 +436,11 @@ float mesafeOlc() {
 // 9. DEPO DOLULUK HESAPLAMA
 // =====================================
 
+// Gecerli bir olcum varsa ve doluluk esigin altindaysa depo bos sayilir.
+bool depoBos() {
+  return depoMesafe >= 0 && depoDoluluk < DEPO_BOS_ESIK_YUZDE;
+}
+
 float depoDolulukHesapla(float mesafe) {
 
   float doluluk =
@@ -680,6 +691,18 @@ bool sulamayiBaslat(int bitki, const char* kaynak) {
     return false;
   }
 
+  if (depoBos()) {
+    static unsigned long sonUyari = 0;
+    if (sonUyari == 0 || millis() - sonUyari > 30000) {
+      sonUyari = millis();
+      Serial.print("!!! DEPO BOS (%");
+      Serial.print(depoDoluluk, 1);
+      Serial.println(") - pompa calistirilmadi");
+    }
+    sonSulamaSonucu = "depo_bos";
+    return false;
+  }
+
   tumunuKapat();
 
   if (bitki == 1) {
@@ -717,7 +740,7 @@ bool sulamayiBaslat(int bitki, const char* kaynak) {
   return true;
 }
 
-// sebep: "hedef_nem", "sure_asimi", "durduruldu"
+// sebep: "hedef_nem", "sure_asimi", "durduruldu", "depo_bos"
 void sulamayiBitir(const char* sebep) {
 
   if (sulananBitki == 0) {
@@ -774,6 +797,15 @@ void sulamaTakibi() {
   sonOlcum = millis();
 
   sensorleriOku();
+
+  // Sulama sirasinda depo biterse pompa kuru calismasin
+  static int bosSayaci = 0;
+  bosSayaci = depoBos() ? bosSayaci + 1 : 0;
+  if (bosSayaci >= DEPO_BOS_ART_ARDA) {
+    bosSayaci = 0;
+    sulamayiBitir("depo_bos");
+    return;
+  }
 
   if (sulamaKaynagi == "otomatik" && bitkiNemi(sulananBitki) < 0) {
 
@@ -1122,6 +1154,10 @@ void komutIsle(const String& id, const String& mesaj) {
     } else if (sulananBitki != 0) {
 
       cevapKaydet(id, komut, false, "baska bir sulama suruyor");
+
+    } else if (depoBos()) {
+
+      cevapKaydet(id, komut, false, "depo bos, once depoya su ekleyin");
 
     } else {
 
