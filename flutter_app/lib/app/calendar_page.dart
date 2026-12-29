@@ -173,7 +173,13 @@ class _CalendarPageState extends State<CalendarPage> {
       if (plants.isEmpty) {
         balon = 'Henüz bitkin yok.\nİlk bitkini ekleyelim mi?';
       } else if (tasinanSu.isNotEmpty) {
-        balon = '${accusative(_ilkAd(tasinanSu.first.name))} dün sulamadın!\nHemen sulayalım mı?';
+        // Gecikme haftalık rapordaki gibi hesaplanır (son sulama + plan aralığı), iki ekran aynı sayıyı söylesin.
+        final p = tasinanSu.first;
+        final aralik = p.wateringPlan?.intervalDays ?? 3;
+        final gecikme = p.lastWatered == null ? aralik : now.difference(p.lastWatered!).inDays - aralik;
+        balon = gecikme > 1
+            ? '${_ilkAd(p.name)} sulaması $gecikme gün gecikti!\nHemen sulayalım mı?'
+            : '${accusative(_ilkAd(p.name))} dün sulamadın!\nHemen sulayalım mı?';
       } else if (tasinanGorev.isNotEmpty) {
         final e = tasinanGorev.first;
         balon = '${gorevAdi(e.plant, e.gorev!.tur, e.gorev!.metin)}\nunuttun! Hemen yapalım mı?';

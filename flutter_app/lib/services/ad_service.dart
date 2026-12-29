@@ -126,6 +126,8 @@ class AdService {
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (a) {
         a.dispose();
+        // Bekleme süresi reklam kapanınca başlar: uzun bir reklamın hemen ardından yenisi gelmesin.
+        _sonGecis = DateTime.now();
         _gecisYukle();
       },
       onAdFailedToShowFullScreenContent: (a, _) {

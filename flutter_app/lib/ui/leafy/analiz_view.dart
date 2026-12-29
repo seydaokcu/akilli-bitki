@@ -107,7 +107,10 @@ class AnalizSonucView extends StatelessWidget {
               ? const TextSpan(children: [TextSpan(text: 'Bitkin '), TextSpan(text: 'sağlıklı görünüyor', style: TextStyle(fontWeight: FontWeight.w800)), TextSpan(text: ', böyle devam!')])
               : TextSpan(children: [
                   const TextSpan(text: 'Bu bitkide '),
-                  TextSpan(text: '${baslik.toLowerCase()} hastalığı', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  // "Pas Hastalığı" gibi adlarda "hastalığı" iki kez yazılmasın.
+                  TextSpan(
+                      text: baslik.toLowerCase().endsWith('hastalığı') ? baslik.toLowerCase() : '${baslik.toLowerCase()} hastalığı',
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
                   const TextSpan(text: ' olma olasılığı '),
                   TextSpan(text: olasilik >= 80 ? 'yüksektir.' : (olasilik >= 60 ? 'orta düzeydedir.' : 'düşüktür.'), style: const TextStyle(fontWeight: FontWeight.w800)),
                 ]),
