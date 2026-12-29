@@ -1,0 +1,1313 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../services/yerel_cihaz_service.dart';
+import '../ui/leafy/leafy_yuz.dart' show kLeafyFont;
+import 'damla_depo.dart' show DamlaAsama;
+import 'damla_parlak.dart';
+import 'esp_yerel_test_page.dart';
+
+/// ESP32 sekmesinin ekranları (eşleşmeden sonra açılır):
+///  1 · Cihazım: bağlantı durumu, LED Blink, Nem / Depo kartları, cihaz bilgileri
+///  2 · Nem Sensör Verileri: iki bitkinin toprak nemi, manuel sulama, nem eşikleri
+///  3 · Depo Doluluğu: su deposu maskotu Damla (7 hal), doluluk, depo durumu
+/// Tasarım 390 genişliğinde çizildi ve ekrana ölçeklenir. Yalnızca maskotlar görseldir.
+
+// ─────────────────────────── renkler ve yazı ───────────────────────────
+const _zemin = Color(0xFFFBF6EC);
+const _murekkep = Color(0xFF173B26);
+const _metin = Color(0xFF2E3B30);
+const _soluk = Color(0xFF5E6B57);
+const _yesil = Color(0xFF4E9F25);
+const _acikYesil = Color(0xFF5BAE2A);
+const _cizgi = Color(0xFFEFEBE0);
+
+TextStyle _ts(double boy, FontWeight w, [Color c = _murekkep, double h = 1.2]) => TextStyle(fontFamily: kLeafyFont, fontSize: boy, fontWeight: w, color: c, height: h, letterSpacing: 0);
+
+// ─────────────────────────── canlı veri ───────────────────────────
+/// Kartın canlı verisini 2 sn'de bir okur (üç ekran da kullanır).
+mixin _CanliVeri<T extends StatefulWidget> on State<T> {
+  Timer? _yenile;
+  SensorDurumu? durum;
+  String? hata;
+  bool ilk = true;
+
+  bool get canli => hata == null && durum != null && durum!.guncel;
+
+  void canliBaslat() {
+    _yenile?.cancel();
+    _oku();
+    _yenile = Timer.periodic(const Duration(seconds: 2), (_) => _oku());
+  }
+
+  void canliDurdur() => _yenile?.cancel();
+
+  Future<void> _oku() async {
+    final r = await YerelCihazService.durum();
+    if (!mounted) return;
+    setState(() {
+      ilk = false;
+      hata = r.hata;
+      if (r.hata == null) durum = r.durum;
+    });
+  }
+
+  /// "2 sn önce", "3 dk önce" …
+  String get sonOlcum {
+    final d = durum;
+    if (d == null) return '–';
+    final s = d.saniyeOnce.round();
+    if (s < 60) return '$s sn önce';
+    if (s < 3600) return '${s ~/ 60} dk önce';
+    return '${s ~/ 3600} sa önce';
+  }
+
+  @override
+  void dispose() {
+    _yenile?.cancel();
+    super.dispose();
+  }
+}
+
+void _bildir(BuildContext context, String yazi) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(yazi), behavior: SnackBarBehavior.floating));
+}
+
+// ─────────────────────────── ortak bileşenler ───────────────────────────
+/// 390 genişliğindeki tasarımı ekrana ölçekler; arka planda köşe yaprakları ve alt tepe.
+class _Sayfa extends StatelessWidget {
+  const _Sayfa({required this.children, this.kenar});
+  final List<Widget> children;
+  final Widget? kenar;
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        backgroundColor: _zemin,
+        body: Stack(children: [
+          LayoutBuilder(builder: (context, k) {
+            final s = k.maxWidth / 390;
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: k.maxHeight),
+                child: FittedBox(
+                  fit: BoxFit.fitWidth,
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: 390,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: k.maxHeight / s),
+                      child: Stack(children: [
+                        const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _SusBoyaci()))),
+                        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          SizedBox(height: mq.padding.top / s),
+                          ...children,
+                          SizedBox(height: 56 + mq.padding.bottom / s),
+                        ]),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+          if (kenar != null) Positioned.fill(child: IgnorePointer(child: kenar)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Üst çubuk: geri, simge + başlık, isteğe bağlı sağ düğme.
+class _Baslik extends StatelessWidget {
+  const _Baslik({required this.ikon, required this.yazi, this.boy = 24, this.sag});
+  final Widget ikon;
+  final String yazi;
+  final double boy;
+  final Widget? sag;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 68,
+      child: Stack(alignment: Alignment.center, children: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          ikon,
+          const SizedBox(width: 10),
+          Text(yazi, style: _ts(boy, FontWeight.w800)),
+        ]),
+        Positioned(left: 16, child: _YuvarlakDugme(ikon: Icons.arrow_back_rounded, etiket: 'Geri', onTap: () => Navigator.maybePop(context))),
+        if (sag != null) Positioned(right: 16, child: sag!),
+      ]),
+    );
+  }
+}
+
+class _YuvarlakDugme extends StatelessWidget {
+  const _YuvarlakDugme({required this.ikon, required this.etiket, required this.onTap});
+  final IconData ikon;
+  final String etiket;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: etiket,
+        child: Material(
+          color: const Color(0xFFE9F2D8),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(width: 42, height: 42, child: Icon(ikon, size: 22, color: const Color(0xFF2F6B1F))),
+          ),
+        ),
+      );
+}
+
+/// Beyaz kenarlı, hafif gölgeli kart.
+class _Kart extends StatelessWidget {
+  const _Kart({required this.child, this.padding = const EdgeInsets.fromLTRB(16, 12, 16, 12), this.renkler, this.yaricap = 24, this.golge = const Color(0x40505A28)});
+  final Widget child;
+  final EdgeInsets padding;
+  final List<Color>? renkler;
+  final double yaricap;
+  final Color golge;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: renkler == null ? const Color(0xFFFFFDF8) : null,
+          gradient: renkler == null ? null : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: renkler!),
+          borderRadius: BorderRadius.circular(yaricap),
+          border: Border.all(color: renkler == null ? const Color(0xFFEFE8D8) : Colors.white, width: renkler == null ? 1 : 2),
+          boxShadow: [BoxShadow(color: golge, blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -14)],
+        ),
+        child: child,
+      );
+}
+
+/// Kart başlığı (simge + başlık, altında ince çizgi).
+class _KartBasligi extends StatelessWidget {
+  const _KartBasligi({required this.ikon, required this.yazi, this.sag});
+  final Widget ikon;
+  final String yazi;
+  final Widget? sag;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.only(bottom: 10),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _cizgi))),
+        child: Row(children: [
+          ikon,
+          const SizedBox(width: 10),
+          Expanded(child: Text(yazi, style: _ts(18, FontWeight.w800))),
+          if (sag != null) sag!,
+        ]),
+      );
+}
+
+/// Parlak yeşil (ya da mavi) daire düğme.
+class _Daire extends StatelessWidget {
+  const _Daire({required this.boy, required this.ikon, this.renkler = const [Color(0xFF7DCC45), Color(0xFF3F9418)], this.kenar = true});
+  final double boy;
+  final IconData ikon;
+  final List<Color> renkler;
+  final bool kenar;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: boy,
+        height: boy,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: kenar ? Border.all(color: Colors.white, width: 2) : null,
+          gradient: RadialGradient(center: const Alignment(-.3, -.4), colors: renkler),
+          boxShadow: const [BoxShadow(color: Color(0x4D285A14), blurRadius: 5, offset: Offset(0, 2))],
+        ),
+        child: Icon(ikon, size: boy * .5, color: Colors.white),
+      );
+}
+
+/// Yeşil bilgi kutusu (i simgesi + yazı).
+class _BilgiKutusu extends StatelessWidget {
+  const _BilgiKutusu(this.yazi);
+  final String yazi;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF1F7E4), Color(0xFFE7F1D3)]),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white),
+        ),
+        child: Row(children: [
+          const _Daire(boy: 34, ikon: Icons.info_outline_rounded, kenar: false),
+          const SizedBox(width: 12),
+          Expanded(child: Text(yazi, style: _ts(14, FontWeight.w600, _metin, 1.45))),
+        ]),
+      );
+}
+
+/// Bilgi satırı: simge, etiket, sağda değer.
+class _Satir extends StatelessWidget {
+  const _Satir({required this.ikon, required this.etiket, required this.deger, this.son = false, this.yukseklik = 46, this.etiketBoy = 15, this.etiketKalin = FontWeight.w600});
+  final Widget ikon;
+  final String etiket;
+  final Widget deger;
+  final bool son;
+  final double yukseklik, etiketBoy;
+  final FontWeight etiketKalin;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: yukseklik,
+        decoration: BoxDecoration(border: son ? null : const Border(bottom: BorderSide(color: _cizgi))),
+        child: Row(children: [
+          SizedBox(width: 30, child: Center(child: ikon)),
+          const SizedBox(width: 12),
+          Expanded(child: Text(etiket, style: _ts(etiketBoy, etiketKalin, etiketKalin == FontWeight.w600 ? const Color(0xFF3B463A) : _murekkep))),
+          deger,
+        ]),
+      );
+}
+
+/// Kademeli yeşil, beyaz kenarlı hap (durum şeridi, LED Blink, sulama düğmeleri).
+BoxDecoration _hapSusu([double r = 28]) => BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFEFF6DF), Color(0xFFE0EEC5)]),
+      borderRadius: BorderRadius.circular(r),
+      border: Border.all(color: Colors.white, width: 2),
+      boxShadow: const [BoxShadow(color: Color(0x73466420), blurRadius: 16, offset: Offset(0, 6), spreadRadius: -10)],
+    );
+
+/// Wi-Fi simgesi (dolu nokta ile).
+class _Wifi extends StatelessWidget {
+  const _Wifi({this.renk = _yesil, this.boy = 28, this.kapali = false});
+  final Color renk;
+  final double boy;
+  final bool kapali;
+
+  @override
+  Widget build(BuildContext context) => Icon(kapali ? Icons.wifi_off_rounded : Icons.wifi_rounded, size: boy, color: renk);
+}
+
+/// Damla simgesi.
+class _DamlaIkon extends StatelessWidget {
+  const _DamlaIkon({this.boy = 20, this.renk = const Color(0xFF3FA0F0), this.cizgi = false});
+  final double boy;
+  final Color renk;
+  final bool cizgi;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(boy * .8, boy), painter: _DamlaIkonBoyaci(renk, cizgi));
+}
+
+class _DamlaIkonBoyaci extends CustomPainter {
+  _DamlaIkonBoyaci(this.renk, this.cizgi);
+  final Color renk;
+  final bool cizgi;
+
+  @override
+  void paint(Canvas c, Size s) {
+    c.scale(s.width / 16, s.height / 20);
+    final p = Path()
+      ..moveTo(8, 1)
+      ..cubicTo(8, 1, 1, 9, 1, 13)
+      ..arcToPoint(const Offset(15, 13), radius: const Radius.circular(7), clockwise: false)
+      ..cubicTo(15, 9, 8, 1, 8, 1)
+      ..close();
+    if (cizgi) {
+      c.drawPath(p, Paint()..color = const Color(0xFFE3F3FD));
+      c.drawPath(p, Paint()
+        ..color = renk
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6);
+      c.drawPath(Path()
+        ..moveTo(5, 13)
+        ..arcToPoint(const Offset(8, 16), radius: const Radius.circular(3), clockwise: false), Paint()
+        ..color = renk
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round);
+    } else {
+      c.drawPath(p, Paint()..color = renk);
+      c.drawPath(Path()
+        ..moveTo(5, 13)
+        ..arcToPoint(const Offset(8, 16), radius: const Radius.circular(3), clockwise: false), Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DamlaIkonBoyaci o) => o.renk != renk;
+}
+
+/// İki yapraklı filiz simgesi.
+class _Filiz extends StatelessWidget {
+  const _Filiz({this.boy = 24, this.toprak = false});
+  final double boy;
+  final bool toprak;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(boy), painter: _FilizBoyaci(toprak));
+}
+
+class _FilizBoyaci extends CustomPainter {
+  _FilizBoyaci(this.toprak);
+  final bool toprak;
+
+  @override
+  void paint(Canvas c, Size s) {
+    c.scale(s.width / 24);
+    c.drawLine(const Offset(12, 21), const Offset(12, 12), Paint()
+      ..color = _yesil
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round);
+    c.drawPath(Path()
+      ..moveTo(12, 13)
+      ..cubicTo(12, 7, 7, 4, 2, 5)
+      ..cubicTo(2, 11, 7, 13, 12, 13), Paint()..color = const Color(0xFF6CC33A));
+    c.drawPath(Path()
+      ..moveTo(12, 12)
+      ..cubicTo(12, 6, 17, 3, 22, 4)
+      ..cubicTo(22, 10, 17, 12, 12, 12), Paint()..color = _yesil);
+    if (toprak) {
+      c.drawLine(const Offset(5, 21.5), const Offset(19, 21.5), Paint()
+        ..color = const Color(0xFF8CC65A)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter o) => false;
+}
+
+/// Su deposu simgesi (kapaklı, içinde dalgalı su).
+class _DepoIkon extends StatelessWidget {
+  const _DepoIkon({this.boy = 28, this.renk = const Color(0xFF3F8F1F), this.su = const Color(0xFF8BD150), this.ic = const Color(0xFFE7F4D4)});
+  final double boy;
+  final Color renk, su, ic;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(boy * .87, boy), painter: _DepoIkonBoyaci(renk, su, ic));
+}
+
+class _DepoIkonBoyaci extends CustomPainter {
+  _DepoIkonBoyaci(this.renk, this.su, this.ic);
+  final Color renk, su, ic;
+
+  @override
+  void paint(Canvas c, Size s) {
+    c.scale(s.width / 26, s.height / 30);
+    c.drawRRect(RRect.fromLTRBR(8, 1.5, 18, 6.5, const Radius.circular(1.5)), Paint()..color = renk);
+    final govde = RRect.fromLTRBR(2, 5, 24, 28, const Radius.circular(5));
+    c.drawRRect(govde, Paint()..color = ic);
+    c.save();
+    c.clipRRect(govde);
+    c.drawPath(Path()
+      ..moveTo(2, 17)
+      ..quadraticBezierTo(6.5, 14, 13, 17)
+      ..quadraticBezierTo(19.5, 20, 24, 17)
+      ..lineTo(24, 30)
+      ..lineTo(2, 30)
+      ..close(), Paint()..color = su);
+    c.restore();
+    c.drawRRect(govde, Paint()
+      ..color = renk
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4);
+  }
+
+  @override
+  bool shouldRepaint(_DepoIkonBoyaci o) => false;
+}
+
+/// Arka plan süsleri: üst köşelerde yapraklar, altta açık yeşil tepe ve filizler.
+class _SusBoyaci extends CustomPainter {
+  const _SusBoyaci();
+
+  @override
+  void paint(Canvas c, Size s) {
+    final ac = Paint()..color = const Color(0xFFB9DD8C).withValues(alpha: .55);
+    final daha = Paint()..color = const Color(0xFFCBE6A6).withValues(alpha: .55);
+    Path yaprak(double x0, double y0, double x1, double y1, double kalk) => Path()
+      ..moveTo(x0, y0)
+      ..quadraticBezierTo((x0 + x1) / 2, y0 - kalk, x1, y1)
+      ..quadraticBezierTo((x0 + x1) / 2, y1 + kalk, x0, y0);
+    c.drawPath(yaprak(-6, 52, 52, 52, 16), ac);
+    c.drawPath(yaprak(6, 86, 58, 82, 14), daha);
+    c.drawPath(yaprak(396, 50, 338, 50, 16), ac);
+    c.drawPath(yaprak(392, 88, 340, 84, 14), daha);
+
+    final y = s.height;
+    c.drawPath(Path()
+      ..moveTo(0, y)
+      ..lineTo(0, y - 36)
+      ..cubicTo(70, y - 54, 140, y - 32, 200, y - 40)
+      ..cubicTo(270, y - 48, 330, y - 62, 390, y - 48)
+      ..lineTo(390, y)
+      ..close(), Paint()..color = const Color(0xFFE6F2CF));
+    final sap = Paint()
+      ..color = const Color(0xFF8CC65A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    for (final (x, yon) in const [(26.0, 1.0), (364.0, -1.0)]) {
+      c.drawPath(Path()
+        ..moveTo(x - 8 * yon, y)
+        ..quadraticBezierTo(x - 10 * yon, y - 32, x, y - 46)
+        ..moveTo(x, y - 46)
+        ..quadraticBezierTo(x - 12 * yon, y - 44, x - 18 * yon, y - 26)
+        ..moveTo(x, y - 46)
+        ..quadraticBezierTo(x + 12 * yon, y - 42, x + 10 * yon, y - 26), sap);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter o) => false;
+}
+
+// ─────────────────────────── 1 · Cihazım ───────────────────────────
+class EspDurumPage extends StatefulWidget {
+  const EspDurumPage({super.key});
+
+  @override
+  State<EspDurumPage> createState() => _EspDurumPageState();
+}
+
+class _EspDurumPageState extends State<EspDurumPage> with _CanliVeri {
+  bool _blinkGonderiliyor = false;
+
+  @override
+  void initState() {
+    super.initState();
+    canliBaslat();
+  }
+
+  Future<void> _blink() async {
+    if (_blinkGonderiliyor) return;
+    HapticFeedback.lightImpact();
+    setState(() => _blinkGonderiliyor = true);
+    final h = await YerelCihazService.blink();
+    if (!mounted) return;
+    setState(() => _blinkGonderiliyor = false);
+    _bildir(context, h ?? 'Kart LED’i 5 kez yakıp söndürdü ✓');
+  }
+
+  Future<void> _kodDegistir() async {
+    canliDurdur();
+    await Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const EspYerelTestPage()));
+  }
+
+  Future<void> _ac(Widget sayfa) async {
+    canliDurdur();
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => sayfa));
+    if (mounted) canliBaslat();
+  }
+
+  /// Durum şeridi yazısı, rengi ve bağlantı etiketi.
+  (String, Color, bool, String) get _durum {
+    const turuncu = Color(0xFFD9822B), kirmizi = Color(0xFFB3261E), gri = Color(0xFF6B7183);
+    if (ilk) return ('Bağlanıyor…', gri, false, 'Bekleniyor');
+    if (hata != null) return (hata!.contains('kodu yanlış') ? 'Eşleşme kodu yanlış' : 'Karta ulaşılamıyor', kirmizi, false, 'Kopuk');
+    if (durum == null) return ('İlk ölçüm bekleniyor', turuncu, false, 'Bekleniyor');
+    if (!durum!.guncel) return ('Karttan veri gelmiyor', turuncu, false, 'Sessiz');
+    return ('Cihaz bağlı', _yesil, true, 'Bağlı');
+  }
+
+  String get _sonGuncelleme {
+    final d = durum;
+    if (d == null) return '–';
+    final t = DateTime.now().subtract(Duration(milliseconds: (d.saniyeOnce * 1000).round()));
+    return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (yazi, renk, tamam, baglanti) = _durum;
+    return _Sayfa(children: [
+      const _Baslik(ikon: _Wifi(boy: 32), yazi: 'Cihazım', boy: 28),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+        child: Container(
+          height: 56,
+          padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+          decoration: _hapSusu(),
+          child: Row(children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: renk, shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x40285A14), blurRadius: 4, offset: Offset(0, 2))]),
+              child: Icon(tamam ? Icons.check_rounded : Icons.priority_high_rounded, size: 20, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(yazi, style: _ts(18, FontWeight.w800)))),
+            _Wifi(renk: renk, boy: 28, kapali: !tamam),
+          ]),
+        ),
+      ),
+      Padding(padding: const EdgeInsets.only(top: 4), child: Image.asset('assets/esp/cihaz_hero.webp', width: 390, height: 156, fit: BoxFit.contain)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // LED Blink
+          Semantics(
+            button: true,
+            label: 'LED Blink',
+            child: GestureDetector(
+              onTap: _blink,
+              child: Container(
+                height: 64,
+                padding: const EdgeInsets.fromLTRB(18, 0, 10, 0),
+                decoration: _hapSusu(32),
+                child: Row(children: [
+                  const Icon(Icons.lightbulb_rounded, size: 34, color: Color(0xFFF5B829)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('LED Blink', style: _ts(20, FontWeight.w800, _murekkep, 1.1)),
+                      Text(_blinkGonderiliyor ? 'Kartın ışığı yanıp sönüyor…' : 'Kartın ışığını 5 kez yak', style: _ts(12.5, FontWeight.w700, _soluk)),
+                    ]),
+                  ),
+                  _blinkGonderiliyor
+                      ? const SizedBox(width: 44, height: 44, child: Padding(padding: EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 3, color: _yesil)))
+                      : const _Daire(boy: 44, ikon: Icons.play_arrow_rounded, kenar: false),
+                ]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(
+              child: _GecisKarti(
+                gorsel: 'assets/esp/kart_nem_maskot.webp',
+                baslik: 'Nem Sensör\nVerileri',
+                renkler: const [Color(0xFFF3F9E6), Color(0xFFE2F0C9)],
+                yaziRenk: _murekkep,
+                okRenkler: const [Color(0xFF7DCC45), Color(0xFF3F9418)],
+                onTap: () => _ac(const NemSensorleriPage()),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _GecisKarti(
+                gorsel: 'assets/esp/kart_depo_maskot.webp',
+                baslik: 'Depo\nDoluluğu',
+                renkler: const [Color(0xFFEAF6FD), Color(0xFFCFE8F8)],
+                yaziRenk: const Color(0xFF173250),
+                okRenkler: const [Color(0xFF5CC2F0), Color(0xFF1F86C6)],
+                onTap: () => _ac(const DepoDolulukPage()),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          _Kart(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+            child: Column(children: [
+              const _KartBasligi(ikon: Icon(Icons.memory_rounded, size: 26, color: _yesil), yazi: 'Cihaz Bilgileri'),
+              _Satir(ikon: const Icon(Icons.settings_outlined, size: 20, color: _acikYesil), etiket: 'Cihaz ID', deger: Text(YerelCihazService.kimlik ?? '–', style: _ts(15, FontWeight.w700))),
+              _Satir(
+                ikon: const Icon(Icons.link_rounded, size: 21, color: _acikYesil),
+                etiket: 'Bağlantı',
+                deger: Row(mainAxisSize: MainAxisSize.min, children: [
+                  _Wifi(renk: renk, boy: 18, kapali: !tamam),
+                  const SizedBox(width: 6),
+                  Text(baglanti, style: _ts(15, FontWeight.w800, renk)),
+                ]),
+              ),
+              _Satir(ikon: const Icon(Icons.schedule_rounded, size: 20, color: _acikYesil), etiket: 'Son Güncelleme', deger: Text(_sonGuncelleme, style: _ts(15, FontWeight.w700)), son: true),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton(
+              onPressed: _kodDegistir,
+              child: Text('Eşleşme kodunu değiştir', style: _ts(13.5, FontWeight.w700, const Color(0xFF2F6B1F))),
+            ),
+          ),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Cihazım'daki Nem / Depo geçiş kartı.
+class _GecisKarti extends StatelessWidget {
+  const _GecisKarti({required this.gorsel, required this.baslik, required this.renkler, required this.yaziRenk, required this.okRenkler, required this.onTap});
+  final String gorsel, baslik;
+  final List<Color> renkler, okRenkler;
+  final Color yaziRenk;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: baslik.replaceAll('\n', ' '),
+      child: GestureDetector(
+        onTap: onTap,
+        child: _Kart(
+          renkler: renkler,
+          padding: EdgeInsets.zero,
+          golge: const Color(0x80466420),
+          child: SizedBox(
+            height: 158,
+            child: Stack(children: [
+              Positioned(left: 4, right: 4, top: 4, height: 90, child: Image.asset(gorsel, fit: BoxFit.contain)),
+              Positioned(left: 14, bottom: 14, child: Text(baslik, style: _ts(17, FontWeight.w800, yaziRenk, 1.15))),
+              Positioned(right: 12, bottom: 14, child: _Daire(boy: 36, ikon: Icons.chevron_right_rounded, renkler: okRenkler)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────── 2 · Nem Sensör Verileri ───────────────────────────
+class NemSensorleriPage extends StatefulWidget {
+  const NemSensorleriPage({super.key});
+
+  @override
+  State<NemSensorleriPage> createState() => _NemSensorleriPageState();
+}
+
+class _NemSensorleriPageState extends State<NemSensorleriPage> with _CanliVeri {
+  final _esik = <int, double>{1: 40, 2: 40};
+
+  /// Kullanıcının kaydırdığı eşik: kart yeni değeri bildirene kadar ekranda bu gösterilir.
+  final _esikDokunma = <int, DateTime>{};
+
+  /// Komutu gönderilmekte olan bitki (sula / durdur).
+  final _bekleyen = <int>{};
+
+  /// Komut başarılı olunca kartın yeni durumu birkaç sn sonra gelir; o arada
+  /// düğme bu yerel değere göre çizilir (0: sulama yok).
+  int? _yerelSulanan;
+  DateTime? _yerelZaman;
+
+  @override
+  void initState() {
+    super.initState();
+    canliBaslat();
+  }
+
+  /// Eşik: kullanıcı son 6 sn içinde değiştirdiyse yerel değer, değilse kartın değeri.
+  double _esikDegeri(int bitki) {
+    final t = _esikDokunma[bitki];
+    final kart = durum?.esik(bitki);
+    if (kart != null && (t == null || DateTime.now().difference(t).inSeconds >= 6)) {
+      _esik[bitki] = kart.clamp(5, 95).toDouble();
+    }
+    return _esik[bitki]!;
+  }
+
+  bool _sulaniyor(int bitki) {
+    final t = _yerelZaman;
+    if (t != null && DateTime.now().difference(t).inSeconds < 4) return _yerelSulanan == bitki;
+    return canli && durum!.sulananBitki == bitki;
+  }
+
+  Future<void> _sula(int bitki) async {
+    if (_bekleyen.contains(bitki)) return;
+    HapticFeedback.lightImpact();
+    final durdur = _sulaniyor(bitki);
+    setState(() => _bekleyen.add(bitki));
+    final h = durdur ? await YerelCihazService.durdur() : await YerelCihazService.sula(bitki);
+    if (!mounted) return;
+    setState(() {
+      _bekleyen.remove(bitki);
+      if (h == null) {
+        _yerelSulanan = durdur ? 0 : bitki;
+        _yerelZaman = DateTime.now();
+      }
+    });
+    if (h == null) {
+      // Yerel durum bitince kartın gerçek durumu okunsun
+      Future<void>.delayed(const Duration(milliseconds: 4100), () {
+        if (mounted) _oku();
+      });
+    }
+    _bildir(
+      context,
+      h ?? (durdur ? 'Sulama durduruldu' : "Bitki $bitki sulanıyor. Durdur'a basınca ya da 60 sn dolunca kapanır."),
+    );
+  }
+
+  Future<void> _esikKaydet(int bitki, double v) async {
+    _esikDokunma[bitki] = DateTime.now();
+    final h = await YerelCihazService.esik(bitki, v.round());
+    if (mounted) _bildir(context, h ?? 'Bitki $bitki eşiği %${v.round()} olarak kaydedildi');
+  }
+
+  /// %30 altı Kuru, %30–70 İyi, %70 üstü Çok ıslak.
+  (String, Color, Color) _rozet(int? n) => n == null
+      ? ('Ölçüm yok', const Color(0xFFEDEEF1), const Color(0xFF4A5566))
+      : n < 30
+          ? ('Kuru', const Color(0xFFFDE3D3), const Color(0xFFA4470E))
+          : n > 70
+              ? ('Çok ıslak', const Color(0xFFDCEAF8), const Color(0xFF1D5E99))
+              : ('İyi', const Color(0xFFE3F2D3), const Color(0xFF2F6B1F));
+
+  Widget _bitkiKarti(String ad, double? nem, List<Color> renkler, bool maskotSolda) {
+    final n = nem?.round();
+    final (etiket, zemin, renk) = _rozet(n);
+    return _Kart(
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: 200,
+        child: Stack(children: [
+          Positioned(left: 14, top: 12, child: Row(children: [const _DamlaIkon(boy: 20), const SizedBox(width: 6), Text(ad, style: _ts(17, FontWeight.w800))])),
+          const Positioned(left: 0, right: 0, bottom: 30, height: 90, child: CustomPaint(painter: _SaksiBoyaci())),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 40,
+            child: Center(
+              child: SizedBox(
+                width: 116,
+                height: 116,
+                child: Stack(alignment: Alignment.center, children: [
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: (n ?? 0) / 100),
+                    duration: const Duration(milliseconds: 700),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, v, __) => CustomPaint(size: const Size.square(116), painter: _HalkaBoyaci(oran: v, renkler: renkler)),
+                  ),
+                  Opacity(
+                    opacity: canli ? 1 : .55,
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text(n == null ? '–' : '%$n', style: _ts(27, FontWeight.w800, _murekkep, 1)),
+                      const SizedBox(height: 3),
+                      Text('Toprak Nemi', style: _ts(11, FontWeight.w700, const Color(0xFF4F5A4C))),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+          Positioned(left: maskotSolda ? 4 : null, right: maskotSolda ? null : 4, bottom: 34, child: Image.asset('assets/ana/leafy_tam.webp', width: 48, height: 51)),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 10,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                decoration: BoxDecoration(color: zemin, borderRadius: BorderRadius.circular(12)),
+                child: Text(etiket, style: _ts(12.5, FontWeight.w800, renk)),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _sulaDugmesi(int bitki, String yazi) {
+    final bekliyor = _bekleyen.contains(bitki);
+    final sulaniyor = _sulaniyor(bitki);
+    return Semantics(
+      button: true,
+      label: sulaniyor ? 'Bitki $bitki sulamasını durdur' : yazi,
+      child: GestureDetector(
+        onTap: () => _sula(bitki),
+        child: Container(
+          height: 48,
+          decoration: _hapSusu(24),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            bekliyor
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.6, color: _yesil))
+                : sulaniyor
+                    ? const Icon(Icons.stop_circle_rounded, size: 24, color: Color(0xFFB3261E))
+                    : const CustomPaint(size: Size(24, 22), painter: _SulamaKabiBoyaci()),
+            const SizedBox(width: 8),
+            Text(sulaniyor ? 'Durdur' : yazi, style: _ts(15, FontWeight.w800)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _esikSatiri(int bitki) {
+    final v = _esikDegeri(bitki);
+    return SizedBox(
+      height: 46,
+      child: Row(children: [
+        const _Filiz(boy: 20),
+        const SizedBox(width: 10),
+        SizedBox(width: 94, child: Text('Bitki $bitki Eşiği', style: _ts(15, FontWeight.w700, _metin))),
+        Expanded(
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 8,
+              activeTrackColor: _yesil,
+              inactiveTrackColor: const Color(0xFFE2E5DC),
+              thumbColor: Colors.white,
+              overlayColor: const Color(0x224FA824),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12, elevation: 3),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+            ),
+            child: Slider(
+              value: v,
+              min: 5,
+              max: 95,
+              divisions: 90,
+              semanticFormatterCallback: (x) => 'Bitki $bitki eşiği yüzde ${x.round()}',
+              onChanged: (x) => setState(() {
+                _esik[bitki] = x;
+                _esikDokunma[bitki] = DateTime.now();
+              }),
+              onChangeEnd: (x) => _esikKaydet(bitki, x),
+            ),
+          ),
+        ),
+        Container(
+          width: 52,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: const Color(0xFFEEF5DE), borderRadius: BorderRadius.circular(15)),
+          child: Text('%${v.round()}', style: _ts(15, FontWeight.w800, const Color(0xFF2F6B1F))),
+        ),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = durum;
+    return _Sayfa(children: [
+      const _Baslik(ikon: _Filiz(boy: 26, toprak: true), yazi: 'Nem Sensör Verileri', boy: 23),
+      Image.asset('assets/esp/nem_hero.webp', width: 390, height: 121, fit: BoxFit.contain),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: _bitkiKarti('Bitki 1', d?.bitki1Nem, const [Color(0xFFC08CF2), Color(0xFF3FA0F0)], true)),
+            const SizedBox(width: 12),
+            Expanded(child: _bitkiKarti('Bitki 2', d?.bitki2Nem, const [Color(0xFF8BD150), Color(0xFFF7A23B)], false)),
+          ]),
+          const SizedBox(height: 12),
+          _Kart(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(children: [
+              const _KartBasligi(ikon: Icon(Icons.water_drop_rounded, size: 24, color: _acikYesil), yazi: 'Manuel Sulama'),
+              const SizedBox(height: 6),
+              Text(
+                d != null && canli && d.sulananBitki != 0
+                    ? 'Bitki ${d.sulananBitki} sulanıyor · Vana ${d.sulananBitki} ${(d.sulananBitki == 1 ? d.vana1 : d.vana2) ? 'açık' : 'kapalı'} · Pompa ${d.pompa ? 'açık' : 'kapalı'}'
+                    : 'Vanalar ve pompa kapalı',
+                style: _ts(12.5, FontWeight.w700, _soluk),
+              ),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: _sulaDugmesi(1, "Bitki 1'i Sula")),
+                const SizedBox(width: 10),
+                Expanded(child: _sulaDugmesi(2, "Bitki 2'yi Sula")),
+              ]),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          _Kart(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(children: [
+              const _KartBasligi(
+                ikon: Icon(Icons.tune_rounded, size: 24, color: _yesil),
+                yazi: 'Nem Eşiği Ayarı',
+                sag: Icon(Icons.info_outline_rounded, size: 22, color: Color(0xFF6D9A2E)),
+              ),
+              _esikSatiri(1),
+              _esikSatiri(2),
+              const SizedBox(height: 6),
+              const _BilgiKutusu('Toprak nemi eşiğin altına düşünce o bitkinin vanası ve pompa açılır; nem eşiğin 20 puan üstüne çıkınca ya da 60 sn dolunca kapanır.'),
+            ]),
+          ),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Nem halkası: gri iz, üstünde iki renkli dolu kısım, ortası beyaz.
+class _HalkaBoyaci extends CustomPainter {
+  _HalkaBoyaci({required this.oran, required this.renkler});
+  final double oran;
+  final List<Color> renkler;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final m = s.center(Offset.zero);
+    final r = s.width / 2 - 11;
+    c.drawCircle(m, s.width / 2 - 5, Paint()..color = Colors.white);
+    c.drawCircle(m, r, Paint()
+      ..color = const Color(0xFFEEF0EA)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 12);
+    if (oran > 0) {
+      final rect = Rect.fromCircle(center: m, radius: r);
+      c.drawArc(
+        rect,
+        -math.pi / 2,
+        2 * math.pi * oran.clamp(0, 1),
+        false,
+        Paint()
+          ..shader = SweepGradient(startAngle: 0, endAngle: 2 * math.pi, colors: renkler, transform: const GradientRotation(-math.pi / 2)).createShader(rect)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HalkaBoyaci e) => e.oran != oran;
+}
+
+/// Bitki kartındaki toprak dolu saksı.
+class _SaksiBoyaci extends CustomPainter {
+  const _SaksiBoyaci();
+
+  @override
+  void paint(Canvas c, Size s) {
+    c.save();
+    c.translate((s.width - 166) / 2, 0);
+    c.drawPath(Path()
+      ..moveTo(8, 22)
+      ..lineTo(158, 22)
+      ..cubicTo(158, 60, 140, 84, 112, 86)
+      ..lineTo(54, 86)
+      ..cubicTo(26, 84, 8, 60, 8, 22)
+      ..close(), Paint()..color = const Color(0xFFB97A45));
+    c.drawPath(Path()
+      ..moveTo(14, 22)
+      ..lineTo(152, 22)
+      ..cubicTo(150, 54, 134, 76, 110, 78)
+      ..lineTo(56, 78)
+      ..cubicTo(32, 76, 16, 54, 14, 22)
+      ..close(), Paint()..color = const Color(0xFF7A4B28));
+    c.drawOval(Rect.fromCenter(center: const Offset(83, 24), width: 144, height: 14), Paint()..color = const Color(0xFF5E3A1F));
+    final tane = Paint()..color = const Color(0xFF6B4223);
+    c.drawCircle(const Offset(40, 50), 2, tane);
+    c.drawCircle(const Offset(126, 58), 2.4, tane);
+    c.drawCircle(const Offset(96, 66), 1.8, tane);
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter o) => false;
+}
+
+/// Sulama kabı simgesi.
+class _SulamaKabiBoyaci extends CustomPainter {
+  const _SulamaKabiBoyaci();
+
+  @override
+  void paint(Canvas c, Size s) {
+    c.scale(s.width / 24, s.height / 22);
+    final k = Paint()
+      ..color = _yesil
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final govde = Path()
+      ..moveTo(5, 8)
+      ..lineTo(16, 8)
+      ..lineTo(16, 17)
+      ..quadraticBezierTo(16, 20, 13, 20)
+      ..lineTo(8, 20)
+      ..quadraticBezierTo(5, 20, 5, 17)
+      ..close();
+    c.drawPath(govde, Paint()..color = const Color(0xFFDDF0C4));
+    c.drawPath(govde, k);
+    c.drawLine(const Offset(16, 10), const Offset(21, 6), k);
+    c.drawPath(Path()
+      ..moveTo(5, 10)
+      ..cubicTo(2, 10, 2, 15, 5, 15), k);
+    c.drawArc(Rect.fromCircle(center: const Offset(10.5, 8), radius: 2.5), math.pi, math.pi, false, k);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter o) => false;
+}
+
+// ─────────────────────────── 3 · Depo Doluluğu ───────────────────────────
+class DepoDolulukPage extends StatefulWidget {
+  const DepoDolulukPage({super.key});
+
+  @override
+  State<DepoDolulukPage> createState() => _DepoDolulukPageState();
+}
+
+class _DepoDolulukPageState extends State<DepoDolulukPage> with _CanliVeri {
+  static const _kYukseklik = 'depo_yukseklik_cm';
+
+  /// Su yüksekliği hesabı için deponun iç yüksekliği (cm); ayarlar düğmesinden değişir.
+  double _depoCm = 15;
+  Timer? _replikSayac;
+  int _replik = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    canliBaslat();
+    _replikSayac = Timer.periodic(const Duration(seconds: 5), (_) => setState(() => _replik++));
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _depoCm = p.getDouble(_kYukseklik) ?? 15);
+    });
+  }
+
+  @override
+  void dispose() {
+    _replikSayac?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _ayarlar() async {
+    final c = TextEditingController(text: _depoCm.toStringAsFixed(_depoCm % 1 == 0 ? 0 : 1));
+    final v = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Depo yüksekliği'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(controller: c, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(suffixText: 'cm', labelText: 'İç yükseklik')),
+          const SizedBox(height: 10),
+          const Text('Su yüksekliği, doluluk oranı ile bu değerden hesaplanır.', style: TextStyle(fontSize: 12)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('İptal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, double.tryParse(c.text.replaceAll(',', '.'))), child: const Text('Kaydet')),
+        ],
+      ),
+    );
+    if (v == null || v <= 0 || v > 500) return;
+    setState(() => _depoCm = v);
+    (await SharedPreferences.getInstance()).setDouble(_kYukseklik, v);
+  }
+
+  static const _durumlar = ['Dopdolu', 'Yeterli', 'Yarıya indi', 'Azalıyor', 'Kritik', 'Çok kritik', 'Boş', 'Ölçüm yok'];
+
+  @override
+  Widget build(BuildContext context) {
+    final d = durum;
+    final depo = d?.depoDoluluk;
+    final asama = DamlaAsama.of(depo);
+    final a = asama.no;
+    final L = depo?.clamp(0, 100).round();
+    final kizgin = canli && asama.kizgin;
+    final cubuk = a <= 1
+        ? const [Color(0xFF8BD150), Color(0xFF4E9F25)]
+        : a <= 3
+            ? const [Color(0xFFF7C948), Color(0xFFE39B1E)]
+            : a <= 5
+                ? const [Color(0xFFF28B7C), Color(0xFFD93A2B)]
+                : const [Color(0xFFC3C9D1), Color(0xFF8A95A3)];
+    final kart = a <= 1
+        ? const [Color(0xFFF3F9E6), Color(0xFFE1EFC8)]
+        : a <= 3
+            ? const [Color(0xFFFFF8E6), Color(0xFFFCEBC6)]
+            : a <= 5
+                ? const [Color(0xFFFFF1EE), Color(0xFFFBDAD3)]
+                : const [Color(0xFFF3F4F6), Color(0xFFE3E6EA)];
+    final (balonZemin, balonRenk) = switch (a) {
+      5 => (const Color(0xFFE5281C), Colors.white),
+      4 => (const Color(0xFFFFE6E1), const Color(0xFF8E1E12)),
+      6 => (const Color(0xFF4A5566), Colors.white),
+      _ => (Colors.white, const Color(0xFF10233F)),
+    };
+    final replik = asama.replikler[_replik % asama.replikler.length];
+
+    return _Sayfa(
+      // Kızgın/öfke aşamasında ekran kenarı kırmızı yanar
+      kenar: kizgin
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(radius: 1.05, colors: [Colors.transparent, const Color(0xFFFF3B2F).withValues(alpha: a == 5 ? .32 : .14)], stops: const [.72, 1]),
+              ),
+            )
+          : null,
+      children: [
+        _Baslik(ikon: const _DepoIkon(boy: 30), yazi: 'Depo Doluluğu', boy: 25, sag: _YuvarlakDugme(ikon: Icons.settings_rounded, etiket: 'Depo ayarları', onTap: _ayarlar)),
+        SizedBox(
+          height: 236,
+          child: Stack(children: [
+            Positioned(left: 0, top: 0, width: 200, height: 230, child: Opacity(opacity: canli || d != null ? 1 : .6, child: DamlaParlak(seviye: depo))),
+            // Konuşma balonu
+            Positioned(
+              left: 196,
+              top: 2,
+              width: 180,
+              child: Stack(clipBehavior: Clip.none, children: [
+                Positioned(left: 10, bottom: -6, child: Transform.rotate(angle: .785, child: Container(width: 14, height: 14, decoration: BoxDecoration(color: balonZemin, borderRadius: BorderRadius.circular(2))))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: balonZemin,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: const [BoxShadow(color: Color(0x8C10233F), blurRadius: 18, offset: Offset(0, 8), spreadRadius: -12)],
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: Text(replik, key: ValueKey(replik), style: _ts(13, FontWeight.w800, balonRenk, 1.3)),
+                  ),
+                ),
+              ]),
+            ),
+            // Doluluk kartı
+            Positioned(
+              left: 196,
+              top: 72,
+              width: 180,
+              height: 150,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 400),
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: kart),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: const [BoxShadow(color: Color(0x8C466420), blurRadius: 22, offset: Offset(0, 10), spreadRadius: -14)],
+                ),
+                child: Stack(clipBehavior: Clip.none, children: [
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Depo Doluluk\nOranı', style: _ts(16, FontWeight.w800, _murekkep, 1.2)),
+                    const SizedBox(height: 8),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(L == null ? '–' : '%$L', style: _ts(54, FontWeight.w800, asama.no <= 1 ? const Color(0xFF3E8E1F) : asama.renk, 1))),
+                  ]),
+                  const Positioned(right: -12, bottom: 6, child: Icon(Icons.eco_rounded, size: 36, color: Color(0xFF8BD150))),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // Doluluk çubuğu
+            Container(
+              height: 30,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE5E8E1),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: const [BoxShadow(color: Color(0x80283C1E), blurRadius: 10, offset: Offset(0, 4), spreadRadius: -6)],
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: (L ?? 0) / 100),
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, __) => FractionallySizedBox(
+                    widthFactor: v.clamp(0, 1),
+                    heightFactor: 1,
+                    child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), gradient: LinearGradient(colors: cubuk))),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            _Olcek(aktif: a),
+            const SizedBox(height: 14),
+            _Kart(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+              yaricap: 26,
+              child: Column(children: [
+                _Satir(
+                  ikon: const _DamlaIkon(boy: 28, renk: Color(0xFF2F9BD6), cizgi: true),
+                  etiket: 'Su Seviyesi',
+                  etiketBoy: 16,
+                  etiketKalin: FontWeight.w800,
+                  yukseklik: 54,
+                  deger: Text(L == null ? '–' : '$L%', style: _ts(18, FontWeight.w800)),
+                ),
+                _Satir(
+                  ikon: const Icon(Icons.waves_rounded, size: 28, color: Color(0xFF2FB5E8)),
+                  etiket: 'Su Yüksekliği',
+                  etiketBoy: 16,
+                  etiketKalin: FontWeight.w800,
+                  yukseklik: 54,
+                  deger: Text(L == null ? '–' : '${(L * _depoCm / 100).toStringAsFixed(1)} cm', style: _ts(18, FontWeight.w800)),
+                ),
+                _Satir(
+                  ikon: const _DepoIkon(boy: 28, renk: Color(0xFF2F7FBF), su: Color(0xFF7CC8F0), ic: Color(0xFFE3F3FD)),
+                  etiket: 'Depo Durumu',
+                  etiketBoy: 16,
+                  etiketKalin: FontWeight.w800,
+                  yukseklik: 54,
+                  deger: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    decoration: BoxDecoration(color: asama.zemin, borderRadius: BorderRadius.circular(18)),
+                    child: Text(_durumlar[a], style: _ts(15, FontWeight.w800, asama.renk)),
+                  ),
+                ),
+                _Satir(
+                  ikon: const Icon(Icons.schedule_rounded, size: 26, color: _acikYesil),
+                  etiket: 'Son Ölçüm',
+                  etiketBoy: 16,
+                  etiketKalin: FontWeight.w800,
+                  yukseklik: 54,
+                  son: true,
+                  deger: Text(sonOlcum, style: _ts(15, FontWeight.w700, _soluk)),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            const _BilgiKutusu('Depo doluluk oranı %20’nin altına düştüğünde uyarı verilir.'),
+          ]),
+        ),
+      ],
+    );
+  }
+}
+
+/// Damla'nın 7 hali için ölçek: eşikler ve şu anki hal.
+class _Olcek extends StatelessWidget {
+  const _Olcek({required this.aktif});
+  final int aktif;
+
+  static const _adlar = ['%80+', '%50+', '%35+', '%20+', '%10+', '%1+', '%0'];
+  static const _renkler = [Color(0xFF3FA6E6), Color(0xFF5DB9F0), Color(0xFFF2C744), Color(0xFFE9A23B), Color(0xFFE4683F), Color(0xFFD93A2B), Color(0xFF9AA7B4)];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      for (var i = 0; i < 7; i++) ...[
+        if (i > 0) const SizedBox(width: 4),
+        Expanded(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            height: 46,
+            decoration: BoxDecoration(
+              color: i == aktif ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: i == aktif ? const [BoxShadow(color: Color(0x33283C1E), blurRadius: 8, offset: Offset(0, 3))] : null,
+            ),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              _DamlaIkon(boy: 17, renk: _renkler[i]),
+              const SizedBox(height: 2),
+              Text(_adlar[i], style: _ts(10.5, FontWeight.w800, i == aktif ? _murekkep : const Color(0xFF7A8475))),
+            ]),
+          ),
+        ),
+      ],
+    ]);
+  }
+}

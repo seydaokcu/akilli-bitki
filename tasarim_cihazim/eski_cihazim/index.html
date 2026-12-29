@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cihazım (git sürümü) + sulama düğmeleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: açık ve sakin; uygulamanın git'teki halini olduğu gibi gösterir
+   IDEA: tek ekran; bitki kartlarının altına iki düğme eklenmiş hali
+   PICTURE: solda telefon, sağda deneme kontrolleri
+   COLOUR and TYPE: görselin kendi paleti (lacivert #031440, krem, limon yeşili); Plus Jakarta Sans (uygulamanın yazısı)
+   LAYOUT: telefon + yan panel; dar ekranda alt alta */
+:root{color-scheme:light dark;--bg:light-dark(#ece6d8,#16191f);--ink:light-dark(#1d2430,#e8ebf1);--soft:light-dark(#5d6575,#a4acbb);--line:light-dark(#d8cfbd,#2c323d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(22px,4vw,48px) max(4vw,14px);display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
+.yan{flex:1 1 300px;max-width:460px}
+h1{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 10px;font-weight:800;text-wrap:balance}
+p{color:var(--soft);margin:0 0 14px}
+.kutu{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
+.kutu b{display:block;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.sec{display:flex;flex-wrap:wrap;gap:6px}
+.sec button{font:700 13px "Plus Jakarta Sans",sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer}
+.sec button[aria-pressed=true]{background:#031440;color:#fff;border-color:#031440}
+/* telefon */
+.ph{flex:none;width:410px;border-radius:48px;background:#10131a;padding:10px;box-shadow:0 26px 50px -28px #000a}
+.sc{width:390px;height:844px;border-radius:38px;overflow:hidden auto;position:relative;background:#faf3e3;scrollbar-width:none;font-family:"Plus Jakarta Sans",sans-serif;color:#031440}
+.sc::-webkit-scrollbar{display:none}
+.tuval{position:relative;width:390px}
+.z{position:absolute;left:0;width:390px;background:url(img/zemin.webp) no-repeat;background-size:390px auto}
+.ab{position:absolute}
+.dokun{position:absolute;border:0;background:transparent;cursor:pointer;padding:0}
+.dokun:focus-visible,.btn:focus-visible{outline-offset:-3px;outline:3px solid #f08a24;outline-offset:2px}
+.etk{height:22.2px;min-width:48.2px;padding:0 8px;border-radius:11.1px;display:inline-flex;align-items:center;justify-content:center;font-size:12.4px;font-weight:800;box-shadow:0 1px 2px #783c142e}
+/* yeni düğmeler: görseldeki LED düğmesinin dilinde */
+/* ── Tasarım belirteçleri ── */
+:root{--y-ana:#3d7a2a;--y-ana-h:#346b23;--y-acik:#eef5e6;--y-kenar:#cfe0bd;--krem:#fffdf7;--kenar:#e6dec9;--yazi:#1f2a1a;--yazi2:#6b705f}
+/* ── Bileşen: Eylemler (kap) ── */
+.eylem{position:absolute;display:flex;flex-direction:column;gap:8px}
+/* ── Bileşen: KartUzantisi (bitki kartını düğmelerin altına kadar uzatır) ── */
+.kartuz{position:absolute;border-radius:22px;background:#fffaf0;box-shadow:0 10px 22px -16px #7a5a3055,0 0 0 1px #f1e8d4}
+/* ── Bileşen: Hap (ortak iskelet) ── */
+.hap{position:relative;display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:999px;font:700 13.5px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.1px;white-space:nowrap;cursor:pointer;overflow:hidden;transition:filter .15s,transform .1s}
+.hap:active{transform:scale(.985)}
+.hap:hover{filter:brightness(.98)}
+.hap svg{flex:none;display:block}
+/* SulaButonu · yumuşak adaçayı */
+.hap.sula{height:42px;justify-content:center;padding:0 12px;font-size:13px;color:#2f4d1f;background:linear-gradient(180deg,#e9f0d6 0%,#dbe6c2 100%);box-shadow:inset 0 0 0 1px #cbd9ac,inset 0 1px 0 #ffffffb0,0 4px 10px -7px #4a6b2a66}
+.hap.sula.dur{justify-content:flex-start;padding:0 10px 0 12px;gap:6px}
+.hap.sula.dur .damla-anim svg,.hap.sula .kv svg{width:26px;height:19px}
+.hap.sula.dur{color:#2f4d1f;background:linear-gradient(180deg,#f6f9ee,#eaf1dc)}
+.hap.sula.dur::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;border-radius:2px;background:#7aa64e;animation:akis 1.6s ease-in-out infinite}
+.hap.sula .bitir{margin-left:auto;width:26px;height:26px;margin-right:-4px;border-radius:50%;display:grid;place-items:center;background:#fffdf7;box-shadow:inset 0 0 0 1px #cbd9ac}
+@keyframes akis{0%{left:-40%}100%{left:100%}}
+.damla-anim{animation:damla 1.2s ease-in-out infinite}
+@keyframes damla{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+/* EsikButonu · krem */
+.hap.esik{height:42px;gap:6px;padding:0 8px 0 15px;font-size:13px;color:#2b2a22;background:#fffcf4;box-shadow:inset 0 0 0 1px #e7dcc4,0 3px 8px -7px #6b4a2a55}
+.hap.esik .cip{margin-left:auto;height:26px;min-width:38px;padding:0 7px;border-radius:13px;display:grid;place-items:center;background:#efe7d2;color:#3f3c2e;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.hap.esik .ok{display:grid;margin-left:-1px}
+.hap.esik .ok svg{width:12px;height:12px}
+.hap.esik>svg:first-child{width:14px;height:14px}
+/* ── B · Bölünmüş şerit: tek satır, iki yarım ── */
+.serit{display:flex;height:44px;border-radius:14px;background:#fffdf7;box-shadow:inset 0 0 0 1px var(--kenar);overflow:hidden}
+.serit button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;font:600 13px/1 "Plus Jakarta Sans",sans-serif;color:var(--yazi);cursor:pointer;white-space:nowrap;padding:0 6px}
+.serit button+button{box-shadow:inset 1px 0 0 var(--kenar)}
+.serit .s-sula{color:#35612a;background:#eef5e6}
+.serit .s-sula.on{background:#fffdf7;color:#a3402f}
+.serit .s-deg{font-variant-numeric:tabular-nums;color:#35612a;font-weight:700}
+/* ── C · Araç kutucukları: simge üstte, etiket altta ── */
+.kutucuk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kutucuk button{height:62px;white-space:nowrap;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px/1.1 "Plus Jakarta Sans",sans-serif;color:var(--yazi);background:#fffdf7;box-shadow:inset 0 0 0 1px var(--kenar),0 3px 8px -6px #6b4a2a40;cursor:pointer}
+.kutucuk .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center}
+.kutucuk .k-sula .ic{background:#e3eed6}
+.kutucuk .k-esik .ic{background:#f3eee1;font:700 11.5px/1 "Plus Jakarta Sans",sans-serif;color:#5b5440;font-variant-numeric:tabular-nums}
+.kutucuk .k-sula.on{background:#eef5e6;box-shadow:inset 0 0 0 1.5px #9cc27f}
+/* ── D · Sade: yuvarlak sulama düğmesi + eşik satırı ── */
+.sade{display:flex;align-items:center;gap:10px;height:52px;padding:0 4px}
+.sade .yuv{width:48px;height:48px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:#e3eed6;box-shadow:inset 0 0 0 1px #cfe0bd;cursor:pointer;position:relative}
+.sade .yuv.on{background:#fffdf7}
+.sade .yuv.on::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid transparent;border-top-color:#3d7a2a;animation:don 1s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
+.sade .yazi{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sade .yazi b{font:700 13px/1 "Plus Jakarta Sans",sans-serif;color:var(--yazi)}
+.sade .yazi button{border:0;background:none;padding:0;font:600 12px/1 "Plus Jakarta Sans",sans-serif;color:#6b705f;cursor:pointer;text-align:left;white-space:nowrap}
+.sade .yazi button u{color:#35612a;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}
+/* seçim kartları */
+.secim{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.secim button{text-align:left;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit}
+.secim button[aria-pressed=true]{border-color:#3d7a2a;box-shadow:0 0 0 2px #3d7a2a33}
+.secim .har{font-weight:800;font-size:15px}
+.secim .ack{display:block;font-size:12.5px;color:var(--soft);line-height:1.35;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.hap.sula.dur::after,.damla-anim,.sade .yuv.on::before{animation:none}}
+.vin{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
+.balon{position:absolute;width:158px;padding:10px 12px;border-radius:16px;font-size:12.5px;font-weight:700;line-height:1.35;box-shadow:0 10px 22px -14px #10233f55}
+.balon::before{content:"";position:absolute;left:-7px;top:22px;width:14px;height:14px;border-radius:2px;background:inherit;transform:rotate(45deg)}
+/* eşik sayfası */
+.ort{position:absolute;inset:0;background:#03144055;opacity:0;pointer-events:none;transition:opacity .2s;border-radius:38px}
+.ort.on{opacity:1;pointer-events:auto}
+.sayfa{position:absolute;left:0;right:0;bottom:0;background:#fffaf0;border-radius:26px 26px 38px 38px;padding:12px 22px 26px;transform:translateY(100%);transition:transform .25s}
+.ort.on .sayfa{transform:none}
+.sayfa .tut{width:40px;height:5px;border-radius:3px;background:#d9d0bd;margin:0 auto 14px}
+.sayfa h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.sayfa input{width:100%;accent-color:#7fb21c;height:30px}
+.sayfa .tamam{width:100%;height:46px;border-radius:23px;border:0;margin-top:14px;font:800 15px "Plus Jakarta Sans",sans-serif;color:#031440;background:linear-gradient(#c4ea4c,#9fd12a);cursor:pointer}
+@media (max-width:460px){.ph{transform:scale(.86);transform-origin:top left;margin-bottom:-120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ph"><div class="sc" id="ekran"></div></div>
+  <div class="yan">
+    <h1>Cihazım · sulama düğmeleri</h1>
+    <p>Ekran, depodaki son commit'teki (<code>esp_durum_page.dart</code>) tasarımın aynısı: aynı arka plan görseli, aynı yerleşim ve aynı Damla. Tek ekleme, her bitki kartının altında <b>Manuel Sula</b> ve <b>Eşik Ayarla</b> düğmeleri. Altındaki depo bölümü bu düğmeler kadar aşağı kaydı.</p>
+    <p>Manuel Sula'ya basınca düğme kırmızı "Durdur"a döner. Eşik Ayarla alttan bir sayfa açar; kaydırıcı %5 ile %95 arası.</p>
+    <div class="kutu"><b>Depo seviyesini dene</b><div class="sec" id="seviye"></div></div>
+    <div class="kutu"><b>Bitki nemini dene</b><div class="sec" id="nem"></div></div>
+  </div>
+</div>
+<script>
+{
+const KART={1:{l:30.5,w:152.6},2:{l:197.8,w:152.6}}, KART_UST=161.5, KART_IC=7;
+const H0=2575*390/1408, KES=366, D=120;           // görsel boyu, kesme çizgisi, eklenen bant
+const AS=[{ad:'Dopdolu',r:'#0B6FB8',z:'#DDF3FF',b:'Depo dopdolu, keyfim yerinde!'},{ad:'Rahat',r:'#2F7A1F',z:'#E3F5D2',b:'Her şey yolunda, su yeterli.'},{ad:'Hatırlatma',r:'#9A6400',z:'#FFF4D6',b:'Depo yarıya indi, şuraya bir bak.'},{ad:'Uyarı',r:'#A04F00',z:'#FFE9C7',b:'Hey! Depo azalıyor, ciddiyim.'},{ad:'Kızgın',r:'#C2321F',z:'#FFE1DD',b:'Depo %{p}! Hemen doldur şunu!'},{ad:'Öfke',r:'#B0170A',z:'#FFD3CC',b:'SON UYARI! Depo bitmek üzere!'},{ad:'Boş',r:'#4A5566',z:'#E6E8EC',b:'Depo bomboş! Pompa çalışamaz.'}];
+const asOf=L=>L>=80?0:L>=50?1:L>=35?2:L>=20?3:L>=10?4:L>=1?5:6;
+const BALON={5:['#E5281C','#fff'],4:['#FFE6E1','#8E1E12'],6:['#4A5566','#fff']};
+let S={tas:'A',depo:76,nem:{1:58,2:72},sul:0,esik:{1:40,2:40},acik:null};
+const nemEt=g=>g<30?['Kuru','#D9822B','#FEE3D0']:g>70?['Çok ıslak','#2F7CC4','#DCEAF8']:['İyi','#3F8A22','#E2F0D2'];
+// ── İkonlar ──
+const svg=(d,c,w=18)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const Ikon={
+ damla:(c='#fff',cls='')=>svg(`<g class="${cls}"><path d="M12 3.5c3.2 4 5.5 7.1 5.5 10a5.5 5.5 0 01-11 0c0-2.9 2.3-6 5.5-10z"/><path d="M9.5 14.5a2.5 2.5 0 002.5 2.5" opacity=".7"/></g>`,c),
+ dur:(c='#a3402f')=>`<svg width="11" height="11" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="3" fill="${c}"/></svg>`,
+ kova:()=>`<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 6.5l7.5 5" stroke="#6f9a45" stroke-width="2.4" stroke-linecap="round"/><path d="M1.6 4.6l3-1.2.9 2.6-3 1.2z" fill="#8fb862" stroke="#6f9a45" stroke-width="1.1" stroke-linejoin="round"/><path d="M14 4.5a5 5 0 0110 0" fill="none" stroke="#6f9a45" stroke-width="2.2" stroke-linecap="round"/><path d="M10 7.5h17l-1.6 11.2a2.4 2.4 0 01-2.4 2H14a2.4 2.4 0 01-2.4-2z" fill="#b9d394" stroke="#6f9a45" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 12.5h15.3l-.9 6.2a2.4 2.4 0 01-2.4 2H14a2.4 2.4 0 01-2.4-2z" fill="#93bb67"/><path d="M14 9.5v3" stroke="#e9f3d8" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+ ok:()=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7d7764" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`,
+ ayar:(c='#1f2a1a')=>svg(`<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`,c)
+};
+// ── Bileşen: SulaButonu ──
+const SulaButonu=({no,aktif})=>aktif
+ ? `<button class="hap sula dur" data-sula="${no}" aria-pressed="true" aria-label="Bitki ${no} sulanıyor, durdurmak için dokun"><span class="damla-anim">${Ikon.kova()}</span>Sulanıyor<span class="bitir" title="Durdur">${Ikon.dur('#a3402f')}</span></button>`
+ : `<button class="hap sula" data-sula="${no}" aria-pressed="false" aria-label="Bitki ${no} manuel sula"><span class="kv">${Ikon.kova()}</span>Manuel Sula</button>`;
+// ── Bileşen: EsikButonu ──
+const EsikButonu=({no,deger})=>`<button class="hap esik" data-esik="${no}" aria-label="Bitki ${no} eşik ayarla, şu an yüzde ${deger}">Eşik Ayarla<span class="cip">%${deger}</span></button>`;
+// ── Bileşen: Eylemler ──
+const TASARIM={
+ A:{ad:'Yumuşak ikili',ack:'İki düğme alt alta; sulama açık yeşil, eşik krem.'},
+ B:{ad:'Bölünmüş şerit',ack:'Tek satır, iki yarım. En az yer kaplar.'},
+ C:{ad:'Araç kutucukları',ack:'Simge üstte, yazı altta; iki kare yan yana.'},
+ D:{ad:'Sade',ack:'Yuvarlak sulama düğmesi, yanında eşik bağlantısı.'}
+};
+// B · BolunmusSerit
+const BolunmusSerit=({no,aktif,deger})=>`<div class="serit"><button class="s-sula ${aktif?'on':''}" data-sula="${no}" aria-pressed="${aktif}" aria-label="Bitki ${no} ${aktif?'sulamayı durdur':'manuel sula'}">${aktif?Ikon.dur():Ikon.damla('#3d7a2a')}${aktif?'Durdur':'Sula'}</button><button data-esik="${no}" aria-label="Bitki ${no} eşik ayarla, şu an yüzde ${deger}">Eşik <span class="s-deg">%${deger}</span></button></div>`;
+// C · AracKutucuklari
+const AracKutucuklari=({no,aktif,deger})=>`<div class="kutucuk"><button class="k-sula ${aktif?'on':''}" data-sula="${no}" aria-pressed="${aktif}" aria-label="Bitki ${no} ${aktif?'sulamayı durdur':'manuel sula'}"><span class="ic">${aktif?Ikon.dur():Ikon.damla('#3d7a2a')}</span>${aktif?'Durdur':'Sula'}</button><button class="k-esik" data-esik="${no}" aria-label="Bitki ${no} eşik ayarla, şu an yüzde ${deger}"><span class="ic">%${deger}</span>Eşik</button></div>`;
+// D · SadeSatir
+const SadeSatir=({no,aktif,deger})=>`<div class="sade"><button class="yuv ${aktif?'on':''}" data-sula="${no}" aria-pressed="${aktif}" aria-label="Bitki ${no} ${aktif?'sulamayı durdur':'manuel sula'}">${aktif?Ikon.dur('#a3402f'):Ikon.damla('#3d7a2a')}</button><span class="yazi"><b>${aktif?'Sulanıyor':'Manuel Sula'}</b><button data-esik="${no}" aria-label="Bitki ${no} eşik ayarla, şu an yüzde ${deger}">Eşik <u>%${deger}</u> ›</button></span></div>`;
+const Eylemler=({no,x,y,w,aktif,deger})=>{const p={no,aktif,deger};const ic={A:()=>SulaButonu(p)+EsikButonu(p),B:()=>BolunmusSerit(p),C:()=>AracKutucuklari(p),D:()=>SadeSatir(p)}[S.tas]();return `<div class="eylem" style="left:${x}px;top:${y}px;width:${w}px">${ic}</div>`};
+const halka=v=>{const r=9,C=2*Math.PI*r;return `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${r}" fill="none" stroke="#ece6d6" stroke-width="3.4"/><circle cx="12" cy="12" r="${r}" fill="none" stroke="#8cc21f" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 12 12)"/></svg>`};
+function bitki(no,m){const g=S.nem[no],[e,r,z]=nemEt(g),s=S.sul===no,K=KART[no],x=K.l+KART_IC;
+ return `<div class="ab" style="left:${m-60}px;top:240.18px;width:120px;text-align:center;font-size:24.18px;font-weight:800;line-height:1">%${g}</div>
+ <div class="ab" style="left:${m-50}px;top:322.7px;width:100px;display:flex;justify-content:center"><span class="etk" style="background:${z};color:${r}">${e}</span></div>
+ ${Eylemler({no,x,y:KES+8,w:K.w-2*KART_IC,aktif:s,deger:S.esik[no]})}`}
+function ciz(){const L=S.depo,a=asOf(L),A=AS[a],kiz=a===4||a===5,[bz,br]=BALON[a]||['#fff','#10233F'],st=$('ekran').scrollTop;
+ $('ekran').innerHTML=`<div class="tuval" style="height:${H0+D}px">
+  <div class="z" style="top:0;height:${KES}px;background-position:0 0"></div>
+  <div class="z" style="top:${KES}px;height:${D}px;background-position:0 ${-KES-4}px"></div>
+  <div class="z" style="top:${KES+D}px;height:${H0-KES}px;background-position:0 ${-KES}px"></div>
+  ${[1,2].map(n=>`<div class="kartuz" style="left:${KART[n].l}px;top:${KART_UST}px;width:${KART[n].w}px;height:${KES+D-KART_UST-6}px"></div><img class="ab" src="img/kart${n}.webp" alt="" style="left:${KART[n].l-6}px;top:150px;width:${KART[n].w+12}px;height:218px">`).join('')}
+  <div class="vin" style="background:radial-gradient(105% 105% at 50% 50%,transparent 72%,${kiz?(a===5?'#FF3B2F52':'#FF3B2F24'):'transparent'} 100%)"></div>
+  <button class="dokun" style="left:22.7px;top:57.6px;width:38.5px;height:38px;border-radius:19px" aria-label="Geri"></button>
+  <div class="ab" style="left:43.1px;top:123.9px;width:8.3px;height:8.3px;border-radius:50%;background:#2E7D32"></div>
+  <div class="ab" style="left:61.5px;top:121.56px;width:255px;font-size:12.76px;font-weight:700;color:#2E7D32;line-height:1">Canlı • kart ESP32-84F3</div>
+  ${bitki(1,106.6)}${bitki(2,274.4)}
+  <img class="ab" src="img/damla_${a}.webp" alt="Damla, ${A.ad}" style="left:8px;top:${368+D}px;width:200px;height:244px">
+  <div class="ab" style="left:212px;top:${392+D}px;width:156px">
+   <div style="font-size:15px;font-weight:800;line-height:1.3">Su deposu</div>
+   <div style="font-size:44px;font-weight:800;line-height:1.05;color:${a>=4?A.r:'#031440'}">%${L}</div>
+   <div style="font-size:12.5px;font-weight:600;color:#6B7183;line-height:1.4">doluluk</div>
+   <span style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:999px;background:${A.z};color:${A.r};font-size:11.5px;font-weight:800"><i style="width:7px;height:7px;border-radius:50%;background:${A.r}"></i>${A.ad}</span></div>
+  <div class="balon" style="left:210px;top:${520+D}px;background:${bz};color:${br}">${A.b.replace('{p}',L)}</div>
+  <button class="dokun" style="left:29.4px;top:${622.2+D}px;width:320.8px;height:52px;border-radius:26px" aria-label="LED Blink"></button>
+  <button class="dokun" style="left:118px;top:${680+D}px;width:152px;height:44px;border-radius:12px" aria-label="Eşleşme kodunu değiştir"></button>
+ </div>
+ <div class="ort ${S.acik?'on':''}" id="ort">${S.acik?`<div class="sayfa" role="dialog" aria-label="Bitki ${S.acik} sulama eşiği"><div class="tut"></div><h3>Bitki ${S.acik} · sulama eşiği</h3><p style="margin:0 0 10px;font-size:13px;color:#6B7183">Toprak nemi bu değerin altına inince kart otomatik sular.</p><div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>Eşik</span><span id="eyaz">%${S.esik[S.acik]}</span></div><input type="range" min="5" max="95" step="5" value="${S.esik[S.acik]}" id="ekay"><div style="display:flex;justify-content:space-between;font-size:12px;color:#6B7183"><span>%5</span><span>%95</span></div><button class="tamam" id="tamam">Kaydet</button></div>`:''}</div>`;
+ $('ekran').scrollTop=st;
+ if($('secim'))$('secim').innerHTML=Object.entries(TASARIM).map(([k,v])=>`<button data-tas="${k}" aria-pressed="${S.tas===k}"><span class="har">${k} · ${v.ad}</span><span class="ack">${v.ack}</span></button>`).join('');
+ $('seviye').innerHTML=[92,66,42,27,15,5,0].map(v=>`<button data-sev="${v}" aria-pressed="${asOf(v)===a}">${AS[asOf(v)].ad} · %${v}</button>`).join('');
+ $('nem').innerHTML=[['Bitki 1 kuru',1,22],['Bitki 1 iyi',1,58],['Bitki 2 çok ıslak',2,82],['Bitki 2 iyi',2,48]].map(([t,n,v])=>`<button data-nem="${n},${v}" aria-pressed="${S.nem[n]===v}">${t}</button>`).join('')}
+const $=i=>document.getElementById(i);
+document.addEventListener('click',e=>{const t=e.target;
+ const su=t.closest('[data-sula]');if(su){const n=+su.dataset.sula;S.sul=S.sul===n?0:n;ciz();return}
+ const es=t.closest('[data-esik]');if(es){S.acik=+es.dataset.esik;ciz();return}
+ if(t.id==='tamam'){S.esik[S.acik]=+$('ekay').value;S.acik=null;ciz();return}
+ if(t.id==='ort'){S.acik=null;ciz();return}
+ const ts=t.closest('[data-tas]');if(ts){S.tas=ts.dataset.tas;ciz();return}
+ const sv=t.closest('[data-sev]');if(sv){S.depo=+sv.dataset.sev;ciz();return}
+ const nm=t.closest('[data-nem]');if(nm){const[n,v]=nm.dataset.nem.split(',').map(Number);S.nem[n]=v;ciz()}});
+document.addEventListener('input',e=>{if(e.target.id==='ekay')$('eyaz').textContent='%'+e.target.value});
+ciz();
+}
+</script>
+</body>
+</html>

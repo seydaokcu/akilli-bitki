@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'household_service.dart';
+
 /// Firebase Authentication işlemleri: e-posta/şifre ve Google ile giriş.
 class AuthService {
   AuthService._();
@@ -60,6 +62,39 @@ class AuthService {
   Future<void> signOut() async {
     await _google.signOut();
     await _auth.signOut();
+  }
+
+  /// Hesabı ve Firestore'daki kişisel verileri kalıcı olarak siler (Play Store hesap silme kuralı).
+  /// Ortak bir evin üyesiyse önce evden ayrılır; ev ve içindeki bitkiler diğer üyelerde kalır.
+  /// Firebase, son giriş eskiyse hesabı silmez ve 'requires-recent-login' hatası verir:
+  /// bu durumda veriler silinmiş olur, kullanıcı yeniden giriş yapıp işlemi tekrarlamalıdır.
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final db = FirebaseFirestore.instance;
+    final ref = db.collection('users').doc(user.uid);
+    try {
+      await HouseholdService.leave();
+    } catch (_) {
+      // Ev yoksa ya da ev silinmişse devam edilir.
+    }
+    for (final name in const ['plants', 'diseases', 'chats', 'feedback']) {
+      final snap = await ref.collection(name).get();
+      var batch = db.batch();
+      var n = 0;
+      for (final d in snap.docs) {
+        batch.delete(d.reference);
+        if (++n == 400) {
+          await batch.commit();
+          batch = db.batch();
+          n = 0;
+        }
+      }
+      if (n > 0) await batch.commit();
+    }
+    await ref.delete();
+    await user.delete();
+    await _google.signOut();
   }
 
   Future<void> _saveUserProfile(

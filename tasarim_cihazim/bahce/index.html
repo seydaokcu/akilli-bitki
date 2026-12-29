@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cihazım, Nem ve Depo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin ve sıcak; maskotlar konuşur, arayüz geri çekilir
+   IDEA: üç ekran tek bahçede: aynı gökyüzü, aynı tepeler, aynı kart dili
+   PICTURE: yan yana üç telefon, altında bileşen kataloğu
+   COLOUR and TYPE: zeytin yeşili + kum; su için tek mavi; vurgu turuncu yalnız maskot efektlerinde. Nunito (yuvarlak, okunaklı) 4 boy: 24/17/14/12
+   LAYOUT: telefon sırası yatay kaydırılır; altta bileşen ızgarası */
+:root{color-scheme:light dark;--bg:light-dark(#e9e2d2,#1b1f16);--ink:light-dark(#2d3320,#eceee0);--soft:light-dark(#646a55,#b6bba6);--line:light-dark(#d9cfb8,#3a4229)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(4vw,14px);max-width:1400px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 8px;font-weight:900;text-wrap:balance}
+h2{font-size:24px;margin:0 0 4px;font-weight:900}
+.lede{color:var(--soft);max-width:72ch;margin:0}
+.row{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 2px 12px}
+.row>figure{margin:0;scroll-snap-align:start;flex:none}
+figcaption{font-weight:800;font-size:15px;margin:0 0 8px 6px;color:var(--soft)}
+/* ── ekran tokenleri ── */
+.sc{--yazi:#2c3a1d;--ikincil:#6a6f58;--ana:#5f8530;--koyu:#55693a;--acik:#e2e7cc;--kart:#fbf7ec;--kum:#f2e5d1;--su:#4f97cf;--suA:#e3eef7;--iz:#e9ebda;--turuncu:#ec9631;
+  width:390px;height:844px;border-radius:38px;overflow:hidden auto;position:relative;background:#f6eedf;color:var(--yazi);scrollbar-width:none;font-family:Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.sc::-webkit-scrollbar{display:none}
+.ph{width:410px;border-radius:48px;background:#141810;padding:10px;box-shadow:0 26px 50px -28px #2b331c}
+.bg{position:absolute;left:0;top:0;width:390px;pointer-events:none}
+.ct{position:relative;padding-bottom:28px}
+.stb{display:flex;justify-content:space-between;font-weight:800;font-size:15px;padding:14px 28px 2px}
+.stb svg{vertical-align:-2px}
+/* tipografi */
+.t1{font-size:24px;font-weight:900;letter-spacing:-.2px;color:#2f4a1c;line-height:1.1}
+.t2{font-size:17px;font-weight:800;line-height:1.2}
+.t3{font-size:14px;font-weight:700}
+.t4{font-size:12px;font-weight:700;color:var(--ikincil)}
+.num{font-weight:900;letter-spacing:-.5px}
+/* başlık */
+.hd{display:flex;align-items:center;padding:8px 16px 10px}
+.bk{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fbf6ea;box-shadow:0 4px 12px -5px #665a2c66;border:0;cursor:pointer}
+.hd .t{flex:1;display:flex;flex-direction:column;align-items:center}
+.hd .t>div{display:flex;align-items:center;gap:8px}
+/* dalgalı kart */
+.kart{position:relative;padding:20px 16px 16px}
+.kart>svg.sh{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kart>*:not(.sh){position:relative}
+.yigin{display:flex;flex-direction:column;gap:10px;padding:0 12px}
+/* düğmeler */
+.dg{height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 14px Nunito,sans-serif;border:0;cursor:pointer;width:100%;transition:transform .15s}
+.dg:active{transform:scale(.97)}
+.dg.dolu{background:linear-gradient(#729a3a,#5a7f2c);color:#fff;box-shadow:0 6px 12px -6px #3f5a1c99}
+.dg.ac{background:#fffcf3;color:#2f4a1c;box-shadow:inset 0 0 0 1.5px #e6dcc2}
+.dg.dur{background:#b5513a;color:#fff}
+.dg:focus-visible,.blk:focus-visible,.hl:focus-visible,.led:focus-visible{outline:3px solid #ec9631;outline-offset:2px}
+.cip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 9px;border-radius:14px;background:#fffcf3;box-shadow:inset 0 0 0 1.5px #ece3cb;font-weight:800;font-size:15px;color:#2f4a1c}
+.etk{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:11px;font-size:12px;font-weight:800}
+.etk i{width:7px;height:7px;border-radius:50%}
+.dv{width:1.5px;background:#e3dbc4;flex:none;border-radius:1px}
+/* cihazım */
+.hap{height:46px;margin:0 40px;padding:0 16px 0 7px;border-radius:23px;background:var(--acik);display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px;color:#3a4826}
+.hap i{width:32px;height:32px;border-radius:50%;background:var(--ana);display:grid;place-items:center;flex:none}
+.inf{height:88px;margin:0 14px;padding:0 4px;border-radius:44px;background:var(--koyu);box-shadow:0 10px 22px -12px #3e4a2688,inset 0 0 0 2px #ffffff22;display:flex;align-items:center;color:#f4efde}
+.inf>div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.inf>span{width:1px;height:46px;background:#ffffff30}
+.inf b{font-size:13px;font-weight:800;line-height:1.15;white-space:nowrap}
+.inf small{font-size:11px;font-weight:700;opacity:.8;white-space:nowrap}
+.lnk{display:block;width:max-content;margin:6px auto 0;font-size:13px;font-weight:700;color:#55693a;text-decoration:underline;text-underline-offset:3px;padding:10px}
+.blk{position:absolute;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit}
+.ok{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;position:absolute}
+.led{height:60px;margin:0 44px;padding:0 12px 0 18px;border-radius:30px;background:#fbf6ea;box-shadow:0 8px 18px -10px #594a2677,inset 0 0 0 1.5px #fff;display:flex;align-items:center;gap:12px;cursor:pointer}
+.tg{width:54px;height:30px;border-radius:15px;padding:3px;display:flex;transition:.25s}.tg b{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003}
+.inf2>div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}.inf2 b{font-size:13px;font-weight:800;white-space:nowrap}.inf2 small{font-size:11px;font-weight:700;white-space:nowrap}
+/* cihazım yeni */
+.cy{--z:#f6f1e6;--k:#fffdf8;--s:#6f8a4e;--sk:#4f6636;--sa:#e7ecd9;--t:#efe4d2;--y:#24301a;--m:#69705c;--c:#e6dfcf;font-family:Manrope,system-ui,sans-serif;background:var(--z);font-variant-numeric:tabular-nums}
+.cy .stb{font-weight:700}
+.cy .hd2{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 6px}
+.cy .bk2{width:44px;height:44px;border-radius:50%;border:0;background:var(--k);display:grid;place-items:center;box-shadow:0 1px 2px #3a321e14,0 6px 16px -10px #3a321e40;cursor:pointer}
+.cy h3.ust{margin:0;font:800 22px/1.2 Manrope,sans-serif;color:var(--y);letter-spacing:-.3px}
+.cy .bas{font:700 12px Manrope,sans-serif;letter-spacing:.9px;text-transform:uppercase;color:var(--m);padding:22px 24px 10px}
+.cy .ok2{position:relative}
+.cy .ok2>svg.sh{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 1px 1px #3a321e10) drop-shadow(0 10px 18px #3a321e1c)}
+.cy .ok2>*:not(.sh){position:relative}
+.cy .ba{margin:6px 16px 0;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.cy .ba .ik{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none}
+.cy .h1{font:800 17px/1.25 Manrope,sans-serif;color:var(--y)}
+.cy .h2{font:700 16px/1.25 Manrope,sans-serif;color:var(--y)}
+.cy .ac{font:500 13px/1.4 Manrope,sans-serif;color:var(--m)}
+.cy .izg{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px;align-items:start}
+.cy .sen{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit;display:block;width:100%;transition:transform .15s}
+.cy .sen:active{transform:scale(.98)}
+.cy .sen .ic{height:198px;padding:12px 14px 14px;display:flex;flex-direction:column}
+.cy .sen .gor{height:108px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:10px}
+.cy .dur{display:inline-flex;align-items:center;gap:6px;font:600 13px Manrope,sans-serif;margin-top:4px}
+.cy .dur i{width:8px;height:8px;border-radius:50%}
+.cy .ok2>.ok3{position:absolute}
+.cy .ok3{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;right:12px;top:12px;box-shadow:0 2px 6px -2px #3a321e33}
+.cy .bust svg{overflow:hidden!important;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.cy .lst{margin:0 16px;padding:6px 16px}
+.cy .sat{display:flex;align-items:center;gap:14px;min-height:64px;cursor:pointer}
+.cy .sat+.sat{border-top:1px solid var(--c)}
+.cy .sat .ik{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.cy .sw{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;transition:.2s;flex:none}
+.cy .sw b{width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003}
+.cy .kv{display:flex;justify-content:space-between;align-items:center;min-height:48px;font:500 14px Manrope,sans-serif;color:var(--m)}
+.cy .kv+.kv{border-top:1px solid var(--c)}
+.cy .kv b{font:700 14px Manrope,sans-serif;color:var(--y)}
+.cy .dg2{height:44px;border-radius:22px;border:0;padding:0 18px;font:700 14px Manrope,sans-serif;cursor:pointer}
+.cy :focus-visible{outline:3px solid #d98a3a;outline-offset:2px}
+.cy .btnp,.cy .btns{height:44px;border-radius:22px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px Manrope,sans-serif;cursor:pointer;width:100%;transition:transform .12s}
+.cy .btnp{background:#6f8a4e;color:#fff;box-shadow:0 6px 14px -8px #4f663699}.cy .btnp.dur{background:#b8664a}
+.cy .btns{background:#fffdf8;color:#24301a;box-shadow:inset 0 0 0 1.5px #e2d9c6}
+.cy .btnp:active,.cy .btns:active{transform:scale(.97)}
+.cy .chp{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font:700 12.5px Manrope,sans-serif}
+.cy .chp i{width:7px;height:7px;border-radius:50%}
+.cy .bk3{width:44px;height:44px;border-radius:50%;border:0;background:#fffdf8;display:grid;place-items:center;box-shadow:0 1px 2px #3a321e14,0 6px 16px -10px #3a321e40;cursor:pointer}
+.cy .vl{font:800 36px/1 Manrope,sans-serif;letter-spacing:-1px;color:#24301a}
+.cy input[type=range]{width:100%;accent-color:#6f8a4e;height:28px}
+.cy .asm{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 8px;border-radius:14px;cursor:pointer;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.cy .asm+.asm{margin-top:2px}.cy .asm.on{background:#f1ece0}
+.cy .asm .mm{width:40px;height:40px;flex:none}.cy .asm .mm svg{width:100%;height:100%;overflow:visible}
+.cy .bar{height:8px;border-radius:4px;background:#e9e3d5;overflow:hidden}.cy .bar b{display:block;height:100%;border-radius:4px}
+.cy .not{display:flex;gap:10px;align-items:flex-start;margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:#eef1e4;font:500 13px/1.45 Manrope,sans-serif;color:#4a5340}
+/* depo */
+.hal{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:8px}
+.hl .mini{width:50px;height:53px}.hl .mini svg{width:100%;height:100%;overflow:visible}
+[data-host] svg{width:100%;height:100%;overflow:visible;display:block}
+.balon{position:absolute;left:50%;top:-6px;transform:translate(-50%,6px) scale(.9);background:#fffcf3;color:#2f4a1c;font-weight:800;font-size:14px;padding:7px 14px;border-radius:16px;box-shadow:0 6px 14px -6px #594a2677;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.balon.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.hl{background:none;border:0;padding:4px 0 6px;border-radius:14px;cursor:pointer;font:inherit;color:var(--ikincil);display:flex;flex-direction:column;align-items:center}
+.hl span{font-size:10.5px;font-weight:800;line-height:1.15;text-align:center;margin-top:2px}
+.hl.on{background:#eef1dd;color:#2f4a1c}
+.hl.gercek span::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--ana);margin:3px auto 0}
+/* katalog */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:16px}
+.cell{background:#f6eedf;border:1px solid var(--line);border-radius:22px;padding:14px 14px 10px;overflow:hidden}
+.cell h3{margin:0 0 2px;font:800 14px Nunito,sans-serif;color:#55693a}
+.cell p{margin:0 0 10px;font-size:12.5px;color:#6a6f58;font-weight:600}
+.fit{transform-origin:top left}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Üç ekran · ortak tasarım dili</h1>
+  <p class="lede">Cihazım'daki dil Nem ve Depo'ya taşındı: aynı başlık, bölüm etiketi, organik kart, düğme ve yazı ölçüleri (Manrope; 22 / 16 / 13 px). Grafikler büyütüldü, eksenler etiketlendi, son değer işaretlendi. Nem'de Manuel Sula ve Eşik Ayarla çalışıyor; Depo'da yedi doluluk aşaması listede, dokununca maskot o hale geçiyor.</p>
+  <div class="row" style="align-items:flex-start">
+    <figure><figcaption>Cihazım</figcaption><div class="ph"><div class="sc cy" id="yA"></div></div></figure>
+    <figure><figcaption>Nem Sensörleri</figcaption><div class="ph"><div class="sc cy" id="yN"></div></div></figure>
+    <figure><figcaption>Depo Doluluğu</figcaption><div class="ph"><div class="sc cy" id="yD"></div></div></figure>
+    <figure><figcaption>Cihazım · bağlantı yok</figcaption><div class="ph"><div class="sc cy" id="yB"></div></div></figure>
+  </div>
+</div>
+<div class="band" style="padding-top:0">
+  <h2 style="margin-bottom:6px">Önceki çalışma</h2>
+  <h1 style="font-size:24px">Cihazım, Nem ve Depo: tek bahçede üç ekran</h1>
+  <p class="lede">Referanslardaki yerleşim korunarak toparlandı: tek yazı ailesi (Nunito) ve dört boy, aynı dalgalı kart, aynı arka plan, tek yeşil ve tek su mavisi. Turuncu yalnızca maskotların neşesinde. Depo ekranında su maskotu yaşıyor: gözleriyle imleci izliyor, dokununca konuşuyor; altındaki hallere dokununca o hale geçiyor. Düğmeler ve LED tıklanabilir, sayılar örnek.</p>
+  <div class="row">
+    <figure><figcaption>Cihazım</figcaption><div class="ph"><div class="sc" id="cihazim"></div></div></figure>
+    <figure><figcaption>Nem Sensörleri</figcaption><div class="ph"><div class="sc" id="nem"></div></div></figure>
+    <figure><figcaption>Depo Doluluğu</figcaption><div class="ph"><div class="sc" id="depo"></div></div></figure>
+  </div>
+</div>
+<div class="band" style="padding-top:0">
+  <h2>Bileşenler</h2>
+  <p class="lede">Üç ekran bu parçalardan kuruluyor; Flutter'da her biri ayrı widget olacak.</p>
+  <div class="grid" id="parca"></div>
+</div>
+<script src="su_maskot.js"></script>
+<script>
+{
+const I='img/';
+// ───────── ortak: arka plan ─────────
+function dal(x,y,a,o){let s=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${o})" fill="#9aa97a" fill-opacity=".45"><path d="M0 0 Q50 -8 96 0" stroke="#8a9b66" stroke-opacity=".45" stroke-width="2" fill="none"/>`;
+  for(let i=0;i<4;i++)for(const k of[-1,1])s+=`<path transform="translate(${22+i*20} -2) rotate(${(k*.75-.2)*57})" d="M0 0 C8 ${-9*k} 24 ${-10*k} 32 ${-2*k} C22 ${5*k} 8 ${4*k} 0 0Z"/>`;
+  return s+'</g>'}
+function BahceArka(h){const w=390;return `<svg class="bg" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="ag${h}" x2="0" y2="1"><stop offset="0" stop-color="#f8f2e5"/><stop offset=".6" stop-color="#f5ecdc"/><stop offset="1" stop-color="#f1e4cf"/></linearGradient></defs>
+<rect width="${w}" height="${h}" fill="url(#ag${h})"/><circle cx="${w+30}" cy="250" r="120" fill="#ead0ae" fill-opacity=".22"/>
+<path d="M0 ${h-230} C${w*.25} ${h-280} ${w*.45} ${h-170} ${w*.7} ${h-210} C${w*.85} ${h-235} ${w*.95} ${h-260} ${w} ${h-250} V${h} H0Z" fill="#e5c39f" fill-opacity=".28"/>
+<path d="M0 ${h-150} C${w*.3} ${h-110} ${w*.55} ${h-170} ${w} ${h-120} V${h} H0Z" fill="#d9a47e" fill-opacity=".32"/>
+${dal(-6,310,-52,1)}${dal(w+4,580,223,.9)}${dal(-4,h-120,-34,.9)}${dal(w+2,h-70,206,.8)}</svg>`}
+// ───────── simgeler ─────────
+const IK={
+ geri:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2e4a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>`,
+ dalga:`<svg width="96" height="8" style="margin:3px 0 0 36px"><path d="M2 5.6C29 .8 67 8 94 2.4" stroke="#8fb04f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+ yDamla:`<svg width="26" height="32" viewBox="0 0 26 32"><path d="M13 1.5C13 1.5 2.5 13 2.5 20a10.5 10.5 0 0021 0C23.5 13 13 1.5 13 1.5z" fill="none" stroke="#3f6a1f" stroke-width="2.4"/><path d="M13 26c-4.5-2-4.5-9 0-12 4.5 3 4.5 10 0 12z" fill="#7fa43a"/></svg>`,
+ filiz:`<svg width="36" height="29" viewBox="0 0 44 36"><path d="M22 35Q21 26 22 20" stroke="#5f7e35" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M21 22C14 24 2 18 1 5c11-1 19 5 20 17z" fill="#86a05a"/><path d="M23 20c1-11 9-19 20-18-1 12-11 19-20 18z" fill="#5f7e35"/></svg>`,
+ depo:`<svg width="26" height="30" viewBox="0 0 26 30"><rect x="7" y="1" width="12" height="5" rx="2" fill="#8a5a3a"/><rect x="2" y="6" width="22" height="23" rx="6" fill="#fff" stroke="#55693a" stroke-width="2"/><path d="M3 17q5-3 10 0t10 0v6a5 5 0 01-5 5H8a5 5 0 01-5-5z" fill="#4f97cf"/></svg>`,
+ yaprak:`<svg width="20" height="14" viewBox="0 0 30 21"><path d="M15 20C9 18 2 13 2 4c7 0 12 5 13 16z" fill="#8db04a"/><path d="M15 20c1-11 6-16 13-16 0 9-7 14-13 16z" fill="#5e8530"/></svg>`,
+ sulama:`<svg width="24" height="19" viewBox="0 0 26 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="6" width="13" height="12" rx="3"/><path d="M9 9L1 3"/><path d="M22 7a4 4 0 010 8"/><path d="M15.5 16c-3-2-2.5-5.5 0-7 2.5 1.5 3 5 0 7z" fill="#fff" stroke="none"/></svg>`,
+ ayar:`<svg width="20" height="17" viewBox="0 0 24 20" stroke="#2f4a1c" stroke-width="2" stroke-linecap="round"><path d="M1 3h22M1 10h22M1 17h22"/><circle cx="9" cy="3" r="3" fill="#fffcf3"/><circle cx="16" cy="10" r="3" fill="#fffcf3"/><circle cx="7" cy="17" r="3" fill="#fffcf3"/></svg>`,
+ cubuk:`<svg width="20" height="18"><rect x="0" y="10" width="5" height="8" rx="2" fill="#a9c76c"/><rect x="7.5" y="5" width="5" height="13" rx="2" fill="#7fa43a"/><rect x="15" y="0" width="5" height="18" rx="2" fill="#5e8530"/></svg>`,
+ tik:c=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+ unlem:`<svg width="16" height="16" viewBox="0 0 24 24" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg>`,
+ ok:r=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${r}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`,
+ wifi:c=>`<svg width="22" height="17" viewBox="0 0 26 20" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"><path d="M2 7a16 16 0 0122 0M6 11a10 10 0 0114 0"/><circle cx="13" cy="16" r="1.8" fill="${c}" stroke="none"/></svg>`,
+ damla:(c,s=20)=>`<svg width="${s*.8}" height="${s}" viewBox="0 0 20 25"><path d="M10 1.5C10 1.5 2 10.5 2 16a8 8 0 0016 0C18 10.5 10 1.5 10 1.5z" fill="none" stroke="${c}" stroke-width="1.9"/><path d="M6.5 16.5a3.5 3.5 0 003 3" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+ cetvel:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#55693a" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M7 6h4M7 10h3M7 14h4M7 18h3"/></svg>`
+};
+const durumCubugu=`<div class="stb"><span>13:59</span><span><svg width="54" height="14"><g fill="#2c3a1d"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/><rect x="28" y="2" width="22" height="11" rx="3" fill="none" stroke="#2c3a1d" stroke-width="1.5"/><rect x="30" y="4" width="15" height="7" rx="1.5"/></g></svg></span></div>`;
+// ───────── bileşenler ─────────
+const Baslik=(ikon,ad,cizgi=true)=>`<div class="hd"><button class="bk" aria-label="Geri">${IK.geri}</button><div class="t"><div>${ikon}<span class="t1">${ad}</span></div>${cizgi?IK.dalga:''}</div><span style="width:42px"></span></div>`;
+function Kart(icerik,h,stil=''){const w=366;const d=`M0 46C0 18 26 10 ${w*.24} 12C${w*.42} 14 ${w*.52} 2 ${w*.7} 4C${w*.9} 6 ${w} 20 ${w} 50V${h-44}C${w} ${h-14} ${w-24} ${h} ${w-56} ${h}C${w*.6} ${h+2} ${w*.4} ${h-4} 56 ${h}C22 ${h} 0 ${h-16} 0 ${h-46}Z`;
+ return `<div class="kart" style="min-height:${h}px;${stil}"><svg class="sh" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path transform="translate(0 6)" d="${d}" fill="#7d6a35" fill-opacity=".13" style="filter:blur(8px)"/><path d="${d}" fill="#faf6ea" fill-opacity=".96" stroke="#fff" stroke-width="2"/></svg>${icerik}</div>`}
+function Halka(v,{renk='#5f8530',iz='#e9ebda',etiket='Toprak Nemi',d=104,k=10,ikon}={}){const r=(d-k-2)/2,C=2*Math.PI*r,c=d/2;
+ return `<div style="position:relative;width:${d}px;height:${d}px;flex:none" role="img" aria-label="${etiket} yüzde ${v}"><svg width="${d}" height="${d}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${iz}" stroke-width="${k}"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${renk}" stroke-width="${k}" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 ${c} ${c})" style="transition:stroke-dasharray .5s"/></svg>
+ <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1">${ikon||IK.damla(renk,15)}<b class="num" style="font-size:${d*.22}px;margin-top:4px">%${v}</b><span class="t4" style="margin-top:3px;font-size:10.5px">${etiket}</span></div></div>`}
+function egri(p){let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`}return d}
+function Grafik(seriler){const W=334,H=148,x0=34,y0=8,w=W-x0-10,h=H-28,sx=i=>x0+i*w/6,sy=v=>y0+h-v/100*h;let g='';
+ [0,50,100].forEach(v=>g+=`<text x="0" y="${sy(v)+4}" font-size="11" font-weight="700" fill="#8a8c78">%${v}</text>`);
+ [0,25,50,75,100].forEach(v=>g+=`<line x1="${x0}" x2="${x0+w}" y1="${sy(v)}" y2="${sy(v)}" stroke="#ebe4d0" ${v%50?'stroke-dasharray="3 4"':''}/>`);
+ ['14:00','18:00','22:00','02:00','06:00','10:00','Şimdi'].forEach((t,i)=>g+=`<text x="${sx(i)}" y="${H-2}" text-anchor="${i===6?'end':'middle'}" dx="${i===6?8:0}" font-size="11" font-weight="700" fill="#8a8c78">${t}</text>`);
+ seriler.forEach(([v,c],j)=>{const p=v.map((y,i)=>[sx(i),sy(y)]),d=egri(p);
+  g+=`<path d="${d} L${sx(6)},${sy(0)} L${sx(0)},${sy(0)}Z" fill="${c}" fill-opacity="${j?.06:.12}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${p[6][0]}" cy="${p[6][1]}" r="4.5" fill="#fff" stroke="${c}" stroke-width="2.4"/>`});
+ return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block">${g}</svg>`}
+const Gosterge=(c,t)=>`<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#55593f"><i style="width:14px;height:3px;border-radius:2px;background:${c}"></i>${t}</span>`;
+const KartBasligi=(ikon,ad,sag='')=>`<div style="display:flex;align-items:center;gap:8px">${ikon}<span class="t2" style="flex:1;font-size:15.5px">${ad}</span>${sag}</div>`;
+// Nem
+let sul={1:false,2:false};
+const nemDurum=v=>v<30?['Kuru','#b5513a','#f6e1d8']:v>70?['Çok ıslak','#3f7fb2','#e1edf7']:['İyi','#4f7a24','#e6eed4'];
+function NemBitkiKarti(no,v){const s=sul[no],[ds,dr,dz]=nemDurum(v);
+ return Kart(`<div style="display:flex;align-items:center">
+   <div style="flex:60;height:134px;position:relative"><img src="${I}kus${no}.webp" alt="" style="position:absolute;left:-6px;bottom:0;width:194px"><span class="cip" style="position:absolute;right:2px;top:0">${IK.yaprak}Bitki ${no}</span></div>
+   <span class="dv" style="height:56px"></span>
+   <div style="flex:40;display:flex;flex-direction:column;align-items:center;gap:6px">${Halka(v)}<span class="etk" style="background:${dz};color:${dr}"><i style="background:${dr}"></i>${ds}</span></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:12px">
+   <div style="flex:60"><button class="dg ${s?'dur':'dolu'}" data-sula="${no}">${s?'<svg width="16" height="16"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="#fff"/></svg> Durdur':IK.sulama+' Manuel Sula'}</button></div>
+   <div style="flex:40"><button class="dg ac">${IK.ayar} Eşik %40</button></div>
+  </div>`,250)}
+const NemGrafikKarti=()=>Kart(`${KartBasligi(IK.cubuk,'Son 24 saatlik nem')}<div style="display:flex;justify-content:flex-end;gap:12px;margin:2px 2px 8px">${Gosterge('#6e9b2f','Bitki 1')}${Gosterge('#ec9631','Bitki 2')}</div>${Grafik([[[70,74,84,62,78,64,58],'#6e9b2f'],[[50,55,66,42,60,46,72],'#ec9631']])}`,246,'padding:22px 16px 16px');
+// Cihazım
+const CihazDurumHapi=()=>`<div class="hap" role="status"><i>${IK.tik('#fff')}</i><span style="flex:1">Cihaz bağlı</span>${IK.wifi('#5f8530')}</div>`;
+const CihazSahnesi=()=>`<div style="position:relative;height:196px"><svg width="390" height="240" style="position:absolute;top:0;left:0" aria-hidden="true">
+ <path d="M0 178C78 128 195 158 273 132 331 114 370 128 390 122V240H0Z" fill="#d9e0bd"/>
+ <g stroke="#8e9c78" stroke-opacity=".55" stroke-width="1.5" fill="none" stroke-linejoin="round"><path d="M278 148V52L316 22H392M316 22L354 52H392M354 52V148M316 22V148M278 100H392"/></g>
+ ${[290,308,330,350,372].map(x=>`<path d="M${x} 146C${x-8} 136 ${x-6} 122 ${x} 116 ${x+6} 122 ${x+8} 136 ${x} 146Z" fill="#86a05a" fill-opacity=".45"/>`).join('')}
+ <g stroke="#ec9631" stroke-width="4.5" stroke-linecap="round"><path d="M110 46L119 62M89 68L105 75M85 93H101"/></g></svg>
+ <img src="${I}leafy_cihaz.png" alt="" style="position:absolute;left:96px;top:30px;width:168px">
+ <svg width="60" height="40" viewBox="0 0 60 40" style="position:absolute;left:214px;top:40px" aria-hidden="true"><g fill="none" stroke="#f0a030" stroke-width="5" stroke-linecap="round"><path d="M6 20a34 34 0 0148 0"/><path d="M16 29a20 20 0 0128 0"/></g><circle cx="30" cy="36" r="3.6" fill="#f0a030"/></svg></div>`;
+function GecisBloklari(){const nem=`M0 44C30 10 110-6 170 14 214 30 226 70 218 120 210 176 196 224 120 224 60 224 0 214 0 184Z`,
+ dep=`M10 70C14 26 70 4 130 6 190 8 232 24 232 70V150C232 196 200 210 140 206 70 200 14 180 8 150 4 120 6 96 10 70Z`;
+ const sek=(d,w,h,c)=>`<svg width="${w}" height="${h}" style="position:absolute;inset:0;overflow:visible" aria-hidden="true"><path d="${d}" transform="translate(0 8)" fill="#594a26" fill-opacity=".18" style="filter:blur(9px)"/><path d="${d}" fill="${c}"/></svg>`;
+ return `<div style="position:relative;height:248px;margin-top:-34px">
+ <button class="blk" style="left:0;top:0;width:226px;height:224px" aria-label="Nem sensörleri verileri">${sek(nem,226,224,'#55693a')}
+  <img src="${I}leafy_nem_kart.png" alt="" style="position:absolute;left:44px;top:22px;width:128px">
+  <span style="position:absolute;left:28px;top:112px">${IK.damla('#e9efd6',20)}</span>
+  <span class="t2" style="position:absolute;left:28px;top:136px;color:#fff;font-size:18px">Nem<br>sensörleri</span>
+  <span class="ok" style="left:120px;top:186px;background:#f4eedc">${IK.ok('#55693a')}</span></button>
+ <button class="blk" style="right:0;top:40px;width:232px;height:208px" aria-label="Depo doluluğu">${sek(dep,232,208,'#f2e5d1')}
+  <svg width="120" height="16" style="position:absolute;left:58px;top:104px" aria-hidden="true"><ellipse cx="60" cy="8" rx="40" ry="6" fill="#d9c7a6" fill-opacity=".6"/></svg><div data-host="cihaz" style="position:absolute;left:60px;top:-10px;width:116px;height:124px" aria-hidden="true"></div>
+  <span style="position:absolute;left:36px;top:118px">${IK.damla('#55693a',20)}</span>
+  <span class="t2" style="position:absolute;left:36px;top:142px;color:#3e4f26;font-size:18px">Depo<br>doluluğu</span>
+  <span class="ok" style="left:170px;top:150px;background:#55693a">${IK.ok('#fff')}</span></button></div>`}
+let led=false;
+const LedHapi=()=>`<div class="led" role="switch" aria-checked="${led}" tabindex="0" data-led><svg width="26" height="30" viewBox="0 0 26 30" fill="${led?'#f5b23f':'none'}" stroke="#ec9631" stroke-width="2.2" stroke-linecap="round"><path d="M8 20c0-3-4-5-4-10a9 9 0 0118 0c0 5-4 7-4 10z"/><path d="M9 24h8M10.5 28h5" fill="none"/></svg><div style="flex:1;line-height:1.2"><div class="t2">LED Blink</div><div class="t4">${led?'Kartın ışığı yanıp sönüyor':'Kartın ışığını 5 kez yakar'}</div></div><span class="tg" style="background:${led?'#5f8530':'#d9d1bf'};justify-content:${led?'flex-end':'flex-start'}"><b></b></span></div>`;
+const CihazBilgiSeridi=()=>{const c='#f4efde',ic={set:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`,
+ chip:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h2M11 15h2"/></svg>`,
+ saat:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`};
+ return `<div class="inf"><div>${ic.set}<b>Cihaz<br>bilgileri</b></div><span></span><div>${ic.chip}<b>ESP32-84F3</b><small>Cihaz ID</small></div><span></span><div>${IK.wifi(c)}<b style="background:#b3c38a;color:#2f3e17;border-radius:9px;padding:0 9px">Bağlı</b><small>Bağlantı</small></div><span></span><div>${ic.saat}<b>13:59</b><small>Son güncelleme</small></div></div>`};
+// Depo
+const SM=SuMaskot,MD=SM.MOODS;let onizle=null;const GERCEK=76;
+const halOf=v=>SM.idxOf(v);
+const hex2=(c,a)=>c+a;
+// maskot örnekleri bir kez kurulur, her çizimde yerlerine taşınır (animasyon kesilmez)
+const HOST={};
+function host(ad,sabit){if(!HOST[ad]){const el=document.createElement('div');el.style.cssText='width:100%;height:100%';const M=SM.make(el,'sm'+ad.replace(/\W/g,''),sabit);HOST[ad]={el,M,sabit}}return HOST[ad]}
+const ana={hedef:GERCEK,gorunen:GERCEK};
+function DepoSahnesi(v,a){return `<div style="position:relative;height:236px;margin-top:-8px"><svg width="390" height="236" style="position:absolute;inset:0" aria-hidden="true"><ellipse cx="195" cy="222" rx="150" ry="20" fill="#d9e0bd"/>${dal(64,220,-150,.55)}${dal(326,220,-30,.55)}</svg>
+ <button class="blk" data-dokun style="left:88px;top:0;width:214px;height:226px;cursor:pointer" aria-label="Su maskotu, ${MD[a].n}. Dokun."><div data-host="ana" style="width:100%;height:100%"></div></button>
+ <div class="balon" id="balon" aria-live="polite"></div></div>`}
+function DolulukKarti(v,a){const md=MD[a];return Kart(`<div style="display:flex;align-items:center;gap:14px">
+  ${Halka(Math.round(v),{renk:'#4f97cf',iz:'#e3eef7',etiket:'Doluluk',d:112,k:11})}
+  <span class="dv" style="height:70px"></span>
+  <div style="flex:1">
+   <div class="t4">Su yüksekliği</div><div class="num" style="font-size:22px;line-height:1.15">${(v*.15).toFixed(1).replace('.',',')} cm <span class="t4" style="font-weight:700">/ 15 cm</span></div>
+   <div class="t4" style="margin-top:10px">Maskotun hali</div>
+   <span class="etk" style="background:${hex2(md.c,'1f')};color:${md.c};margin-top:4px;font-size:13px;padding:4px 11px"><i style="background:${md.c}"></i>${md.n}</span>
+  </div></div>`,170,'padding:22px 16px 18px')}
+function DepoDurumKarti(v,a){const md=MD[a];return Kart(`<div style="display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:50%;background:${md.c};display:grid;place-items:center;flex:none">${a>=3?IK.tik('#fff'):IK.unlem}</span><div><div class="t2" style="font-size:15.5px">Depo durumu</div><div class="t3" style="font-weight:600;color:#5a5f4a;line-height:1.4">${SM.MSG[a].replace('{p}',Math.round(v))}</div></div></div>`,110,'padding:22px 16px 18px')}
+const DepoGrafikKarti=()=>Kart(`${KartBasligi(IK.cubuk,'Son 24 saatlik depo seviyesi')}<div style="height:8px"></div>${Grafik([[[96,93,90,86,83,80,76],'#4f97cf']])}`,222,'padding:22px 16px 16px');
+function HallerKarti(a,on='h'){const sira=[5,4,3,2,1,0];return Kart(`${KartBasligi(IK.damla('#4f97cf',18),"Maskotun halleri",'<span class="t4">Dokunarak incele</span>')}
+ <div class="hal">${sira.map(i=>`<button class="hl ${i===a?'on':''} ${i===halOf(GERCEK)?'gercek':''}" data-hal="${i}" aria-pressed="${i===a}"><div class="mini" data-host="${on}${i}" aria-hidden="true"></div><span><b style="color:${MD[i].c}">${MD[i].n}</b><br><span style="font-weight:700;opacity:.75">${MD[i].r}</span></span></button>`).join('')}</div>
+ <div class="t4" style="margin-top:6px;text-align:center">Noktalı hal: şu anki ölçüm (%${GERCEK})</div>`,226,'padding:22px 12px 14px')}
+// ───────── Cihazım önerileri ─────────
+const NEMD=`M0 44C30 10 110-6 170 14 214 30 226 70 218 120 210 176 196 224 120 224 60 224 0 214 0 184Z`,
+ DEPD=`M10 70C14 26 70 4 130 6 190 8 232 24 232 70V150C232 196 200 210 140 206 70 200 14 180 8 150 4 120 6 96 10 70Z`;
+const Bars=(c,b='#d9d1bf')=>`<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="0" y="8" width="4" height="6" rx="1.3" fill="${c}"/><rect x="7" y="4" width="4" height="10" rx="1.3" fill="${c}"/><rect x="14" y="0" width="4" height="14" rx="1.3" fill="${c}"/></svg>`;
+const WIFI=(c='#f0a030')=>`<svg width="60" height="40" viewBox="0 0 60 40" style="position:absolute;left:214px;top:40px" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"><path d="M6 20a34 34 0 0148 0"/><path d="M16 29a20 20 0 0128 0"/></g><circle cx="30" cy="36" r="3.6" fill="${c}"/></svg>`;
+const SERA=(o=.55)=>`<g stroke="#8e9c78" stroke-opacity="${o}" stroke-width="1.4" fill="none" stroke-linejoin="round"><path d="M278 148V52L316 22H392M316 22L354 52H392M354 52V148M316 22V148M278 100H392"/></g>${[290,308,330,350,372].map(x=>`<path d="M${x} 146C${x-8} 136 ${x-6} 122 ${x} 116 ${x+6} 122 ${x+8} 136 ${x} 146Z" fill="#86a05a" fill-opacity="${o*.8}"/>`).join('')}`;
+// ortak iskelet: her öneri yalnızca yüzeyi değiştirir
+function CihazIskelet(t){
+ const blob=(d,w,h,dolgu,id)=>`<svg width="${w}" height="${h}" style="position:absolute;inset:0;overflow:visible" aria-hidden="true"><defs>${t.defs(id)}</defs><path d="${d}" transform="translate(0 10)" fill="${t.golge}" style="filter:blur(12px)"/><path d="${d}" fill="${dolgu}"/>${t.ust?t.ust(d,id):''}</svg>`;
+ return `${t.arka(980)}<div class="ct" style="min-height:980px">${durumCubugu}${Baslik(IK.filiz,'Cihazım',false)}
+ <div style="margin-top:4px">${t.hap()}</div>
+ <div style="position:relative;height:196px"><svg width="390" height="240" style="position:absolute;top:0;left:0" aria-hidden="true">${t.sahne()}</svg>
+  <img src="${I}leafy_cihaz.png" alt="" style="position:absolute;left:96px;top:30px;width:168px;${t.imgF||''}">${WIFI(t.wifi)}</div>
+ <div style="position:relative;height:248px;margin-top:-34px">
+  <button class="blk" style="left:0;top:0;width:226px;height:224px" aria-label="Nem sensörleri">${blob(NEMD,226,224,t.nem.dolgu,'n'+t.id)}
+   <img src="${I}leafy_nem_kart.png" alt="" style="position:absolute;left:44px;top:20px;width:128px;${t.imgF||''}">
+   <span class="t2" style="position:absolute;left:28px;top:122px;color:${t.nem.yazi};font-size:19px;line-height:1.1">Nem<br>sensörleri</span>
+   <span class="t4" style="position:absolute;left:28px;top:170px;color:${t.nem.alt}">2 bitki izleniyor</span>
+   <span class="ok" style="left:118px;top:188px;background:${t.nem.okZ};box-shadow:${t.okG||'none'}">${IK.ok(t.nem.okR)}</span></button>
+  <button class="blk" style="right:0;top:40px;width:232px;height:208px" aria-label="Depo doluluğu">${blob(DEPD,232,208,t.dep.dolgu,'d'+t.id)}
+   <svg width="120" height="16" style="position:absolute;left:58px;top:104px" aria-hidden="true"><ellipse cx="60" cy="8" rx="40" ry="6" fill="${t.dep.zemin}"/></svg>
+   <div data-host="${t.id}cihaz" style="position:absolute;left:60px;top:-10px;width:116px;height:124px" aria-hidden="true"></div>
+   <span class="t2" style="position:absolute;left:34px;top:122px;color:${t.dep.yazi};font-size:19px;line-height:1.1">Depo<br>doluluğu</span>
+   <span class="t4" style="position:absolute;left:34px;top:170px;color:${t.dep.alt}">Maskot keyifli</span>
+   <span class="ok" style="left:172px;top:150px;background:${t.dep.okZ};box-shadow:${t.okG||'none'}">${IK.ok(t.dep.okR)}</span></button></div>
+ ${t.led()}<div style="height:16px"></div>${t.bilgi()}<a class="lnk" style="color:${t.lnk||'#55693a'}" href="#">Eşleşme kodunu değiştir</a></div>`}
+const ledSw=(on,ac,kapali='#d9d1bf')=>`<span class="tg" style="background:${on?ac:kapali};justify-content:${on?'flex-end':'flex-start'}"><b></b></span>`;
+const ampul=(on,c='#ec9631')=>`<svg width="22" height="26" viewBox="0 0 26 30" fill="${on?'#f5b23f':'none'}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M8 20c0-3-4-5-4-10a9 9 0 0118 0c0 5-4 7-4 10z"/><path d="M9 24h8M10.5 28h5" fill="none"/></svg>`;
+const ICB=c=>({chip:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h2M11 15h2"/></svg>`,
+ saat:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+ ayar:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`});
+// A · Yumuşak ışık: güneş ışığı, cam yüzeyler, açık bilgi kartı
+const VA={id:'va',golge:'#5a4a2638',wifi:'#f0a030',okG:'0 4px 10px -4px #3b2f1466',
+ arka:h=>BahceArka(h).replace('</svg>','<circle cx="190" cy="250" r="150" fill="url(#gunesA)"/><defs><radialGradient id="gunesA"><stop offset="0" stop-color="#fff8e4" stop-opacity=".95"/><stop offset="1" stop-color="#fff8e4" stop-opacity="0"/></radialGradient></defs></svg>'),
+ hap:()=>`<div class="hap" style="background:#fffdf6e6;box-shadow:0 6px 16px -10px #5a4a2655,inset 0 0 0 1px #ece3cc;color:#2f3e1f" role="status"><i style="background:#e6eed4"><b class="nabiz" style="width:10px;height:10px;border-radius:50%;background:#4f7a24;color:#4f7a24;display:block"></b></i><span style="flex:1">Cihaz bağlı</span><span class="t4" style="display:flex;gap:6px;align-items:center">Güçlü ${Bars('#5f8530')}</span></div>`,
+ sahne:()=>`<path d="M0 182C80 140 190 166 270 142 330 124 370 134 390 128V240H0Z" fill="url(#tepeA)"/><defs><linearGradient id="tepeA" x2="0" y2="1"><stop offset="0" stop-color="#dfe6c5"/><stop offset="1" stop-color="#d2dbb3"/></linearGradient></defs>${SERA(.4)}<g stroke="#ec9631" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M110 46L119 62M89 68L105 75M85 93H101"/></g>`,
+ defs:id=>id[0]==='n'?`<linearGradient id="g${id}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#6c8445"/><stop offset="1" stop-color="#4a5e30"/></linearGradient>`:`<linearGradient id="g${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fbf4e8"/><stop offset="1" stop-color="#efe1cb"/></linearGradient>`,
+ ust:(d,id)=>`<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${id[0]==='n'?.14:.85}" stroke-width="2"/>`,
+ nem:{dolgu:'url(#gnva)',yazi:'#fff',alt:'#dfe8c8',okZ:'#f7f2e3',okR:'#4a5e30'},
+ dep:{dolgu:'url(#gdva)',yazi:'#33421f',alt:'#7b765f',okZ:'#55693a',okR:'#fff',zemin:'#e2d2b4'},
+ led:()=>`<div class="led" style="height:64px;background:#fffdf6;box-shadow:0 10px 22px -14px #594a2688,inset 0 0 0 1px #ece3cc" role="switch" aria-checked="${led}" tabindex="0" data-led><span style="width:40px;height:40px;border-radius:50%;background:#fbecd3;display:grid;place-items:center">${ampul(led)}</span><div style="flex:1;line-height:1.2"><div class="t2" style="font-size:16px">LED Blink</div><div class="t4">${led?'Kartın ışığı yanıp sönüyor':'Kartın ışığını 5 kez yakar'}</div></div>${ledSw(led,'#5f8530')}</div>`,
+ bilgi:()=>{const c='#5f8530',ic=ICB(c);return `<div class="inf" style="background:#fffdf6;color:#2c3a1d;box-shadow:0 12px 24px -16px #594a2688,inset 0 0 0 1px #ece3cc;height:84px"><div>${ic.chip}<b>ESP32-84F3</b><small style="color:#7a7f66;opacity:1">Cihaz ID</small></div><span style="background:#ece3cc"></span><div>${IK.wifi(c)}<b style="color:#4f7a24">Bağlı</b><small style="color:#7a7f66;opacity:1">Bağlantı</small></div><span style="background:#ece3cc"></span><div>${ic.saat}<b>13:59</b><small style="color:#7a7f66;opacity:1">Son güncelleme</small></div></div>`}};
+// B · Renk anlamı: yeşil = bitki, mavi = su; koyu bant, net kontrast
+const VB={id:'vb',golge:'#2b3a1c40',wifi:'#f0a030',okG:'0 4px 10px -4px #1d2a3a55',
+ arka:BahceArka,
+ hap:()=>`<div class="hap" style="background:#4a5e30;color:#fff;box-shadow:0 8px 18px -10px #2b3a1c99" role="status"><i style="background:#ffffff26">${IK.tik('#e6f2cf')}</i><span style="flex:1">Cihaz bağlı</span>${IK.wifi('#cfe0a6')}</div>`,
+ sahne:()=>`<path d="M0 178C78 128 195 158 273 132 331 114 370 128 390 122V240H0Z" fill="#d9e0bd"/>${SERA(.5)}<g stroke="#ec9631" stroke-width="4.5" stroke-linecap="round"><path d="M110 46L119 62M89 68L105 75M85 93H101"/></g>`,
+ defs:id=>id[0]==='n'?`<linearGradient id="g${id}" x2="0" y2="1"><stop offset="0" stop-color="#5f7a37"/><stop offset="1" stop-color="#465a2a"/></linearGradient>`:`<linearGradient id="g${id}" x2="0" y2="1"><stop offset="0" stop-color="#eaf3f8"/><stop offset="1" stop-color="#d6e7f1"/></linearGradient>`,
+ ust:(d,id)=>id[0]==='d'?`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.5"/>`:'',
+ nem:{dolgu:'url(#gnvb)',yazi:'#fff',alt:'#d5e2b6',okZ:'#e9f0d6',okR:'#465a2a'},
+ dep:{dolgu:'url(#gdvb)',yazi:'#1f4a6e',alt:'#557b98',okZ:'#3f87c2',okR:'#fff',zemin:'#bcd6e6'},
+ led:()=>`<div class="led" style="background:#fbf6ea" role="switch" aria-checked="${led}" tabindex="0" data-led>${ampul(led)}<div style="flex:1;line-height:1.2"><div class="t2">LED Blink</div><div class="t4">${led?'Kartın ışığı yanıp sönüyor':'Kartın ışığını 5 kez yakar'}</div></div>${ledSw(led,'#ec9631')}</div>`,
+ bilgi:()=>{const c='#e9f0d6',ic=ICB(c),ch=(i,b,sm)=>`<div style="background:#ffffff14;border-radius:22px;margin:8px 3px;padding:8px 0">${i}<b>${b}</b><small>${sm}</small></div>`;return `<div class="inf" style="background:#4a5e30;height:96px;padding:0 6px">${ch(ic.chip,'ESP32-84F3','Cihaz ID')}${ch(IK.wifi('#cfe0a6'),'Bağlı','Bağlantı')}${ch(ic.saat,'13:59','Son güncelleme')}</div>`}};
+// C · Sıcak kâğıt: doku, dikiş çizgisi, etiket gibi maskotlar
+const VC={id:'vc',golge:'#6b4a2a33',wifi:'#e08a3c',imgF:'filter:drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 6px #6b4a2a33)',lnk:'#9a5a32',
+ arka:h=>BahceArka(h).replace('</svg>',`<filter id="kagitC"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .09 0"/></filter><rect width="390" height="${h}" filter="url(#kagitC)"/></svg>`),
+ hap:()=>`<div class="hap" style="background:#f3e3cc;color:#5a3b22;box-shadow:inset 0 0 0 1.5px #e2c9a6" role="status"><i style="background:#7f9a56">${IK.tik('#fff')}</i><span style="flex:1">Cihaz bağlı</span>${IK.wifi('#7f9a56')}</div>`,
+ sahne:()=>`<path d="M0 178C78 128 195 158 273 132 331 114 370 128 390 122V240H0Z" fill="#dcdcb8"/><path d="M0 178C78 128 195 158 273 132 331 114 370 128 390 122" fill="none" stroke="#b9b98e" stroke-width="1.5" stroke-dasharray="2 5"/>${SERA(.45)}<g stroke="#e08a3c" stroke-width="4" stroke-linecap="round"><path d="M110 46L119 62M89 68L105 75M85 93H101"/></g>`,
+ defs:id=>'',
+ ust:(d,id)=>`<path d="${d}" fill="none" stroke="${id[0]==='n'?'#e9edd3':'#c9a57d'}" stroke-opacity="${id[0]==='n'?.55:.8}" stroke-width="1.6" stroke-dasharray="5 5" transform="translate(${id[0]==='n'?'8 8':'9 8'}) scale(${id[0]==='n'?'.93':'.925'})"/>`,
+ nem:{dolgu:'#6f8549',yazi:'#fffaf0',alt:'#e4ead0',okZ:'#fff6e8',okR:'#5d7039'},
+ dep:{dolgu:'#f1dcc0',yazi:'#5a3b22',alt:'#8f6c4c',okZ:'#c46a3a',okR:'#fff',zemin:'#e0c39c'},
+ led:()=>`<div class="led" style="background:#fbf1e2;box-shadow:inset 0 0 0 1.5px #e9d3b3,0 8px 16px -12px #6b4a2a66" role="switch" aria-checked="${led}" tabindex="0" data-led>${ampul(led,'#c46a3a')}<div style="flex:1;line-height:1.2"><div class="t2" style="color:#5a3b22">LED Blink</div><div class="t4" style="color:#8f6c4c">${led?'Kartın ışığı yanıp sönüyor':'Kartın ışığını 5 kez yakar'}</div></div>${ledSw(led,'#7f9a56','#e2cfb3')}</div>`,
+ bilgi:()=>{const c='#6f8549',ic=ICB(c),k=(i,b,sm)=>`<div style="background:#fbf1e2;border-radius:18px;box-shadow:inset 0 0 0 1.5px #e9d3b3;padding:10px 0;color:#5a3b22">${i}<b>${b}</b><small style="color:#8f6c4c;opacity:1">${sm}</small></div>`;return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 16px" class="inf2">${k(ic.chip,'ESP32-84F3','Cihaz ID')}${k(IK.wifi(c),'Bağlı','Bağlantı')}${k(ic.saat,'13:59','Son güncelleme')}</div>`}};
+// ───────── Cihazım · yeni ─────────
+// organik kart: köşe yarıçapları farklı, kenarlar çok hafif kavisli (düzensiz değil)
+function organik(w,h,[a,b,c,d],e=3){return `M${a} 0Q${w/2} ${-e} ${w-b} 0A${b} ${b} 0 0 1 ${w} ${b}Q${w+e} ${h/2} ${w} ${h-c}A${c} ${c} 0 0 1 ${w-c} ${h}Q${w/2} ${h+e} ${d} ${h}A${d} ${d} 0 0 1 0 ${h-d}Q${-e} ${h/2} 0 ${a}A${a} ${a} 0 0 1 ${a} 0Z`}
+const OK=(w,h,r,dolgu,ic,cls='',st='')=>`<div class="ok2 ${cls}" style="width:${w}px;height:${h}px;${st}"><svg class="sh" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${organik(w,h,r)}" fill="${dolgu}"/></svg>${ic}</div>`;
+const YIK={
+ geri:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#24301a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+ ok:c=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`,
+ wifi:c=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0119 0M6 12.5a9 9 0 0112 0M9.3 16a4 4 0 015.4 0"/><circle cx="12" cy="19.2" r="1.3" fill="${c}" stroke="none"/></svg>`,
+ wifiYok:c=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0119 0M6 12.5a9 9 0 0112 0M9.3 16a4 4 0 015.4 0M3 3l18 18"/></svg>`,
+ led:(on)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="${on?'#f2b441':'none'}" stroke="#b36b1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>`,
+ anahtar:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6636" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M13.5 9.5l2 2"/></svg>`};
+function CihazYeni(bagli){
+ const lav=bagli?{z:'#e7ecd9',ik:'#6f8a4e',bas:'Cihaz bağlı',alt:'Son veri 13:59 · Sinyal güçlü',ikon:YIK.wifi('#fff')}:{z:'#f3e4d9',ik:'#b8664a',bas:'Bağlantı yok',alt:'Kartı ve ağı kontrol et',ikon:YIK.wifiYok('#fff')};
+ const soluk=bagli?'':'filter:grayscale(.85);opacity:.55';
+ const durum=(c,t)=>bagli?`<span class="dur" style="color:${c}"><i style="background:${c}"></i>${t}</span>`:`<span class="dur" style="color:#8a8d7d"><i style="background:#b9b9ac"></i>Veri yok</span>`;
+ const arka=`<svg class="bg" height="900" viewBox="0 0 390 900" aria-hidden="true"><defs><linearGradient id="cyg${bagli}" x2="0" y2="1"><stop offset="0" stop-color="#f8f4ea"/><stop offset="1" stop-color="#f2ebdc"/></linearGradient></defs><rect width="390" height="900" fill="url(#cyg${bagli})"/><path d="M0 760C110 720 250 790 390 735V900H0Z" fill="#e8ead6" opacity=".7"/></svg>`;
+ return `${arka}<div class="ct" style="min-height:900px">${durumCubugu}
+ ${Ust2('Cihazım')}
+ ${OK(358,84,[28,18,30,22],lav.z,`<div class="ba" style="margin:0;height:84px" role="status"><span class="ik" style="background:${lav.ik}">${lav.ikon}</span><div style="flex:1"><div class="h1">${lav.bas}</div><div class="ac">${lav.alt}</div></div>${bagli?'':`<button class="dg2" style="height:40px;padding:0 14px;background:#fffdf8;color:#24301a;box-shadow:inset 0 0 0 1px #e2d6c4">Tekrar dene</button>`}</div>`,'','margin:6px 16px 0')}
+ <div class="bas">Sensörler</div>
+ <div class="izg">
+  <button class="sen" aria-label="Nem sensörleri">${OK(173,198,[30,16,26,20],'#e7ecd9',`<div class="ic"><div class="gor" style="${soluk}"><img src="${I}leafy_nem_kart.png" alt="" style="width:124px"></div><div class="h2">Nem sensörleri</div>${durum('#4f7a24','2 bitki · iyi durumda')}</div><span class="ok3" style="background:#fffdf8">${YIK.ok('#4f6636')}</span>`)}</button>
+  <button class="sen" style="margin-top:14px" aria-label="Depo doluluğu">${OK(173,198,[16,30,20,26],'#efe4d2',`<div class="ic"><div class="gor" style="${soluk}"><div class="bust" data-host="${bagli?'ya':'yb'}cihaz" style="width:116px;height:116px" aria-hidden="true"></div></div><div class="h2">Depo doluluğu</div>${durum('#2c8a6c','Su yeterli')}</div><span class="ok3" style="background:#fffdf8">${YIK.ok('#4f6636')}</span>`)}</button>
+ </div>
+ <div class="bas">Kontroller</div>
+ ${OK(358,130,[24,26,20,28],'#fffdf8',`<div class="lst" style="margin:0">
+  <div class="sat" role="switch" aria-checked="${led}" tabindex="0" ${bagli?'data-led':'aria-disabled="true" style="opacity:.5;cursor:default"'}><span class="ik" style="background:#f6e7cf">${YIK.led(led&&bagli)}</span><div style="flex:1"><div class="h2" style="font-size:15px">LED Blink</div><div class="ac">${led&&bagli?'Kartın ışığı yanıp sönüyor':'Kartı bulmak için ışığı 5 kez yakar'}</div></div><span class="sw" style="background:${led&&bagli?'#6f8a4e':'#dcd5c6'};justify-content:${led&&bagli?'flex-end':'flex-start'}"><b></b></span></div>
+  <div class="sat" role="button" tabindex="0"><span class="ik" style="background:#e7ecd9">${YIK.anahtar}</span><div style="flex:1"><div class="h2" style="font-size:15px">Eşleşme kodu</div><div class="ac">Kartı başka bir telefona bağla</div></div>${YIK.ok('#8a8d7d')}</div>
+ </div>`,'','margin:0 16px')}
+ <div class="bas">Cihaz bilgileri</div>
+ ${OK(358,152,[22,28,26,18],'#fffdf8',`<div style="padding:4px 18px">
+  <div class="kv"><span>Cihaz ID</span><b>ESP32-84F3</b></div>
+  <div class="kv"><span>Bağlantı</span><b style="color:${bagli?'#4f7a24':'#b8664a'}">${bagli?'Yerel ağ · Güçlü':'Bağlı değil'}</b></div>
+  <div class="kv"><span>Son güncelleme</span><b>${bagli?'Bugün 13:59':'Bugün 13:41'}</b></div></div>`,'','margin:0 16px')}
+ </div>`}
+// ───────── ortak dil: Nem ve Depo · yeni ─────────
+const ZEMIN=`<svg class="bg" height="1100" viewBox="0 0 390 1100" aria-hidden="true"><rect width="390" height="1100" fill="#f6f1e6"/></svg>`;
+const Ust2=(ad,sag='')=>`<div class="hd2"><button class="bk2" aria-label="Geri">${YIK.geri}</button><h3 class="ust">${ad}</h3>${sag||'<span style="width:44px"></span>'}</div>`;
+const AYAR=`<button class="bk3" aria-label="Ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#24301a" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>`;
+const Bol=(t,sag='')=>`<div class="bas" style="display:flex;justify-content:space-between;align-items:baseline">${t}<span style="text-transform:none;letter-spacing:0;font-weight:600">${sag}</span></div>`;
+// okunaklı grafik: tüm eksenler etiketli, son değer işaretli
+function Grafik2(seriler,{W=326,H=176}={}){const x0=38,y0=10,w=W-x0-50,h=H-36,sx=i=>x0+i*w/6,sy=v=>y0+h-v/100*h;let g='',etk=[];
+ [0,25,50,75,100].forEach(v=>{g+=`<line x1="${x0}" x2="${x0+w}" y1="${sy(v)}" y2="${sy(v)}" stroke="#e7e0d0" ${v%50?'stroke-dasharray="3 4"':''}/><text x="${x0-8}" y="${sy(v)+4}" text-anchor="end" font-size="12" font-weight="600" fill="#7a7f6c">%${v}</text>`});
+ ['14','18','22','02','06','10','Şimdi'].forEach((t,i)=>g+=`<text x="${sx(i)}" y="${H-4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7a7f6c">${i<6?t+':00':t}</text>`);
+ seriler.forEach(([v,c,ad],j)=>{const p=v.map((y,i)=>[sx(i),sy(y)]),d=egri(p),L=p[6];
+  g+=`<path d="${d} L${sx(6)},${sy(0)} L${sx(0)},${sy(0)}Z" fill="${c}" fill-opacity="${seriler.length>1?.07:.12}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+  p.slice(0,6).forEach(q=>g+=`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="${c}"/>`);
+  etk.push([L,c,v[6]])});
+ etk.sort((a,b)=>a[0][1]-b[0][1]);let son=-99;etk.forEach(([L,c,val])=>{let ty=Math.max(L[1],son+24);son=ty;
+  g+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="#fff" stroke="${c}" stroke-width="2.6"/><path d="M${L[0]+6} ${L[1]}L${L[0]+12} ${ty}" stroke="${c}" stroke-width="1.5"/><rect x="${L[0]+12}" y="${ty-10}" width="38" height="20" rx="10" fill="${c}"/><text x="${L[0]+31}" y="${ty+4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">%${val}</text>`});
+ return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block;font-family:Manrope,sans-serif;overflow:visible" role="img" aria-label="Son 24 saat grafiği">${g}</svg>`}
+const Gost2=(c,t)=>`<span style="display:inline-flex;align-items:center;gap:6px;font:700 12.5px Manrope,sans-serif;color:#4a5340"><i style="width:16px;height:3px;border-radius:2px;background:${c}"></i>${t}</span>`;
+// Nem
+let esik={1:40,2:40},esikAc={1:false,2:false};
+const nemD=v=>v<30?['Kuru','#b8664a','#f6e3d9']:v>70?['Çok ıslak','#3f7fb2','#e1edf7']:['İyi','#4f7a24','#e6eed4'];
+function BitkiKarti2(no,v,r){const s=sul[no],[dd,dr,dz]=nemD(v),ac=esikAc[no];
+ return OK(358,ac?312:236,r,'#fffdf8',`<div style="padding:16px 16px 16px">
+  <div style="display:flex;align-items:center;gap:8px"><span class="h2">Bitki ${no}</span><span class="chp" style="background:${dz};color:${dr}"><i style="background:${dr}"></i>${dd}</span>${s?'<span class="chp" style="background:#e1edf7;color:#3f7fb2;margin-left:auto">Sulanıyor…</span>':''}</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;height:118px;margin-top:6px">
+   <img src="${I}kus${no}.webp" alt="" style="width:150px;margin-left:-6px">
+   ${Halka(v,{renk:'#6f8a4e',iz:'#ebe7da',etiket:'Toprak nemi',d:104,k:9})}</div>
+  <div style="display:flex;gap:10px;margin-top:12px">
+   <button class="btnp ${s?'dur':''}" data-ysula="${no}">${s?'<svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="2.5" fill="#fff"/></svg>Durdur':IK.sulama+'Manuel Sula'}</button>
+   <button class="btns" data-yesik="${no}" aria-expanded="${ac}">${IK.ayar}Eşik %${esik[no]}</button></div>
+  ${ac?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e6dfcf"><div style="display:flex;justify-content:space-between" class="ac"><span>Sulama eşiği</span><b style="color:#24301a" data-esikyaz="${no}">%${esik[no]}</b></div><input type="range" min="5" max="95" step="5" value="${esik[no]}" data-esikkay="${no}" aria-label="Bitki ${no} sulama eşiği"><div class="ac" style="font-size:12px">Nem bu değerin altına inince otomatik sulanır.</div></div>`:''}
+ </div>`,'',`margin:0 16px`)}
+function NemYeni(){return `<div class="ct" style="min-height:900px">${durumCubugu}${Ust2('Nem Sensörleri',AYAR)}
+ ${Bol('Bitkiler','2 sensör')}${BitkiKarti2(1,58,[28,18,26,22])}<div style="height:12px"></div>${BitkiKarti2(2,72,[18,28,22,26])}
+ ${Bol('Son 24 saat')}${OK(358,250,[24,26,20,28],'#fffdf8',`<div style="padding:16px 16px 12px"><div style="display:flex;gap:14px;justify-content:flex-end;margin-bottom:8px">${Gost2('#6f8a4e','Bitki 1')}${Gost2('#d9893a','Bitki 2')}</div>${Grafik2([[[70,74,84,62,78,64,58],'#6f8a4e'],[[50,55,66,42,60,46,72],'#d9893a']])}</div>`,'','margin:0 16px')}
+ <div class="not"><span style="width:22px;height:22px;border-radius:50%;background:#6f8a4e;color:#fff;display:grid;place-items:center;font:800 12px Manrope;flex:none">i</span>Toprak nemi eşiğin altına düşünce kart o bitkiyi otomatik sular.</div><div style="height:28px"></div></div>`}
+// Depo · yedi aşama
+const ASAMA=[{ad:'Dopdolu',r:'%80 ve üstü',lv:92,c:'#4f7a24',m:'Depo dolu. Uzun süre su eklemen gerekmez.'},{ad:'Rahat',r:'%50 – %79',lv:66,c:'#6f8a4e',m:'Su yeterli, sulama normal çalışıyor.'},{ad:'Hatırlatma',r:'%35 – %49',lv:42,c:'#9c8a2e',m:'Depo yarıya indi. Birkaç gün içinde doldur.'},{ad:'Uyarı',r:'%20 – %34',lv:27,c:'#c4852a',m:'Depo azalıyor. Bugün doldurman iyi olur.'},{ad:'Kızgın',r:'%10 – %19',lv:15,c:'#cc6a36',m:'Kritik seviye. Hemen su ekle.'},{ad:'Öfke',r:'%1 – %9',lv:5,c:'#b8442f',m:'Su bitmek üzere, pompa yakında durur.'},{ad:'Boş',r:'%0',lv:0,c:'#8c4a3a',m:'Depo boş. Su eklenene kadar pompa çalışmaz.'}];
+const asNo=v=>v>=80?0:v>=50?1:v>=35?2:v>=20?3:v>=10?4:v>=1?5:6;
+const yana={hedef:GERCEK,gorunen:GERCEK};let yOn=null;
+function DepoYeni(){const v=yOn==null?GERCEK:ASAMA[yOn].lv,a=asNo(v),A=ASAMA[a];yana.hedef=v;
+ return `<div class="ct" style="min-height:900px">${durumCubugu}${Ust2('Depo Doluluğu',AYAR)}
+ ${OK(358,214,[30,18,28,22],'#efe4d2',`<div style="display:flex;height:214px;padding:14px 18px 16px 8px;gap:4px">
+   <button class="blk" data-ydokun style="position:relative;width:150px;height:184px;flex:none" aria-label="Su maskotu, ${A.ad}"><div data-host="yana" style="width:100%;height:100%"></div></button>
+   <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="ac">Doluluk</div><div class="vl" style="margin:2px 0 8px">%${v}</div>
+    <span class="chp" style="background:#fffdf8;color:${A.c};align-self:flex-start"><i style="background:${A.c}"></i>${A.ad}</span>
+    <div class="ac" style="margin-top:10px;color:#4a5340">${A.m}</div>
+    <div style="margin-top:12px"><div class="bar"><b style="width:${v}%;background:#4f97cf"></b></div><div class="ac" style="font-size:12px;margin-top:6px;display:flex;justify-content:space-between"><span>${(v*.15).toFixed(1).replace('.',',')} cm su</span><span>15 cm depo</span></div></div>
+   </div></div>`,'','margin:6px 16px 0')}
+ ${Bol('Doluluk aşamaları','Dokunarak önizle')}${OK(358,7*54+20,[24,28,22,26],'#fffdf8',`<div style="padding:10px 8px">${ASAMA.map((s,i)=>`<button class="asm ${i===a?'on':''}" data-yasama="${i}" aria-pressed="${i===a}"><span class="mm" data-host="z${i}" aria-hidden="true"></span><span style="flex:1"><span class="h2" style="font-size:15px;display:block">${s.ad}</span><span class="ac" style="font-size:12.5px">${s.r}</span></span>${i===asNo(GERCEK)?'<span class="chp" style="background:#e7ecd9;color:#4f6636">Şu an</span>':''}<span style="width:10px;height:10px;border-radius:50%;background:${s.c};margin-right:6px"></span></button>`).join('')}</div>`,'','margin:0 16px')}
+ ${Bol('Son 24 saat')}${OK(358,226,[22,28,26,18],'#fffdf8',`<div style="padding:18px 16px 12px">${Grafik2([[[96,93,90,86,83,80,76],'#4f97cf']])}</div>`,'','margin:0 16px')}<div style="height:28px"></div></div>`}
+// ───────── ekranlar ─────────
+const ekran=(h,ic)=>`${BahceArka(h)}<div class="ct" style="min-height:${h}px">${durumCubugu}${ic}</div>`;
+const Cihazim=()=>ekran(980,`${Baslik(IK.filiz,'Cihazım',false)}<div style="margin-top:4px">${CihazDurumHapi()}</div>${CihazSahnesi()}${GecisBloklari()}${LedHapi()}<div style="height:16px"></div>${CihazBilgiSeridi()}<a class="lnk" href="#cihazim">Eşleşme kodunu değiştir</a>`);
+const Nem=()=>ekran(980,`${Baslik(IK.yDamla,'Nem Sensörleri')}<div class="yigin">${NemBitkiKarti(1,58)}${NemBitkiKarti(2,72)}${NemGrafikKarti()}</div>`);
+function Depo(){const v=onizle==null?GERCEK:MD[onizle].lv,a=halOf(v);ana.hedef=v;
+ return ekran(1300,`${Baslik(IK.depo,'Depo Doluluğu')}${DepoSahnesi(v,a)}<div class="yigin">${DolulukKarti(v,a)}${DepoDurumKarti(v,a)}${HallerKarti(a)}${DepoGrafikKarti()}</div>`)}
+const $=i=>document.getElementById(i);
+function ciz(kim){const st={};['cihazim','nem','depo','yA','yN','yD','yB'].forEach(i=>st[i]=$(i).scrollTop);
+ $('yN').innerHTML=ZEMIN+NemYeni();$('yD').innerHTML=ZEMIN+DepoYeni();
+ if(!kim||kim==='cihazim'){$('cihazim').innerHTML=Cihazim();$('yA').innerHTML=CihazYeni(true);$('yB').innerHTML=CihazYeni(false)}
+ if(!kim||kim==='nem')$('nem').innerHTML=Nem();
+ if(!kim||kim==='depo')$('depo').innerHTML=Depo();
+ Object.entries(st).forEach(([i,t])=>$(i).scrollTop=t);tak()}
+function tak(){document.querySelectorAll('[data-host]').forEach(y=>{const ad=y.dataset.host;const sabit=ad==='ana'||ad==='yana'?null:/cihaz$/.test(ad)?GERCEK:/^z\d$/.test(ad)?ASAMA[+ad[1]].lv:/\d$/.test(ad)?MD[+ad.slice(-1)].lv:null;const h=host(ad,sabit);if(/cihaz$/.test(ad)&&!h.kirp){h.el.querySelector('svg').setAttribute('viewBox',/^y/.test(ad)?'36 26 168 168':'26 34 188 204');h.kirp=1}if(h.el.parentNode!==y)y.appendChild(h.el)})}
+function katalog(){const P=[
+  ['BahceArka','Üç ekranın ortak arka planı',`<div style="position:relative;height:200px;overflow:hidden;border-radius:14px">${BahceArka(520).replace('class="bg"','class="bg" style="top:-320px"')}</div>`],
+  ['Baslik','Geri, simge, başlık, dalga çizgi',`<div class="sc" style="height:auto;width:100%;border-radius:14px;background:transparent">${Baslik(IK.yDamla,'Nem Sensörleri')}</div>`],
+  ['Kart','Dalgalı üst kenarlı ortak kart',`<div class="sc" style="height:auto;width:100%;background:transparent">${Kart('<div class="t2">Kart içeriği</div><div class="t4">Her bilgi bloğu bu kabukta</div>',100)}</div>`],
+  ['Halka','Nem ve doluluk göstergesi',`<div class="sc" style="height:auto;width:100%;background:transparent;display:flex;gap:16px">${Halka(58)}${Halka(76,{renk:'#4f97cf',iz:'#e3eef7',etiket:'Doluluk'})}</div>`],
+  ['Dugme','Dolu, açık, durdur',`<div class="sc" style="height:auto;width:100%;background:transparent;display:flex;flex-direction:column;gap:8px"><button class="dg dolu">${IK.sulama} Manuel Sula</button><div style="display:flex;gap:8px"><button class="dg ac">${IK.ayar} Eşik %40</button><button class="dg dur">Durdur</button></div></div>`],
+  ['NemBitkiKarti','Maskot, etiket, halka, durum, iki düğme',`<div class="sc fit" style="height:auto;width:366px;background:transparent;transform:scale(.8);margin-bottom:-50px">${NemBitkiKarti(1,58)}</div>`],
+  ['CihazDurumHapi','Bağlantı durumu',`<div class="sc" style="height:auto;width:100%;background:transparent;margin:0 -30px;width:calc(100% + 60px)">${CihazDurumHapi()}</div>`],
+  ['GecisBloklari','Nem ve Depo geçişleri',`<div class="sc fit" style="height:250px;width:390px;background:transparent;transform:scale(.74);margin-bottom:-60px;overflow:visible"><div style="padding-top:34px">${GecisBloklari().replace('data-host="cihaz"','data-host="kcihaz"')}</div></div>`],
+  ['LedHapi','LED anahtarı',`<div class="sc" style="height:auto;width:calc(100% + 60px);margin:0 -30px;background:transparent">${LedHapi()}</div>`],
+  ['CihazBilgiSeridi','Kimlik, bağlantı, son güncelleme',`<div class="sc fit" style="height:auto;width:390px;background:transparent;transform:scale(.76);margin-bottom:-24px">${CihazBilgiSeridi()}</div>`],
+  ['DolulukKarti','Halka, su yüksekliği, maskotun hali',`<div class="sc fit" style="height:auto;width:366px;background:transparent;transform:scale(.8);margin-bottom:-36px">${DolulukKarti(76,4)}</div>`],
+  ['HallerKarti','6 hal, dokununca önizleme',`<div class="sc fit" style="height:auto;width:366px;background:transparent;transform:scale(.8);margin-bottom:-44px">${HallerKarti(4,'k')}</div>`]];
+ $('parca').innerHTML=P.map(([a,b,c])=>`<div class="cell"><h3>${a}</h3><p>${b}</p>${c}</div>`).join('')}
+document.addEventListener('click',e=>{
+ const ys=e.target.closest('[data-ysula]');if(ys){const n=+ys.dataset.ysula;sul[n]=!sul[n];ciz();return}
+ const ye=e.target.closest('[data-yesik]');if(ye){const n=+ye.dataset.yesik;esikAc[n]=!esikAc[n];ciz();return}
+ const ya=e.target.closest('[data-yasama]');if(ya){const i=+ya.dataset.yasama;yOn=yOn===i||i===asNo(GERCEK)?null:i;ciz();return}
+ const yd=e.target.closest('[data-ydokun]');if(yd){const M=HOST.yana.M;M.squish=1;M.slosh=Math.max(M.slosh,.6);return}
+ const s=e.target.closest('[data-sula]');if(s&&!e.target.closest('#parca')){const n=+s.dataset.sula;sul[n]=!sul[n];ciz('nem');return}
+ const h=e.target.closest('[data-hal]');if(h&&!e.target.closest('#parca')){const i=+h.dataset.hal;onizle=onizle===i||i===halOf(GERCEK)?null:i;ciz('depo');return}
+ const d=e.target.closest('[data-dokun]');if(d){const M=HOST.ana.M;M.squish=1;M.slosh=Math.max(M.slosh,.6);const l=SM.TOUCH[halOf(ana.gorunen)],b=$('balon');b.textContent=l[Math.floor(Math.random()*l.length)];b.classList.add('on');clearTimeout(window.__bt);window.__bt=setTimeout(()=>b.classList.remove('on'),1800);return}
+ if(e.target.closest('[data-led]')&&!e.target.closest('#parca')&&!led){led=true;ciz('cihazim');setTimeout(()=>{led=false;ciz('cihazim')},5000)}});
+ciz();katalog();tak();
+document.addEventListener('input',e=>{const k=e.target.closest('[data-esikkay]');if(k){const n=+k.dataset.esikkay;esik[n]=+k.value;document.querySelectorAll(`[data-esikyaz="${n}"]`).forEach(x=>x.textContent='%'+k.value);document.querySelectorAll(`[data-yesik="${n}"]`).forEach(x=>x.lastChild.textContent='Eşik %'+k.value)}});
+document.addEventListener('pointermove',e=>{const y=document.querySelector('[data-dokun]');if(!y||!HOST.ana)return;const b=y.getBoundingClientRect();HOST.ana.M.tgx=Math.max(-1,Math.min(1,(e.clientX-b.left)/b.width-.5))*7;HOST.ana.M.tgy=Math.max(-1,Math.min(1,(e.clientY-b.top)/b.height-.5))*5});
+let onceki=performance.now();
+function kare(now){const dt=Math.min(.05,(now-onceki)/1000),t=now/1000;onceki=now;
+ ana.gorunen+=(ana.hedef-ana.gorunen)*Math.min(1,dt*3);yana.gorunen+=(yana.hedef-yana.gorunen)*Math.min(1,dt*3);
+ for(const [ad,h] of Object.entries(HOST)){const M=h.M;
+  if(ad==='ana'){M.lvl=ana.gorunen;M.m+=(SM.moodOf(ana.gorunen)-M.m)*Math.min(1,dt*2.2)}
+  if(ad==='yana'){M.lvl=yana.gorunen;M.m+=(SM.moodOf(yana.gorunen)-M.m)*Math.min(1,dt*2.2)}
+  if(h.el.isConnected)SM.draw(M,t,dt)}
+ requestAnimationFrame(kare)}
+requestAnimationFrame(kare);
+}
+</script>
+</body>
+</html>

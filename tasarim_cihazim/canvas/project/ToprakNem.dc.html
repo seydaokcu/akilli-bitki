@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Toprak · Nem Sensörleri</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+.k{background:#FFFFFF;border:1px solid #E7DFD2;border-radius:18px}
+.btn{font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible,input:focus-visible{outline:3px solid #A9BF8E;outline-offset:2px}
+input[type=range]{width:100%;accent-color:#4F6B3A;height:28px}
+</style>
+</helmet>
+<div style="width:390px;min-height:1340px;box-sizing:border-box;background:#F3EEE6;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#2A2620;padding:12px 18px 28px;display:flex;flex-direction:column;gap:14px">
+  <header style="display:flex;align-items:center;gap:10px">
+    <button class="btn" aria-label="Geri" style="width:44px;border:0;background:transparent;color:#2A2620;margin-left:-10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <div style="flex:1"><h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">Nem Sensörleri</h1><div style="font-size:13px;font-weight:600;color:#6E665B">2 sensör · son ölçüm 2 sn önce</div></div>
+    <span style="font-size:12.5px;font-weight:700;color:#3F5A2C;background:#E3EAD6;border-radius:10px;padding:5px 10px">Canlı</span>
+  </header>
+
+  <div role="tablist" style="display:flex;gap:22px;border-bottom:1px solid #E1D8C9">
+    <button role="tab" onClick="{{toGenel}}" class="btn" style="border:0;border-radius:0;background:transparent;padding:0;color:{{tGenelFg}};box-shadow:inset 0 -3px 0 {{tGenelAlt}}">Genel bakış</button>
+    <button role="tab" onClick="{{toDetay}}" class="btn" style="border:0;border-radius:0;background:transparent;padding:0;color:{{tDetayFg}};box-shadow:inset 0 -3px 0 {{tDetayAlt}}">Sensör detayı</button>
+  </div>
+
+  <sc-if value="{{genel}}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <sc-for list="{{bitkiler}}" as="b" hint-placeholder-count="2">
+    <section class="k" style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="{{b.maskot}}" alt="" style="width:104px;height:auto;flex:none">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:800">{{b.ad}}</h2><span style="font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:9px;background:{{b.rBg}};color:{{b.rFg}}">{{b.rozet}}</span></div>
+          <div style="font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums">%{{b.nem}}</div>
+          <div style="font-size:12.5px;font-weight:600;color:#6E665B">toprak nemi</div>
+        </div>
+      </div>
+      <div style="position:relative;height:30px">
+        <div style="position:absolute;left:0;right:0;top:6px;height:10px;border-radius:6px;background:#EEE7DB"></div>
+        <div style="position:absolute;left:0;top:6px;height:10px;border-radius:6px;width:{{b.nem}}%;background:#5F8A3F"></div>
+        <div style="position:absolute;top:1px;width:2px;height:20px;background:#2A2620;left:{{b.esik}}%"></div>
+        <div style="position:absolute;top:21px;font-size:11px;font-weight:700;color:#4A433A;transform:translateX(-50%);left:{{b.esik}}%">eşik %{{b.esik}}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <button class="btn" onClick="{{b.sula}}" aria-label="{{b.sulaEtiket}}" style="border:0;background:{{b.sBg}};color:#FFFFFF">{{b.sulaYazi}}</button>
+        <button class="btn" onClick="{{toDetay}}" style="border:1px solid #D9CFBF;background:#FFFFFF;color:#2A2620">Eşiği ayarla</button>
+      </div>
+    </section>
+    </sc-for>
+
+    <div style="display:flex;align-items:center;gap:10px;padding:0 2px"><span style="width:8px;height:8px;border-radius:50%;background:{{noktaRenk}}"></span><span style="font-size:13px;font-weight:600;color:#4A433A">{{sulamaDurumu}}</span></div>
+
+    <section class="k" style="padding:16px 14px 12px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;font-size:16px;font-weight:800">Son 24 saat</h2><div style="display:flex;gap:12px;font-size:12.5px;font-weight:600;color:#6E665B"><span>— Bitki 1</span><span style="color:#B5652F">— Bitki 2</span></div></div>
+      <dc-import name="NemGrafik" genislik="326" yukseklik="160" renk1="#5F8A3F" renk2="#C46F3A" metin="#7A7165" izgara="#EFE8DC" hint-size="326px,190px"></dc-import>
+    </section>
+
+    <div style="display:flex;gap:12px;align-items:center;padding:4px 2px">
+      <img src="/_blob/f61f4e0a2376e4ed4ac32b07b4a3af0e" alt="" style="width:96px;height:auto;flex:none">
+      <p style="margin:0;font-size:13.5px;line-height:1.45;color:#4A433A">Nem eşiğin altına düşünce o bitkinin vanası ve pompa açılır; nem eşiğin 20 puan üstüne çıkınca ya da 60 sn dolunca kapanır.</p>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{detay}}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <section class="k" style="padding:16px;display:flex;flex-direction:column;gap:16px">
+      <h2 style="margin:0;font-size:16px;font-weight:800">Nem eşikleri</h2>
+      <sc-for list="{{bitkiler}}" as="b" hint-placeholder-count="2">
+      <div><div style="display:flex;justify-content:space-between"><label for="{{b.id}}" style="font-size:15px;font-weight:700">{{b.ad}}</label><span style="font-size:15px;font-weight:800">%{{b.esik}}</span></div>
+      <input id="{{b.id}}" type="range" min="5" max="95" value="{{b.esik}}" onChange="{{b.setEsik}}"></div>
+      </sc-for>
+    </section>
+    <section class="k" style="padding:4px 16px">
+      <sc-for list="{{roleler}}" as="r" hint-placeholder-count="3">
+      <div style="display:flex;align-items:center;justify-content:space-between;height:50px;border-bottom:1px solid #F0EAE0"><span style="font-size:15px;font-weight:600">{{r.ad}}</span><span style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:{{r.fg}}"><i style="width:8px;height:8px;border-radius:50%;background:{{r.fg}}"></i>{{r.durum}}</span></div>
+      </sc-for>
+      <div style="display:flex;align-items:center;justify-content:space-between;height:50px"><span style="font-size:15px;font-weight:600">Son ölçüm</span><span style="font-size:14px;font-weight:700;color:#6E665B">2 sn önce</span></div>
+    </section>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"nem1":{"editor":"range","min":0,"max":100,"step":1,"default":58,"section":"Veri"},"nem2":{"editor":"range","min":0,"max":100,"step":1,"default":72,"section":"Veri"},"$preview":{"width":390,"height":1340}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { tab: 'genel', sulanan: 0, e1: 40, e2: 45 }; }
+  renderVals() {
+    const s = this.state, n1 = Number(this.props.nem1 ?? 58), n2 = Number(this.props.nem2 ?? 72);
+    const rz = n => n < 30 ? ['Kuru', '#F7E0D3', '#93401A'] : n > 70 ? ['Çok ıslak', '#DCE8F4', '#1F5A94'] : ['İyi', '#E3EAD6', '#3F5A2C'];
+    const mk = (no, ad, nem, esik, maskot) => { const r = rz(nem), on = s.sulanan === no; return {
+      id: 't-esik' + no, ad, nem, esik, maskot, rozet: r[0], rBg: r[1], rFg: r[2],
+      sulaYazi: on ? 'Durdur' : 'Şimdi sula', sulaEtiket: on ? ad + ' sulamasını durdur' : ad + ' bitkisini sula', sBg: on ? '#A2432A' : '#4F6B3A',
+      sula: () => this.setState({ sulanan: on ? 0 : no }),
+      setEsik: e => this.setState(no === 1 ? { e1: Number(e.target.value) } : { e2: Number(e.target.value) }) }; };
+    const on = s.sulanan, g = s.tab === 'genel';
+    const rl = (ad, a) => ({ ad, durum: a ? 'Açık' : 'Kapalı', fg: a ? '#3F7A22' : '#8A8174' });
+    return {
+      genel: g, detay: !g, toGenel: () => this.setState({ tab: 'genel' }), toDetay: () => this.setState({ tab: 'detay' }),
+      tGenelFg: g ? '#2A2620' : '#7A7165', tGenelAlt: g ? '#4F6B3A' : 'transparent', tDetayFg: g ? '#7A7165' : '#2A2620', tDetayAlt: g ? 'transparent' : '#4F6B3A',
+      bitkiler: [mk(1, 'Bitki 1', n1, s.e1, '/_blob/3cfe8a51c1c0a5fdb9ab229487f7684f'), mk(2, 'Bitki 2', n2, s.e2, '/_blob/d377bef7fd54237b26bf6434c8381d69')],
+      sulamaDurumu: on ? 'Bitki ' + on + ' sulanıyor · Vana ' + on + ' ve pompa açık' : 'Vanalar ve pompa kapalı', noktaRenk: on ? '#3F7A22' : '#B5AC9E',
+      roleler: [rl('Vana 1', on === 1), rl('Vana 2', on === 2), rl('Pompa', on > 0)]
+    };
+  }
+}
+</script>
+</body>
+</html>

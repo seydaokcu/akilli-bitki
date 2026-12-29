@@ -21,8 +21,28 @@
 // Wi-Fi secilir ve kalici hafizaya yazilir.
 const char* VARSAYILAN_SSID = "";
 const char* VARSAYILAN_SIFRE = "";
+// Yedek aglar: ana ag (kayitli ya da varsayilan) bulunamazsa sirayla denenir.
+// Telefonun kisisel erisim noktasi 2.4 GHz yayin yapmalidir
+// (iPhone: Kisisel Erisim Noktasi > Uyumlulugu En Ust Duzeye Cikar).
+const char* YEDEK_AGLAR[][2] = {
+  {"", ""},  // yedek ag adi, sifresi
+};
+const int YEDEK_AG_SAYISI = sizeof(YEDEK_AGLAR) / sizeof(YEDEK_AGLAR[0]);
+int denenenAg = 0;  // 0: ana ag, 1..: YEDEK_AGLAR
+
 String wifiAdi = "";
 String wifiSifresi = "";
+
+// Siradaki agi dener (0 ana ag, sonra yedekler, sonra basa doner)
+void agiDene(int sira) {
+  denenenAg = sira % (YEDEK_AG_SAYISI + 1);
+  const char* ad = denenenAg == 0 ? wifiAdi.c_str() : YEDEK_AGLAR[denenenAg - 1][0];
+  const char* sifre = denenenAg == 0 ? wifiSifresi.c_str() : YEDEK_AGLAR[denenenAg - 1][1];
+  if (ad[0] == 0) return;  // bos yedek ag atlanir
+  Serial.print("Wi-Fi deneniyor: ");
+  Serial.println(ad);
+  WiFi.begin(ad, sifre);
+}
 
 // Wi-Fi kurulum sayfasi en fazla bu kadar acik kalir, sonra kart yeniden dener
 const unsigned long PORTAL_SURESI_MS = 180000;
@@ -117,14 +137,14 @@ const float FULL_DISTANCE_CM = 2.00;
 // 4. NEM SENSORU KALIBRASYONU
 // =====================================
 
-// BU DEGERLER ORNEKTIR.
-// Kendi sensorlerimizi olctukten sonra degistirecegiz.
+// KURU: sensorler havadayken olculen ham deger (2026-12-28: 2478 / 2480).
+// ISLAK: suda olculmedi, bu kurulum icin tahmini deger; suda olcunce guncelle.
 
-const int NEM1_KURU = 3000;
-const int NEM1_ISLAK = 1200;
+const int NEM1_KURU = 2480;
+const int NEM1_ISLAK = 1100;
 
-const int NEM2_KURU = 3000;
-const int NEM2_ISLAK = 1200;
+const int NEM2_KURU = 2480;
+const int NEM2_ISLAK = 1100;
 
 // =====================================
 // 4b. SULAMA AYARLARI
@@ -484,7 +504,9 @@ int nemHamDegerOku(int pin) {
 
 // Takili olmayan sensorun pini bos kalir ve 0 civari (ya da 4095) okunur.
 // Bu durumda nem "olcum yok" (-1) sayilir; otomatik sulama bu bitkiyi atlar.
-const int NEM_GECERLI_MIN = 300;
+// Kapasitif sensor suda bile ~1000 altina inmez; daha dusuk deger kopuk/bosta
+// kalan AOUT demektir (pin gurultu toplar). Bunu %100 nem saymamak icin sinir 800.
+const int NEM_GECERLI_MIN = 800;
 const int NEM_GECERLI_MAX = 3800;
 
 bool nemGecerli(int hamDeger) {
@@ -529,7 +551,8 @@ float nemFiltrele(float yeni, float onceki, int& supheliSayisi) {
     return yeni;
   }
 
-  if (fabs(yeni - onceki) <= NEM_SICRAMA_SINIRI) {
+  // Nem dusuyorsa (kuruma) hemen kabul et; filtre yalniz ani artisa uygulanir.
+  if (yeni <= onceki || yeni - onceki <= NEM_SICRAMA_SINIRI) {
     supheliSayisi = 0;
     return yeni;
   }
@@ -1806,20 +1829,19 @@ void setup() {
     wifiKurulumPortali();
   }
 
-  WiFi.begin(wifiAdi.c_str(), wifiSifresi.c_str());
+  Serial.println("Wi-Fi baglantisi kuruluyor");
 
-  Serial.print("Wi-Fi baglantisi kuruluyor");
-
-  int deneme = 0;
-
-  while (
-    WiFi.status() != WL_CONNECTED &&
-    deneme < 40
-  ) {
-
-    delay(500);
-    Serial.print(".");
-    deneme++;
+  // Once ana ag, bulunamazsa yedek aglar (her biri en fazla 20 sn)
+  for (int ag = 0; ag <= YEDEK_AG_SAYISI && WiFi.status() != WL_CONNECTED; ag++) {
+    if (ag > 0) WiFi.disconnect(false);
+    agiDene(ag);
+    int deneme = 0;
+    while (WiFi.status() != WL_CONNECTED && deneme < 40) {
+      delay(500);
+      Serial.print(".");
+      deneme++;
+    }
+    Serial.println();
   }
 
   Serial.println();
@@ -1925,7 +1947,8 @@ void loop() {
     if (millis() - sonDeneme >= WIFI_DENEME_ARALIGI_MS) {
       sonDeneme = millis();
       WiFi.disconnect(false);
-      WiFi.begin(wifiAdi.c_str(), wifiSifresi.c_str());
+      // Her denemede siradaki aga gecilir: ana ag kapaliysa telefon denenir
+      agiDene(denenenAg + 1);
     }
 
     if (millis() - wifiKopmaZamani >= 600000UL && sulananBitki == 0) {

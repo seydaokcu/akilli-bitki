@@ -270,6 +270,7 @@ class _ProfileTabState extends State<ProfileTab> {
         ProfileRow('Çiko asistan', sub: 'Bitki bakımı soruların için', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FilizChatPage()))),
         ProfileRow('Gizlilik ve KVKK', sub: 'Gizlilik politikası', onTap: _gizlilik),
         ProfileRow('Hakkında', sub: 'Sürüm 1.0 · atıflar', onTap: _about),
+        ProfileRow('Hesabı sil', sub: 'Hesabını ve tüm verilerini kalıcı olarak sil', onTap: () => confirmDeleteAccount(context)),
       ],
       onSignOut: () => confirmSignOut(context),
       onNav: widget.goTab,

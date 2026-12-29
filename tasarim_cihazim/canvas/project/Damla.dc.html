@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Damla</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<img src="{{src}}" alt="{{alt}}" width="{{w}}" height="{{h}}" style="display:block;width:{{w}}px;height:{{h}}px">
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"seviye":{"editor":"range","min":0,"max":100,"step":1,"default":76},"olcumYok":{"editor":"boolean","default":false},"boyut":{"editor":"int","default":225},"$preview":{"width":225,"height":237}}'>
+// Uygulamadaki DamlaParlak'ın 8 hali (DamlaAsama ile aynı eşikler), Flutter'dan render edildi.
+const RESIM = ['/_blob/c5b1a84fc817bca3c89fa465b98c1317', '/_blob/fcf0cc197442ed2e5882c53f1509f899', '/_blob/b6e843f67668ef558357644f63eaf4b8', '/_blob/be36bde181297238852d7a2a69426029', '/_blob/e932a256de5fd6b9956f74a7379d4906', '/_blob/c180fe04c5f04a6d2c2e42ad4c96c540', '/_blob/cf418211f7c54d2292fde699e6b66b4c', '/_blob/91fc483b7a966a845394e371014a6023'];
+const AD = ['Dopdolu', 'Rahat', 'Hatırlatma', 'Uyarı', 'Kızgın', 'Öfke', 'Boş', 'Ölçüm yok'];
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, w = Number(p.boyut ?? 225);
+    const raw = p.seviye, yok = p.olcumYok === true || raw === null || raw === undefined || raw === '' || isNaN(Number(raw));
+    const v = yok ? null : Math.max(0, Math.min(100, Number(raw)));
+    const a = v === null ? 7 : v >= 80 ? 0 : v >= 50 ? 1 : v >= 35 ? 2 : v >= 20 ? 3 : v >= 10 ? 4 : v >= 1 ? 5 : 6;
+    return { src: RESIM[a], w, h: Math.round(w * 488 / 464), alt: 'Damla: ' + AD[a] + (v === null ? '' : ', depo yüzde ' + Math.round(v)) };
+  }
+}
+</script>
+</body>
+</html>

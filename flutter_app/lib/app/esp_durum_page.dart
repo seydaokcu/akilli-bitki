@@ -465,10 +465,14 @@ class _EspDurumPageState extends State<EspDurumPage> {
   /// Canlı ölçüm yoksa son kaydedilen nem gösterilir; etikette o ölçümün zamanı yazar.
   List<Widget> _bitki(double merkez, int no, double? canliNem, bool canli) {
     final son = YerelCihazService.sonOlcum['nem$no'];
-    final eski = canliNem == null && son != null;
-    final nem = canliNem ?? son?.deger;
+    // Kart canlıyken nem gelmiyorsa sensör takılı değil (ham değer 0): eski değeri gösterme.
+    final sensorYok = canli && canliNem == null;
+    final eski = !sensorYok && canliNem == null && son != null;
+    final nem = sensorYok ? null : canliNem ?? son?.deger;
     final g = nem?.round();
-    final (etiket, renk, zemin) = eski
+    final (etiket, renk, zemin) = sensorYok
+        ? ('Sensör yok', const Color(0xFFB3261E), const Color(0xFFFBE3E0))
+        : eski
         ? ('son ${_kisaZaman(son.zaman)}', const Color(0xFF6B7183), const Color(0xFFF1ECE2))
         : g == null
         ? ('Ölçüm yok', const Color(0xFF6B7183), const Color(0xFFF1ECE2))

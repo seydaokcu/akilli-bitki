@@ -1,6 +1,6 @@
 Akıllı Bitki · Gizlilik Politikası
 
-Son güncelleme: 9 Aralık 2026
+Son güncelleme: 29 Aralık 2026
 
 Bu politika, Akıllı Bitki mobil uygulamasının ("Uygulama") hangi bilgileri topladığını, bunları ne için kullandığını ve kimlerle paylaştığını açıklar. Uygulamayı kullanarak bu politikada anlatılan uygulamaları kabul etmiş olursunuz.
 
@@ -38,7 +38,7 @@ Yasal bir zorunluluk olduğunda bilgiler yetkili mercilerle paylaşılabilir.
 
 4. Reklamlar
 
-Uygulama, Google AdMob aracılığıyla banner reklamlar gösterir. AdMob, size daha ilgili reklamlar göstermek için cihazınızın reklam kimliğini ve çerezlere benzer teknolojileri kullanabilir.
+Uygulama, Google AdMob aracılığıyla reklam gösterir: ekranın altında banner reklam, bazı geçişlerde (ör. analiz sonucundan çıkarken) tam ekran geçiş reklamı ve isteğe bağlı ödüllü reklam. Ödüllü reklamı yalnızca siz başlatırsınız; sonuna kadar izlediğinizde Çiko asistanında ek soru hakkı kazanırsınız. AdMob, size daha ilgili reklamlar göstermek için cihazınızın reklam kimliğini ve çerezlere benzer teknolojileri kullanabilir.
 
 • Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'deki kullanıcılardan, kişiselleştirilmiş reklam gösterilmeden önce uygulama içinde izin istenir.
 • Android'de Ayarlar → Gizlilik → Reklamlar bölümünden reklam kimliğinizi sıfırlayabilir veya silebilirsiniz.
@@ -57,7 +57,7 @@ Uygulama, Google AdMob aracılığıyla banner reklamlar gösterir. AdMob, size 
 
 6. Saklama süresi ve silme
 
-Hesap ve bitki verileriniz, hesabınız açık olduğu sürece saklanır. Hesabınızın ve ona bağlı tüm verilerin silinmesini istediğinizde aşağıdaki iletişim adresine yazmanız yeterlidir; talebiniz en geç 30 gün içinde yerine getirilir. Cihazınızda saklanan veriler, uygulamayı kaldırdığınızda silinir.
+Hesap ve bitki verileriniz, hesabınız açık olduğu sürece saklanır. Hesabınızı ve ona bağlı tüm verileri (bitkiler, analiz geçmişi, Çiko sohbetleri) uygulamada Profil → Hesabı sil adımıyla istediğiniz an kalıcı olarak silebilirsiniz. Ortak bir evin üyesiyseniz evden ayrılırsınız; evdeki ortak bitkiler diğer üyelerde kalır. Uygulamaya erişiminiz yoksa aşağıdaki iletişim adresine yazarak da silme isteyebilirsiniz; talebiniz en geç 30 gün içinde yerine getirilir. Cihazınızda saklanan veriler, uygulamayı kaldırdığınızda silinir.
 
 7. Güvenlik
 

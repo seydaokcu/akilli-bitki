@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "292932132779",
+    "project_id": "bitki-18fcb",
+    "storage_bucket": "bitki-18fcb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292932132779:android:09cbdba4d64befc95fbcee",
+        "android_client_info": {
+          "package_name": "com.example.akilli_bitki_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "292932132779-o7unvrlefbjiav41gcq83t8v8gc4vn45.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.akilli_bitki_app",
+            "certificate_hash": "e7a494c56318a4ef2393f50a1d717085eccdbcf2"
+          }
+        },
+        {
+          "client_id": "292932132779-fiodnnms84vicc1ar3su55nq3bftit94.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASyUVZKLx2IFFNKtbX4YEylYQ_o1rob38"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "292932132779-fiodnnms84vicc1ar3su55nq3bftit94.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

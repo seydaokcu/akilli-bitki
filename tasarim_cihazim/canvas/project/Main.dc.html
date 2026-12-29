@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sera · Nem Sensörleri</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.ic{width:48px;height:48px;border-radius:50%;border:2px solid #FFFFFF;background:#F7F0DE;display:flex;align-items:center;justify-content:center;color:#2F4A1C;cursor:pointer;box-shadow:0 8px 16px -10px rgba(80,70,30,.55)}
+.ic:focus-visible,.tb:focus-visible,.bt:focus-visible{outline:3px solid #9BBF4E;outline-offset:2px}
+.tb{flex:1;height:40px;border:0;border-radius:20px;font:700 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.kart{position:relative;border-radius:28px;background:linear-gradient(180deg,#FDF9EF,#F7F0DF);border:2px solid #FFFFFF;box-shadow:0 10px 22px -16px rgba(90,80,30,.55)}
+.bt{height:44px;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 12px;font:700 14px 'Plus Jakarta Sans',sans-serif;color:#2B3A1A;cursor:pointer;white-space:nowrap}
+.cip{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:6px;padding:3px 14px 3px 8px;border-radius:16px;background:#EBEFD2;font-size:17px;font-weight:800;color:#2B3A1A}
+input[type=range]{width:100%;accent-color:#5E7F2B;height:28px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;min-height:1240px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#2B3A1A">
+  <div style="position:absolute;inset:0"><dc-import name="SeraArka" yukseklik="1240" hint-size="390px,1240px"></dc-import></div>
+  <div style="position:relative;padding:14px 0 40px">
+    <header style="display:flex;align-items:center;justify-content:space-between;padding:0 16px">
+      <a href="Cihazim.dc.html" class="ic" aria-label="Cihazım'a dön"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+      <div style="display:flex;align-items:center;gap:8px"><svg width="24" height="28" viewBox="0 0 24 28" fill="none" stroke="#3F5F22" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2s8 8.5 8 14.5a8 8 0 0 1-16 0C4 10.5 12 2 12 2z"></path><path d="M8 17a4 4 0 0 0 4 4" stroke-linecap="round"></path></svg><h1 style="margin:0;font-size:24px;font-weight:800;color:#2F4A1C;letter-spacing:-.01em">Nem Sensörleri</h1></div>
+      <button class="ic" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="#3F5F22" aria-hidden="true"><path d="M13.6 2l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.6 2.8-2 1.7c.1.6.1 1.2 0 1.8l2 1.7-1.6 2.8-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.2l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.6-2.8 2-1.7a5.6 5.6 0 0 1 0-1.8l-2-1.7 1.6-2.8 2.5.9c.5-.4 1.1-.7 1.7-.9l.5-2.6zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" transform="translate(0 1)"></path></svg></button>
+    </header>
+
+    <div role="tablist" style="display:flex;margin:10px 54px 0;padding:3px;border-radius:24px;background:#FBF6E8;border:2px solid #FFFFFF;box-shadow:0 6px 14px -10px rgba(80,70,30,.5)">
+      <button role="tab" class="tb" aria-selected="{{genel}}" onClick="{{toGenel}}" style="background:{{tGenelBg}};color:{{tGenelFg}}">Genel Bakış</button>
+      <button role="tab" class="tb" aria-selected="{{detay}}" onClick="{{toDetay}}" style="background:{{tDetayBg}};color:{{tDetayFg}}">Sensör Detayı</button>
+    </div>
+
+    <div style="position:relative;height:138px;margin-top:4px">
+      <svg width="390" height="138" viewBox="0 0 390 138" aria-hidden="true" style="position:absolute;inset:0">
+        <defs><linearGradient id="hy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9C86B"></stop><stop offset="1" stop-color="#5F8B2E"></stop></linearGradient></defs>
+        <path d="M30 138 C34 104 50 84 78 72 C76 104 60 124 30 138Z M70 138 C78 116 94 106 112 104 C104 122 90 134 70 138Z" fill="url(#hy)" opacity=".9"></path>
+        <path d="M360 138 C356 104 340 84 312 72 C314 104 330 124 360 138Z M320 138 C312 116 296 106 278 104 C286 122 300 134 320 138Z" fill="url(#hy)" opacity=".9"></path>
+        <path d="M90 76 L102 88 M98 66 L112 76 M110 60 L118 72" stroke="#F2B33D" stroke-width="4" stroke-linecap="round"></path>
+      </svg>
+      <img src="/_blob/f61f4e0a2376e4ed4ac32b07b4a3af0e" alt="" style="position:absolute;left:105px;top:6px;width:190px;height:auto">
+    </div>
+
+    <sc-if value="{{genel}}" hint-placeholder-val="{{ true }}">
+    <div style="margin:-8px 10px 0;padding:12px 8px 12px;border-radius:34px;background:rgba(250,245,232,.78);border:2px solid rgba(255,255,255,.9);box-shadow:0 18px 36px -24px rgba(80,70,30,.6);display:flex;flex-direction:column;gap:12px">
+      <sc-for list="{{bitkiler}}" as="b" hint-placeholder-count="2">
+      <section class="kart" aria-label="{{b.ad}}" style="padding:12px 12px 12px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="cip" style="position:static"><svg width="24" height="18" viewBox="0 0 34 26" aria-hidden="true"><path d="M17 25 C15 17 9 11 2 9 C3 18 9 24 17 25Z" fill="#8DB04A"></path><path d="M17 25 C19 17 25 11 32 9 C31 18 25 24 17 25Z" fill="#5F8A2E"></path></svg>{{b.ad}}</span>
+          <span style="font-size:12px;font-weight:700;padding:4px 11px;border-radius:12px;background:{{b.rBg}};color:{{b.rFg}}">{{b.rozet}}</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0 0">
+          <img src="{{b.maskot}}" alt="" style="width:150px;height:auto;margin-top:6px">
+          <dc-import name="Halka" deger="{{b.nem}}" boyut="126" kalinlik="12" ikon="damla" renk="#6E9B2F" iz="#E7EBCF" metin="#233018" etiket="Toprak Nemi" hint-size="126px,126px"></dc-import>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0 10px;font-size:12.5px;font-weight:600;color:#5F6450"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E9B2F" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"></path><circle cx="15" cy="7" r="2.4" fill="#FBF6E8"></circle><circle cx="9" cy="17" r="2.4" fill="#FBF6E8"></circle></svg>Eşik %{{b.esik}} · altına inince otomatik sulanır</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="bt" onClick="{{b.sula}}" aria-label="{{b.sulaEtiket}}" style="justify-content:center;border:1px solid #FFFFFF;background:{{b.sBg}};box-shadow:0 6px 12px -8px rgba(80,90,30,.6)">
+            <svg width="24" height="22" viewBox="0 0 26 22" fill="none" stroke="#4E6E22" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7h11v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"></path><path d="M16 10l7-4M5 10a3 3 0 0 1 0-4"></path><path d="M8 7V4h5v3"></path></svg>{{b.sulaYazi}}</button>
+          <button class="bt" onClick="{{toDetay}}" aria-label="{{b.ad}} eşiğini ayarla, şu an yüzde {{b.esik}}" style="justify-content:center;border:1px solid #FFFFFF;background:#FBF6E8;box-shadow:0 6px 12px -8px rgba(80,70,30,.5)">
+            <svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="#3B4A2A" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 11h18M3 17h18"></path><circle cx="15" cy="5" r="2.3" fill="#FBF6E8"></circle><circle cx="8" cy="11" r="2.3" fill="#FBF6E8"></circle><circle cx="15" cy="17" r="2.3" fill="#FBF6E8"></circle></svg>Eşik Ayarla</button>
+        </div>
+      </section>
+      </sc-for>
+
+      <div role="status" style="text-align:center;font-size:12.5px;font-weight:700;color:{{sdRenk}}">{{sulamaDurumu}}</div>
+
+      <section class="kart" style="padding:14px 12px 12px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><rect x="1" y="11" width="5" height="8" rx="1.5" fill="#8DB04A"></rect><rect x="8.5" y="6" width="5" height="13" rx="1.5" fill="#6E9B2F"></rect><rect x="16" y="1" width="5" height="18" rx="1.5" fill="#5F8A2E"></rect></svg>
+          <h2 style="margin:0;font-size:15px;font-weight:800;flex:1">Son 24 Saatlik Nem Değişimi</h2>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:14px;margin:6px 4px 4px;font-size:12px;font-weight:600;color:#3B4A2A">
+          <span style="display:flex;align-items:center;gap:5px"><svg width="20" height="10" aria-hidden="true"><path d="M0 5h20" stroke="#6E9B2F" stroke-width="2.5"></path><circle cx="10" cy="5" r="4" fill="#6E9B2F"></circle></svg>Bitki 1</span>
+          <span style="display:flex;align-items:center;gap:5px"><svg width="20" height="10" aria-hidden="true"><path d="M0 5h20" stroke="#E9A23B" stroke-width="2.5"></path><circle cx="10" cy="5" r="4" fill="#E9A23B"></circle></svg>Bitki 2</span>
+        </div>
+        <dc-import name="NemGrafik" genislik="330" yukseklik="150" renk1="#6E9B2F" renk2="#E9A23B" metin="#4A4F3E" izgara="#ECE4CF" hint-size="330px,170px"></dc-import>
+      </section>
+
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:26px;background:#FBF6E8;border:2px solid #FFFFFF">
+        <span style="flex:none;width:30px;height:30px;border-radius:50%;background:#6E9B2F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;font-family:Georgia,serif" aria-hidden="true">i</span>
+        <p style="margin:0;font-size:13px;line-height:1.45;font-weight:500">Toprak nemi, ayarladığınız eşik değerinin altına düştüğünde <span style="text-decoration:underline;text-decoration-color:#6E9B2F;text-underline-offset:3px;font-weight:700">otomatik sulama</span> başlar.</p>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{detay}}" hint-placeholder-val="{{ false }}">
+    <div style="margin:-8px 10px 0;padding:12px 8px;border-radius:34px;background:rgba(250,245,232,.78);border:2px solid rgba(255,255,255,.9);display:flex;flex-direction:column;gap:12px">
+      <section class="kart" style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:16px">
+        <h2 style="margin:0;font-size:16px;font-weight:800">Nem eşikleri</h2>
+        <sc-for list="{{bitkiler}}" as="b" hint-placeholder-count="2">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><label for="{{b.id}}" style="font-size:15px;font-weight:700">{{b.ad}}</label><span style="font-size:16px;font-weight:800;color:#4A6A1E">%{{b.esik}}</span></div>
+          <input id="{{b.id}}" type="range" min="5" max="95" value="{{b.esik}}" onChange="{{b.setEsik}}">
+          <div style="font-size:12.5px;color:#5F6450">Şu an %{{b.nem}} · {{b.rozet}} · eşiğin altına inince sulanır</div>
+        </div>
+        </sc-for>
+        <p style="margin:0;font-size:12.5px;line-height:1.5;color:#5F6450">Toprak nemi eşiğin altına düşünce o bitkinin vanası ve pompa açılır; nem eşiğin 20 puan üstüne çıkınca ya da 60 sn dolunca kapanır.</p>
+      </section>
+      <section class="kart" style="padding:10px 16px">
+        <h2 style="margin:4px 0 4px;font-size:16px;font-weight:800">Sulama donanımı</h2>
+        <sc-for list="{{roleler}}" as="r" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;justify-content:space-between;height:46px;border-top:1px solid #EDE4CD"><span style="font-size:15px;font-weight:600">{{r.ad}}</span><span style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px;background:{{r.bg}};color:{{r.fg}}">{{r.durum}}</span></div>
+        </sc-for>
+      </section>
+      <section class="kart" style="padding:4px 16px">
+        <div style="display:flex;justify-content:space-between;height:46px;align-items:center"><span style="font-size:15px;font-weight:600">Son ölçüm</span><span style="font-size:14px;font-weight:700;color:#5F6450">2 sn önce</span></div>
+        <div style="display:flex;justify-content:space-between;height:46px;align-items:center;border-top:1px solid #EDE4CD"><span style="font-size:15px;font-weight:600">Bağlantı</span><span style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px;background:#E4EFD2;color:#3B6420">Canlı</span></div>
+      </section>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"nem1":{"editor":"range","min":0,"max":100,"step":1,"default":58,"section":"Veri"},"nem2":{"editor":"range","min":0,"max":100,"step":1,"default":72,"section":"Veri"},"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { tab: 'genel', sulanan: 0, e1: 40, e2: 45 }; }
+  renderVals() {
+    const s = this.state, n1 = Number(this.props.nem1 ?? 58), n2 = Number(this.props.nem2 ?? 72);
+    const rz = n => n < 30 ? ['Kuru', '#FBE3D6', '#9A4313'] : n > 70 ? ['Çok ıslak', '#DDEAF7', '#1F5A94'] : ['İyi', '#E4EFD2', '#3B6420'];
+    const mk = (no, ad, nem, esik, maskot) => { const r = rz(nem), on = s.sulanan === no; return {
+      id: 'esik' + no, ad, nem, esik, maskot, rozet: r[0], rBg: r[1], rFg: r[2],
+      sulaYazi: on ? 'Durdur' : 'Manuel Sula', sulaEtiket: on ? ad + ' sulamasını durdur' : ad + ' bitkisini sula',
+      sBg: on ? 'linear-gradient(180deg,#F8E4DA,#F1D2C4)' : 'linear-gradient(180deg,#EEF4D6,#DCE8B4)',
+      sula: () => this.setState({ sulanan: on ? 0 : no }),
+      setEsik: e => this.setState(no === 1 ? { e1: Number(e.target.value) } : { e2: Number(e.target.value) }) }; };
+    const on = s.sulanan, acik = ['#E4EFD2', '#3B6420'], kapali = ['#EFEDE6', '#5F6752'];
+    const rl = (ad, a) => ({ ad, durum: a ? 'Açık' : 'Kapalı', bg: (a ? acik : kapali)[0], fg: (a ? acik : kapali)[1] });
+    const g = s.tab === 'genel', aktif = 'linear-gradient(180deg,#7C9A3E,#5A7A28)';
+    return {
+      genel: g, detay: !g,
+      tGenelBg: g ? aktif : 'transparent', tGenelFg: g ? '#FFFFFF' : '#2B3A1A',
+      tDetayBg: g ? 'transparent' : aktif, tDetayFg: g ? '#2B3A1A' : '#FFFFFF',
+      toGenel: () => this.setState({ tab: 'genel' }), toDetay: () => this.setState({ tab: 'detay' }),
+      bitkiler: [mk(1, 'Bitki 1', n1, s.e1, '/_blob/3cfe8a51c1c0a5fdb9ab229487f7684f'), mk(2, 'Bitki 2', n2, s.e2, '/_blob/d377bef7fd54237b26bf6434c8381d69')],
+      sulamaDurumu: on ? 'Bitki ' + on + ' sulanıyor · Vana ' + on + ' ve pompa açık' : 'Vanalar ve pompa kapalı',
+      sdRenk: on ? '#3B6420' : '#6B6F58',
+      roleler: [rl('Vana 1', on === 1), rl('Vana 2', on === 2), rl('Pompa', on > 0)]
+    };
+  }
+}
+</script>
+</body>
+</html>

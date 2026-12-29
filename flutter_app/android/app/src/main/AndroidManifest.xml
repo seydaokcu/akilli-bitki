@@ -3,9 +3,9 @@
 
     <!-- Kamera izni -->
     <uses-permission android:name="android.permission.CAMERA"/>
-    <!-- Galeri izni -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <!-- Galeri: image_picker Android 13+ sistem fotoğraf seçicisini kullanır, READ_MEDIA_IMAGES gerekmez
+         (Play Store bu izin için ayrıca beyan formu istiyor). Android 12 ve altı için eski izin kalır. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <!-- İnternet (AI API + IoT) -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Hava durumu: bulunulan yerin tahmini (yaklaşık konum yeterli) -->

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kâğıt · Cihazım</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.k{background:#FFFFFF;border:1px solid #E7E1D3;border-radius:18px;box-shadow:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ic{width:44px;height:44px;border-radius:50%;border:1px solid #E7E1D3;background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#1F2A1A;cursor:pointer;box-sizing:border-box}
+.bt{height:44px;border-radius:22px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.tb{flex:1;height:38px;border:0;border-radius:19px;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.h1{margin:0;font-family:'Fraunces',Georgia,serif;font-size:32px;font-weight:600;letter-spacing:-.02em;color:#1F2A1A}
+.h2{margin:0;font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.et{font-size:12.5px;font-weight:600;color:#6E6B5E}
+.mt{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:#6E6B5E}
+.ic:focus-visible,.bt:focus-visible,.tb:focus-visible,.tl:focus-visible,.hl:focus-visible{outline:3px solid #3E6B2A;outline-offset:2px}
+.hl{border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-family:inherit;color:inherit;border-radius:14px}
+input[type=range]{width:100%;accent-color:#3E6B2A;height:28px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;min-height:1000px;box-sizing:border-box;background:#F6F2E9;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1F2A1A;padding:14px 16px 32px;display:flex;flex-direction:column;gap:14px">
+  <header style="display:flex;align-items:center;justify-content:space-between">
+    <button class="ic" aria-label="Geri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+    <button class="ic" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></button>
+  </header>
+  <div><h1 class="h1">Cihazım</h1><div class="et" style="margin-top:2px">Akıllı saksı kartı · ESP32</div></div>
+  <section class="k" style="display:flex;align-items:center;gap:4px;padding:10px 16px 10px 4px">
+    <img src="/_blob/6644c95698721a6ed7c9fbd34b4b3334" alt="" style="width:156px;height:auto;filter:none">
+    <div style="flex:1;min-width:0">
+      <div class="et">Cihaz bağlantısı</div>
+      <div role="status" style="display:flex;align-items:center;gap:8px;margin-top:5px"><span style="width:10px;height:10px;border-radius:50%;flex:none;background:{{bRenk}};box-shadow:0 0 0 4px {{bHalo}}"></span><span class="h2" style="font-size:18px">{{bYazi}}</span></div>
+      <div class="et" style="margin-top:6px">Son güncelleme 13:59</div>
+    </div>
+  </section>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <a href="KagitNem.dc.html" class="k tl" aria-label="Nem Sensörleri" style="display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px">
+      <div style="width:104px;height:80px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#EAF0DF"><img src="/_blob/7be96f137722b2439d99f1c3c82aeeca" alt="" style="width:92px;height:auto;filter:none"></div>
+      <div style="flex:1"><div class="h2" style="font-size:20px">Nem Sensörleri</div><div class="et" style="margin-top:3px">2 bitki · toprak nemi</div></div>
+      <span style="color:#3E6B2A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+    </a>
+    <a href="KagitDepo.dc.html" class="k tl" aria-label="Depo Doluluğu" style="display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px">
+      <div style="width:104px;height:80px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#EAF0DF"><div style="filter:none"><dc-import name="Damla" seviye="{{depo}}" boyut="55" hint-size="55px,57px"></dc-import></div></div>
+      <div style="flex:1"><div class="h2" style="font-size:20px">Depo Doluluğu</div><div class="et" style="margin-top:3px">Su deposu · Damla</div></div>
+      <span style="color:#3E6B2A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+    </a>
+  </div>
+  <section class="k" style="display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px">
+    <span style="width:40px;height:40px;border-radius:50%;background:#EAF0DF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3E6B2A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="{{ampul}}"></path></svg></span>
+    <div style="flex:1"><div class="h2" style="font-size:16px">LED Blink</div><div class="et">{{ledAlt}}</div></div>
+    <button class="bt" onClick="{{blink}}" aria-pressed="{{ledAcik}}" aria-label="LED'i 5 kez yak" style="width:58px;height:32px;padding:3px;justify-content:{{tgYon}};background:{{tgZemin}};border-radius:16px"><span style="width:26px;height:26px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 5px rgba(0,0,0,.2)"></span></button>
+  </section>
+  <section class="k" style="padding:4px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:48px"><span class="et" style="font-size:14px">Cihaz ID</span><span style="font-weight:700;font-variant-numeric:tabular-nums">ESP32-84F3</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;height:48px;border-top:1px solid #ECE7DA"><span class="et" style="font-size:14px">Bağlantı</span><span style="display:flex;align-items:center;gap:6px;font-weight:700;color:{{bRenk}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9.5a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M10 16.5a3 3 0 0 1 4 0"></path><circle cx="12" cy="19.5" r="1" fill="currentColor"></circle></svg>{{baglanti}}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;height:48px;border-top:1px solid #ECE7DA"><span class="et" style="font-size:14px">Son güncelleme</span><span style="font-weight:700;font-variant-numeric:tabular-nums">13:59</span></div>
+  </section>
+  <button class="bt" style="align-self:center;background:transparent;color:#3E6B2A;text-decoration:underline;text-underline-offset:3px">Eşleşme kodunu değiştir</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"depo":{"editor":"range","min":0,"max":100,"step":1,"default":78,"section":"Veri"},"baglanti":{"editor":"enum","options":["Bağlı","Bağlanıyor","Sessiz","Kopuk"],"default":"Bağlı","section":"Veri"},"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { led: false }; }
+  componentWillUnmount(){ clearTimeout(this.t); }
+  renderVals() {
+    const p = this.props, b = p.baglanti ?? 'Bağlı', on = this.state.led;
+    const B = { 'Bağlı': ['Cihaz bağlı', '#5E9B2A'], 'Bağlanıyor': ['Bağlanıyor…', '#8C907E'], 'Sessiz': ['Karttan veri gelmiyor', '#D9822B'], 'Kopuk': ['Karta ulaşılamıyor', '#C0392B'] }[b] || ['Cihaz bağlı', '#5E9B2A'];
+    return {
+      depo: Number(p.depo ?? 78), baglanti: b, bYazi: B[0], bRenk: B[1], bHalo: B[1] + '33',
+      ledAcik: on, tgZemin: on ? '#3E6B2A' : '#ECE7DA', tgYon: on ? 'flex-end' : 'flex-start', ampul: on ? '#FFD66B' : 'none',
+      ledAlt: on ? 'Kartın ışığı yanıp sönüyor…' : 'Kartın ışığını 5 kez yakar',
+      blink: () => { if (this.state.led) return; this.setState({ led: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ led: false }), 5000); }
+    };
+  }
+}
+</script>
+</body>
+</html>

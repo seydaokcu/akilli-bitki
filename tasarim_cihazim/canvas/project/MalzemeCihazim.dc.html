@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Malzeme · Cihazım</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+*{-webkit-tap-highlight-color:transparent}
+.ic{width:48px;height:48px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#44483D;cursor:pointer}
+.fb{height:40px;padding:0 24px;border-radius:20px;border:0;font-size:14px;font-weight:500;letter-spacing:.01em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ob{background:transparent;border:1px solid #75796C;color:#4C662B}
+.chip{height:32px;padding:0 12px;border-radius:8px;border:1px solid #C5C8BA;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#44483D}
+.seg{flex:1;height:40px;border:1px solid #75796C;background:transparent;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#1A1C16}
+.t-lg{font-size:22px;font-weight:400;line-height:28px}
+.t-md{font-size:16px;font-weight:500;line-height:24px;letter-spacing:.01em}
+.b-md{font-size:14px;line-height:20px;color:#44483D}
+.l-md{font-size:12px;font-weight:500;letter-spacing:.04em;color:#44483D}
+.li{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;box-sizing:border-box}
+.ic:focus-visible,.fb:focus-visible,.seg:focus-visible,.tile:focus-visible,.car:focus-visible,.sw:focus-visible{outline:3px solid #4C662B;outline-offset:2px}
+.car{flex:none;width:92px;height:132px;border-radius:28px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 12px;gap:6px;transition:background .2s,width .25s}
+.sw{width:52px;height:32px;border-radius:16px;padding:0 4px;box-sizing:border-box;display:flex;align-items:center;cursor:pointer;transition:background .2s}
+input[type=range]{width:100%;accent-color:#4C662B}
+</style>
+</helmet>
+<div style="width:390px;min-height:900px;box-sizing:border-box;background:#F9FAEF;color:#1A1C16;font-family:'Roboto Flex',Roboto,system-ui,sans-serif;padding:4px 0 32px;display:flex;flex-direction:column">
+  <div style="height:64px;display:flex;align-items:center;gap:4px;padding:0 4px">
+    <a href="#" class="ic" aria-label="Geri"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"></path></svg></a>
+    <h1 class="t-lg" style="margin:0;flex:1">Cihazım</h1>
+    <button class="ic" aria-label="Bildirimler"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg></button>
+  </div>
+  <section style="margin:8px 16px 0;border-radius:28px;background:#CDEDA3;color:#354E16;position:relative;overflow:hidden;min-height:176px;padding:20px">
+    <span class="chip" style="border-color:rgba(53,78,22,.35);color:#354E16;height:28px">ESP32-84F3</span>
+    <div role="status" style="font-size:28px;line-height:34px;margin-top:14px;max-width:160px">{{bYazi}}</div>
+    <div style="font-size:14px;margin-top:4px;opacity:.85;display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:{{bRenk}}"></span>Son veri 13:59</div>
+    <img src="/_blob/6644c95698721a6ed7c9fbd34b4b3334" alt="" style="position:absolute;right:-14px;bottom:-8px;width:210px;height:auto">
+  </section>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 16px 0">
+    <a href="MalzemeNem.dc.html" class="tile" aria-label="Nem Sensörleri" style="border-radius:16px;background:#EEEFE3;padding:12px 12px 14px 16px;display:flex;flex-direction:column;min-height:180px;box-sizing:border-box">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center"><img src="/_blob/7be96f137722b2439d99f1c3c82aeeca" alt="" style="width:120px;height:auto"></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between"><div><div class="t-md">Nem sensörleri</div><div class="b-md">2 bitki</div></div><span style="color:#44483D"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    </a>
+    <a href="MalzemeDepo.dc.html" class="tile" aria-label="Depo Doluluğu" style="border-radius:16px;background:#EEEFE3;padding:12px 12px 14px 16px;display:flex;flex-direction:column;min-height:180px;box-sizing:border-box">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center"><dc-import name="Damla" seviye="{{depo}}" boyut="74" hint-size="74px,78px"></dc-import></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between"><div><div class="t-md">Depo doluluğu</div><div class="b-md">Damla {{damlaAd}}</div></div><span style="color:#44483D"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    </a>
+  </div>
+  <div class="l-md" style="margin:24px 32px 4px">CİHAZ</div>
+  <div style="margin:0 16px;border-radius:16px;background:#F3F4E9;overflow:hidden">
+    <div class="li"><span style="color:#44483D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg></span><div style="flex:1"><div class="t-md" style="font-weight:400">LED Blink</div><div class="b-md">{{ledAlt}}</div></div>
+      <button class="sw" onClick="{{blink}}" aria-pressed="{{ledAcik}}" aria-label="LED'i 5 kez yak" style="background:{{tgZemin}};justify-content:{{tgYon}};border:2px solid {{swKenar}}"><span style="width:{{swTop}};height:{{swTop}};border-radius:50%;background:{{swTopRenk}};display:flex;align-items:center;justify-content:center;color:#4C662B;transition:all .2s">{{swIc}}</span></button></div>
+    <div style="height:1px;background:#C5C8BA;margin:0 16px;opacity:.6"></div>
+    <div class="li"><span style="color:#44483D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM8 10h2M8 14h8"></path></svg></span><div style="flex:1"><div class="t-md" style="font-weight:400">Cihaz ID</div><div class="b-md">ESP32-84F3</div></div></div>
+    <div class="li"><span style="color:#44483D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M10 16.5a3 3 0 0 1 4 0M12 19.5v.01"></path></svg></span><div style="flex:1"><div class="t-md" style="font-weight:400">Bağlantı</div><div class="b-md" style="color:{{bRenk}}">{{baglanti}}</div></div></div>
+    <div class="li"><span style="color:#44483D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2"></path></svg></span><div style="flex:1"><div class="t-md" style="font-weight:400">Son güncelleme</div><div class="b-md">13:59</div></div></div>
+  </div>
+  <button class="fb" style="align-self:flex-start;margin:12px 12px 0;background:transparent;color:#4C662B;padding:0 12px">Eşleşme kodunu değiştir</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"depo":{"editor":"range","min":0,"max":100,"step":1,"default":78,"section":"Veri"},"baglanti":{"editor":"enum","options":["Bağlı","Bağlanıyor","Sessiz","Kopuk"],"default":"Bağlı","section":"Veri"},"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { led: false }; }
+  componentWillUnmount(){ clearTimeout(this.t); }
+  renderVals() {
+    const p = this.props, b = p.baglanti ?? 'Bağlı', on = this.state.led, d = Number(p.depo ?? 78);
+    const B = { 'Bağlı': ['Bağlı', '#2F8F3A', 'Cihaz bağlı'], 'Bağlanıyor': ['Bağlanıyor', '#8A877E', 'Bağlanıyor…'], 'Sessiz': ['Sessiz', '#C9771E', 'Karttan veri gelmiyor'], 'Kopuk': ['Kopuk', '#C2372B', 'Karta ulaşılamıyor'] }[b] || ['Bağlı', '#2F8F3A', 'Cihaz bağlı'];
+    const dA = d >= 80 ? 'Dopdolu' : d >= 50 ? 'Rahat' : d >= 35 ? 'Hatırlatma' : d >= 20 ? 'Uyarı' : d >= 10 ? 'Kızgın' : d >= 1 ? 'Öfke' : 'Boş';
+    return {
+      depo: d, damlaAd: dA, baglanti: B[0], bRenk: B[1], bYazi: B[2], bUst: B[0].toLocaleUpperCase('tr'),
+      ledAcik: on, tgZemin: on ? '#4C662B' : '#E8E9DE', tgYon: on ? 'flex-end' : 'flex-start', swKenar: on ? '#4C662B' : '#75796C', swTop: on ? '24px' : '16px', swTopRenk: on ? '#FFFFFF' : '#75796C', swIc: on ? '✓' : '',
+      ledAlt: on ? 'Kartın LED’i yanıp sönüyor…' : 'Kartın LED’ini 5 kez yakar', ledBtn: on ? 'Yanıyor…' : 'Yak ×5',
+      blink: () => { if (this.state.led) return; this.setState({ led: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ led: false }), 5000); }
+    };
+  }
+}
+</script>
+</body>
+</html>

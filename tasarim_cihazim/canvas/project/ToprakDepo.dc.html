@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Toprak · Depo Doluluğu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+.k{background:#FFFFFF;border:1px solid #E7DFD2;border-radius:18px}
+.btn{font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible{outline:3px solid #A9BF8E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;min-height:1040px;box-sizing:border-box;background:#F3EEE6;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#2A2620;padding:12px 18px 28px;display:flex;flex-direction:column;gap:14px">
+  <header style="display:flex;align-items:center;gap:10px">
+    <button class="btn" aria-label="Geri" style="width:44px;border:0;background:transparent;color:#2A2620;margin-left:-10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <div style="flex:1"><h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">Depo Doluluğu</h1><div style="font-size:13px;font-weight:600;color:#6E665B">Son ölçüm 2 sn önce</div></div>
+    <button class="btn" aria-label="Depo ayarları" style="width:44px;border:1px solid #E1D8C9;background:#FFFFFF;color:#2A2620"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg></button>
+  </header>
+
+  <div role="tablist" style="display:flex;gap:22px;border-bottom:1px solid #E1D8C9">
+    <button role="tab" onClick="{{toGenel}}" class="btn" style="border:0;border-radius:0;background:transparent;padding:0;color:{{tGenelFg}};box-shadow:inset 0 -3px 0 {{tGenelAlt}}">Genel bakış</button>
+    <button role="tab" onClick="{{toDetay}}" class="btn" style="border:0;border-radius:0;background:transparent;padding:0;color:{{tDetayFg}};box-shadow:inset 0 -3px 0 {{tDetayAlt}}">Sensör detayı</button>
+  </div>
+
+  <section class="k" style="padding:18px 18px 16px;display:flex;gap:14px;align-items:stretch">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+      <div><div style="font-size:13px;font-weight:600;color:#6E665B">Depo doluluk oranı</div><div style="font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums">{{yuzde}}</div>
+      <span style="display:inline-block;margin-top:4px;font-size:13px;font-weight:800;padding:4px 11px;border-radius:9px;background:{{pBg}};color:{{pFg}}">{{durumAd}}</span></div>
+      <dc-import name="Damla" seviye="{{sev}}" olcum-yok="{{yok}}" boyut="120" hint-size="120px,133px"></dc-import>
+    </div>
+    <div style="display:flex;gap:8px;align-items:stretch">
+      <div style="width:76px;height:250px;border:2px solid #CFC3AF;border-radius:16px 16px 18px 18px;position:relative;overflow:hidden;background:#FBF8F3">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:{{sevYuzde}};background:linear-gradient(180deg,#9FD0E8,#5DA9CF);transition:height .7s cubic-bezier(.2,.8,.2,1)"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;font-size:11px;font-weight:700;color:#7A7165;padding:2px 0"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+    </div>
+  </section>
+
+  <sc-if value="{{genel}}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <section class="k" style="padding:4px 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;height:52px;border-bottom:1px solid #F0EAE0"><span style="font-size:15px;font-weight:600">Su yüksekliği</span><span style="font-size:17px;font-weight:800;font-variant-numeric:tabular-nums">{{yukseklik}}</span></div>
+      <div style="display:flex;gap:10px;padding:12px 0 14px"><span style="width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:{{pFg}}"></span><p style="margin:0;font-size:14px;line-height:1.45;color:#4A433A">{{durumMetni}}</p></div>
+    </section>
+
+    <section class="k" style="padding:14px 16px">
+      <h2 style="margin:0 0 12px;font-size:16px;font-weight:800">Seviye ölçeği</h2>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px">
+        <sc-for list="{{bantlar}}" as="c" hint-placeholder-count="4">
+        <button class="btn" onClick="{{c.sec}}" aria-pressed="{{c.secili}}" style="height:auto;flex-direction:column;gap:4px;border:0;background:transparent;padding:0;color:#2A2620">
+          <i style="display:block;width:100%;height:8px;border-radius:4px;background:{{c.renk}};opacity:{{c.op}}"></i>
+          <span style="font-size:12.5px;font-weight:{{c.kalin}}">{{c.ad}}</span><span style="font-size:11px;font-weight:600;color:#7A7165">{{c.aralik}}</span>
+        </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#EDE5D7">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5A3E" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.01"></path></svg>
+      <p style="margin:0;font-size:13.5px;line-height:1.45;color:#4A433A">Depo doluluk oranı %20’nin altına düştüğünde uyarı verilir.</p>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{detay}}" hint-placeholder-val="{{ false }}">
+  <section class="k" style="padding:4px 16px">
+    <sc-for list="{{satirlar}}" as="r" hint-placeholder-count="5">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:52px;border-bottom:1px solid #F0EAE0"><span style="font-size:15px;font-weight:600">{{r.ad}}</span><span style="font-size:15px;font-weight:800">{{r.deger}}</span></div>
+    </sc-for>
+    <p style="margin:12px 0;font-size:13px;line-height:1.45;color:#6E665B">Su yüksekliği, doluluk oranı ile deponun iç yüksekliğinden hesaplanır. İç yüksekliği sağ üstteki ayardan değiştir.</p>
+  </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"seviye":{"editor":"range","min":0,"max":100,"step":1,"default":76,"section":"Veri"},"olcumYok":{"editor":"boolean","default":false,"section":"Veri"},"depoCm":{"editor":"float","default":15,"unit":"cm","section":"Veri"},"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { tab: 'genel', sec: null, secFor: null }; }
+  renderVals() {
+    const s = this.state, p = this.props, cm = Number(p.depoCm ?? 15);
+    const yok = p.olcumYok === true, v = yok ? null : (s.sec !== null && s.secFor === p.seviye ? s.sec : Number(p.seviye ?? 76));
+    const a = v === null ? 7 : v >= 80 ? 0 : v >= 50 ? 1 : v >= 35 ? 2 : v >= 20 ? 3 : v >= 10 ? 4 : v >= 1 ? 5 : 6;
+    const ad = ['Dopdolu', 'Yeterli', 'Yarıya indi', 'Azalıyor', 'Kritik', 'Çok kritik', 'Boş', 'Ölçüm yok'][a];
+    const grup = a <= 1 ? 0 : a <= 3 ? 1 : a <= 5 ? 2 : 3;
+    const R = [['#E3EAD6', '#3F5A2C'], ['#F6EACB', '#7A5300'], ['#F6DCD2', '#9B2E1C'], ['#EAE6DF', '#5E574C']][grup];
+    const metin = ['Su seviyesi yeterli. Sulama sistemi normal çalışıyor.', 'Su azalıyor. Birkaç gün içinde depoyu doldurman iyi olur.', 'Depo kritik seviyede. Sulamalar aksamasın diye su ekle.', a === 6 ? 'Depo boş. Su eklenene kadar sulama yapılamaz.' : 'Depo sensörü ölçüm yapamıyor. Kartın bağlantısını kontrol et.'][grup];
+    const h = v === null ? '–' : (v * cm / 100).toFixed(1).replace('.', ',') + ' cm';
+    const B = [[10, 'Kritik', '%0–19', '#C4563C', v !== null && v < 20], [30, 'Azalıyor', '%20–49', '#D9A21E', v !== null && v >= 20 && v < 50], [65, 'Yeterli', '%50–79', '#6E9B48', v !== null && v >= 50 && v < 80], [92, 'Dopdolu', '%80+', '#3F7A22', v !== null && v >= 80]];
+    const g = s.tab === 'genel';
+    return {
+      genel: g, detay: !g, toGenel: () => this.setState({ tab: 'genel' }), toDetay: () => this.setState({ tab: 'detay' }),
+      tGenelFg: g ? '#2A2620' : '#7A7165', tGenelAlt: g ? '#4F6B3A' : 'transparent', tDetayFg: g ? '#7A7165' : '#2A2620', tDetayAlt: g ? 'transparent' : '#4F6B3A',
+      sev: v === null ? 0 : v, yok, sevYuzde: (v === null ? 0 : v) + '%', yuzde: v === null ? '–' : '%' + Math.round(v),
+      durumAd: ad, pBg: R[0], pFg: R[1], durumMetni: metin, yukseklik: h,
+      bantlar: B.map(([lvl, adi, aralik, renk, on]) => ({ ad: adi, aralik, renk, secili: on, op: on ? 1 : .35, kalin: on ? 800 : 600, sec: () => this.setState({ sec: lvl, secFor: p.seviye }) })),
+      satirlar: [{ ad: 'Doluluk', deger: v === null ? '–' : '%' + Math.round(v) }, { ad: 'Su yüksekliği', deger: h }, { ad: 'Depo iç yüksekliği', deger: String(cm).replace('.', ',') + ' cm' }, { ad: 'Durum', deger: ad }, { ad: 'Son ölçüm', deger: '2 sn önce' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

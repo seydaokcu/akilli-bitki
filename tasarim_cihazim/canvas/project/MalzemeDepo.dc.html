@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Malzeme · Depo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+*{-webkit-tap-highlight-color:transparent}
+.ic{width:48px;height:48px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#44483D;cursor:pointer}
+.fb{height:40px;padding:0 24px;border-radius:20px;border:0;font-size:14px;font-weight:500;letter-spacing:.01em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ob{background:transparent;border:1px solid #75796C;color:#4C662B}
+.chip{height:32px;padding:0 12px;border-radius:8px;border:1px solid #C5C8BA;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:#44483D}
+.seg{flex:1;height:40px;border:1px solid #75796C;background:transparent;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#1A1C16}
+.t-lg{font-size:22px;font-weight:400;line-height:28px}
+.t-md{font-size:16px;font-weight:500;line-height:24px;letter-spacing:.01em}
+.b-md{font-size:14px;line-height:20px;color:#44483D}
+.l-md{font-size:12px;font-weight:500;letter-spacing:.04em;color:#44483D}
+.li{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;box-sizing:border-box}
+.ic:focus-visible,.fb:focus-visible,.seg:focus-visible,.tile:focus-visible,.car:focus-visible,.sw:focus-visible{outline:3px solid #4C662B;outline-offset:2px}
+.car{flex:none;width:92px;height:132px;border-radius:28px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 12px;gap:6px;transition:background .2s,width .25s}
+.sw{width:52px;height:32px;border-radius:16px;padding:0 4px;box-sizing:border-box;display:flex;align-items:center;cursor:pointer;transition:background .2s}
+input[type=range]{width:100%;accent-color:#4C662B}
+</style>
+</helmet>
+<div style="width:390px;min-height:1080px;box-sizing:border-box;background:#F9FAEF;color:#1A1C16;font-family:'Roboto Flex',Roboto,system-ui,sans-serif;padding:4px 0 32px;display:flex;flex-direction:column">
+  <div style="height:64px;display:flex;align-items:center;gap:4px;padding:0 4px">
+    <a href="MalzemeCihazim.dc.html" class="ic" aria-label="Geri"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"></path></svg></a>
+    <h1 class="t-lg" style="margin:0;flex:1">Depo doluluğu</h1>
+    <button class="ic" aria-label="Depo ayarları" onClick="{{toDetay}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"></path></svg></button>
+  </div>
+  <div role="tablist" style="display:flex;margin:4px 16px 16px">
+    <button role="tab" class="seg" aria-selected="{{genel}}" onClick="{{toGenel}}" style="border-radius:20px 0 0 20px;background:{{tG}}"><span style="display:{{tGi}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Genel bakış</button>
+    <button role="tab" class="seg" aria-selected="{{detay}}" onClick="{{toDetay}}" style="border-radius:0 20px 20px 0;margin-left:-1px;background:{{tD}}"><span style="display:{{tDi}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Sensör detayı</button>
+  </div>
+  <sc-if value="{{genel}}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <section style="margin:0 16px;border-radius:28px;background:#D6E7F2;padding:20px 20px 22px;position:relative;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="flex:1"><div class="l-md" style="color:#2D4A5C">DOLULUK</div><div style="font-size:57px;line-height:64px;letter-spacing:-.02em;color:#0F2A3A">{{yuzde}}</div>
+          <span class="chip" style="height:28px;margin-top:6px;border:0;background:rgba(255,255,255,.7);color:{{renk}}"><span style="width:8px;height:8px;border-radius:50%;background:{{renk}}"></span>{{ad}}</span></div>
+        <dc-import name="Damla" seviye="{{sev}}" olcum-yok="{{yok}}" boyut="136" hint-size="136px,143px"></dc-import>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;margin-top:18px;height:4px">
+        <div style="height:4px;border-radius:2px;background:#1F6A8F;width:calc({{sevW}} - 2px);transition:width .5s"></div>
+        <div style="height:4px;border-radius:2px;background:rgba(31,106,143,.25);flex:1"></div>
+        <div style="width:4px;height:4px;border-radius:50%;background:#1F6A8F"></div>
+      </div>
+    </section>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px">
+      <div style="border-radius:16px;background:#EEEFE3;padding:14px 16px"><div class="l-md">SU YÜKSEKLİĞİ</div><div style="font-size:24px;line-height:32px;margin-top:2px">{{yukseklik}}</div></div>
+      <div style="border-radius:16px;background:#EEEFE3;padding:14px 16px"><div class="l-md">DEPO YÜKSEKLİĞİ</div><div style="font-size:24px;line-height:32px;margin-top:2px">{{depoIc}}</div></div>
+    </div>
+    <section role="status" style="margin:0 16px;border-radius:12px;background:#F3F4E9;padding:16px;display:flex;gap:14px">
+      <span style="flex:none;width:40px;height:40px;border-radius:50%;background:{{renk}};color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"></path></svg></span>
+      <div><h2 class="t-md" style="margin:0">Depo durumu</h2><p class="b-md" style="margin:2px 0 0">{{metin}} Doluluk %20’nin altına inince bildirim gelir.</p></div>
+    </section>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin:12px 16px 0"><h2 class="t-md" style="margin:0">Damla'nın halleri</h2><span class="l-md">Kaydır ve dokun</span></div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none">
+      <sc-for list="{{haller}}" as="c" hint-placeholder-count="7">
+      <button class="car" onClick="{{c.sec}}" aria-pressed="{{c.secili}}" aria-label="{{c.ad}}, {{c.aralik}}" style="background:{{c.zemin}};width:{{c.gen}}">
+        <dc-import name="Damla" seviye="{{c.lvl}}" boyut="60" hint-size="60px,63px"></dc-import>
+        <span style="font-size:13px;font-weight:500;color:#1A1C16">{{c.ad}}</span><span class="l-md" style="margin-top:-6px">{{c.aralik}}</span>
+      </button>
+      </sc-for>
+    </div>
+    <p class="b-md" style="margin:0 16px">{{secMetin}}</p>
+  </div>
+  </sc-if>
+  <sc-if value="{{detay}}" hint-placeholder-val="{{ false }}">
+  <section style="margin:0 16px;border-radius:12px;background:#F3F4E9;overflow:hidden">
+    <sc-for list="{{satirlar}}" as="r" hint-placeholder-count="5"><div class="li"><div class="t-md" style="font-weight:400;flex:1">{{r.ad}}</div><span class="b-md">{{r.deger}}</span></div></sc-for>
+    <p class="b-md" style="margin:4px 16px 16px">Su yüksekliği, doluluk ve depo iç yüksekliğinden hesaplanır.</p>
+  </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"seviye":{"editor":"range","min":0,"max":100,"step":1,"default":76,"section":"Veri"},"olcumYok":{"editor":"boolean","default":false,"section":"Veri"},"depoCm":{"editor":"float","default":15,"unit":"cm","section":"Veri"},"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { tab: 'genel', sec: null, secFor: null }; }
+  renderVals() {
+    const s = this.state, p = this.props, cm = Number(p.depoCm ?? 15), g = s.tab === 'genel';
+    const olcum = p.olcumYok === true ? null : Number(p.seviye ?? 76);
+    const onizle = s.sec !== null && s.secFor === p.seviye, v = onizle ? s.sec : olcum;
+    const asama = x => x === null ? 7 : x >= 80 ? 0 : x >= 50 ? 1 : x >= 35 ? 2 : x >= 20 ? 3 : x >= 10 ? 4 : x >= 1 ? 5 : 6;
+    const A = [
+      ['Dopdolu', '%80–100', 92, '80', '#3F8A3A', 'Depo dopdolu. Sulama normal çalışıyor.'],
+      ['Rahat', '%50–79', 65, '50', '#6E9A35', 'Su yeterli. Bir süre su eklemen gerekmez.'],
+      ['Hatırlatma', '%35–49', 42, '35', '#B8932A', 'Depo yarıya indi. Birkaç gün içinde doldurman iyi olur.'],
+      ['Uyarı', '%20–34', 27, '20', '#D08A23', 'Depo azalıyor. Bugün doldurman iyi olur.'],
+      ['Kızgın', '%10–19', 15, '10', '#CF6A2E', 'Kritik seviye. Bitkiler susuz kalmasın diye hemen su ekle.'],
+      ['Öfke', '%1–9', 5, '1', '#C2452E', 'Depo bitmek üzere. Hemen su ekle.'],
+      ['Boş', '%0', 0, '0', '#8E4A3E', 'Depo boş. Su eklenene kadar pompa çalışmaz.'],
+      ['Ölçüm yok', '–', null, '', '#8A877E', 'Depo sensörü ölçüm yapamıyor. Kartın bağlantısını kontrol et.']];
+    const a = asama(v), z = A[a], cmT = x => (x * cm / 100).toFixed(1).replace('.', ',') + ' cm';
+    const T = { y: 0, h: 0 }, su = v === null ? 0 : v;
+    return {
+      genel: g, detay: !g, toGenel: () => this.setState({ tab: 'genel' }), toDetay: () => this.setState({ tab: 'detay' }),
+      tG: g ? '#DCE7C8' : 'transparent', tGf: g ? '#404A33' : '#1A1C16', tD: g ? 'transparent' : '#DCE7C8', tDf: g ? '#1A1C16' : '#404A33',
+      tGi: g ? 'inline-flex' : 'none', tDi: g ? 'none' : 'inline-flex', tGc: g ? 'transparent' : 'transparent', tDc: g ? 'transparent' : 'transparent',
+      sev: su, yok: v === null, sayi: v === null ? '–' : String(Math.round(v)), yuzde: v === null ? '–' : '%' + Math.round(v), sevW: su + '%',
+      suY: T.y + T.h * (1 - su / 100), suH: T.h * su / 100,
+      yukseklik: v === null ? '–' : cmT(v), depoIc: String(cm).replace('.', ',') + ' cm',
+      ad: z[0], adKucuk: z[0].toLocaleLowerCase('tr'), aralik: z[1], renk: z[4], metin: z[5], onizle,
+      secMetin: onizle ? 'Önizleme. Gerçek ölçüme dönmek için tekrar dokun.' : z[5],
+      haller: A.slice(0, 7).map((c, i) => { const on = a === i; return { lvl: c[2], ad: c[0], aralik: c[1], esik: c[3], renk: c[4], secili: on,
+        vurgu: on ? c[4] : 'transparent', zemin: on ? '#CDEDA3' : '#E8E9DE', gen: on ? '112px' : '92px', yazi: on ? '#1A1C16' : '#44483D', kalin: on ? '800' : '500', olcek: on ? 'scale(1.15)' : 'scale(1)', tik: on ? 1 : 0,
+        sec: () => this.setState(onizle && s.sec === c[2] ? { sec: null, secFor: null } : { sec: c[2], secFor: p.seviye }) }; }),
+      satirlar: [{ ad: 'Doluluk', deger: olcum === null ? '–' : '%' + Math.round(olcum) }, { ad: 'Su yüksekliği', deger: olcum === null ? '–' : cmT(olcum) }, { ad: 'Depo iç yüksekliği', deger: String(cm).replace('.', ',') + ' cm' }, { ad: 'Damla', deger: A[asama(olcum)][0] }, { ad: 'Son ölçüm', deger: '2 sn önce' }] };
+  }
+}
+</script>
+</body>
+</html>

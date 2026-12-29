@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Nem grafiği</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:{{W}}px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:{{metin}}">
+  <svg width="{{W}}" height="{{H}}" viewBox="{{vb}}" role="img" aria-label="Son 24 saatte iki bitkinin toprak nemi" style="display:block">
+    <defs>
+      <linearGradient id="{{g1}}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{renk1}}" stop-opacity=".22"></stop><stop offset="1" stop-color="{{renk1}}" stop-opacity="0"></stop></linearGradient>
+      <linearGradient id="{{g2}}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{renk2}}" stop-opacity=".22"></stop><stop offset="1" stop-color="{{renk2}}" stop-opacity="0"></stop></linearGradient>
+    </defs>
+    <path d="{{izgaraD}}" stroke="{{izgara}}" stroke-width="1" fill="none"></path>
+    <text x="0" y="{{y100}}" font-size="11" fill="{{metin}}">%100</text>
+    <text x="0" y="{{y75}}" font-size="11" fill="{{metin}}">%75</text>
+    <text x="0" y="{{y50}}" font-size="11" fill="{{metin}}">%50</text>
+    <text x="0" y="{{y25}}" font-size="11" fill="{{metin}}">%25</text>
+    <text x="0" y="{{y0}}" font-size="11" fill="{{metin}}">%0</text>
+    <path d="{{alan1}}" fill="{{u1}}"></path>
+    <path d="{{alan2}}" fill="{{u2}}"></path>
+    <path d="{{cizgi1}}" stroke="{{renk1}}" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+    <path d="{{cizgi2}}" stroke="{{renk2}}" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+    <path d="{{nokta1}}" fill="{{nokta}}" stroke="{{renk1}}" stroke-width="2"></path>
+    <path d="{{nokta2}}" fill="{{nokta}}" stroke="{{renk2}}" stroke-width="2"></path>
+  </svg>
+  <div style="display:flex;justify-content:space-between;padding-left:{{solPx}}px;margin-left:-14px;margin-right:-14px;font-size:11px;font-weight:600">
+    <sc-for list="{{saatler}}" as="s" hint-placeholder-count="7"><span style="width:36px;text-align:center">{{s}}</span></sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"genislik":{"editor":"int","default":330},"yukseklik":{"editor":"int","default":170},"renk1":{"editor":"color","default":"#6E9B2F"},"renk2":{"editor":"color","default":"#E39B2C"},"metin":{"editor":"color","default":"#6B7160"},"izgara":{"editor":"color","default":"#ECE6D6"},"nokta":{"editor":"color","default":"#FFFFFF"},"$preview":{"width":340,"height":210}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, W = Number(p.genislik ?? 330), H = Number(p.yukseklik ?? 170);
+    const L = 36, R = 8, T = 8, B = 6, iw = W - L - R, ih = H - T - B;
+    const b1 = [66, 72, 82, 64, 78, 64, 88], b2 = [48, 55, 64, 47, 60, 47, 68];
+    const X = i => L + iw * i / (b1.length - 1), Y = v => T + ih * (1 - v / 100);
+    const yol = a => a.map((v, i) => i ? 'C' + (X(i - 1) + iw / 12) + ' ' + Y(a[i - 1]) + ' ' + (X(i) - iw / 12) + ' ' + Y(v) + ' ' + X(i) + ' ' + Y(v) : 'M' + X(0) + ' ' + Y(v)).join(' ');
+    const alan = a => yol(a) + ' L' + X(a.length - 1) + ' ' + Y(0) + ' L' + X(0) + ' ' + Y(0) + ' Z';
+    const nk = a => a.map((v, i) => 'M' + (X(i) - 3.5) + ' ' + Y(v) + ' a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0').join(' ');
+    const r1 = p.renk1 ?? '#6E9B2F', r2 = p.renk2 ?? '#E39B2C', id = (r1 + r2).replace(/[^0-9a-zA-Z]/g, '');
+    return {
+      W, H, vb: '0 0 ' + W + ' ' + H, renk1: r1, renk2: r2, metin: p.metin ?? '#6B7160', izgara: p.izgara ?? '#ECE6D6', nokta: p.nokta ?? '#FFFFFF',
+      g1: 'a' + id, g2: 'b' + id, u1: 'url(#a' + id + ')', u2: 'url(#b' + id + ')',
+      izgaraD: [0, 25, 50, 75, 100].map(v => 'M' + L + ' ' + Y(v) + ' H' + (W - R)).join(' '),
+      y100: Y(100) + 4, y75: Y(75) + 4, y50: Y(50) + 4, y25: Y(25) + 4, y0: Y(0) + 2,
+      alan1: alan(b1), alan2: alan(b2), cizgi1: yol(b1), cizgi2: yol(b2), nokta1: nk(b1), nokta2: nk(b2),
+      solPx: L, saatler: ['14:00', '18:00', '22:00', '02:00', '06:00', '10:00', 'Şimdi']
+    };
+  }
+}
+</script>
+</body>
+</html>

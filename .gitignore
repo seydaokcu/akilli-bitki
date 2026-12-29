@@ -34,3 +34,8 @@ ai_backend/.env
 flutter_app/test/ak_diff/
 flutter_app/android/.kotlin/
 flutter_app/android/build/
+
+# Firebase CLI hata ayıklama günlüğü (oturum bilgisi içerebilir)
+firebase-debug.log
+# KiCad yerel geçmişi (kendi git deposu)
+donanim_sema/.history/

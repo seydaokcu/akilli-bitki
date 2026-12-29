@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -689,6 +690,44 @@ Future<void> confirmSignOut(BuildContext context) async {
     ),
   );
   if (ok == true) await AuthService.instance.signOut();
+}
+
+/// Hesabı ve bulut verilerini kalıcı olarak silme (Profil → Hesabı sil).
+Future<void> confirmDeleteAccount(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Hesabı sil'),
+      content: const Text(
+          'Hesabın, bitkilerin, analiz geçmişin ve Çiko sohbetlerin kalıcı olarak silinir. Bu işlem geri alınamaz.\n\n'
+          'Ortak bir evdeysen evden ayrılırsın; evdeki bitkiler diğer üyelerde kalır.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          style: TextButton.styleFrom(foregroundColor: const Color(0xFFC2410C)),
+          child: const Text('Kalıcı olarak sil'),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final m = ScaffoldMessenger.of(context);
+  try {
+    await AuthService.instance.deleteAccount();
+    m.showSnackBar(const SnackBar(content: Text('Hesabın silindi.')));
+  } on FirebaseAuthException catch (e) {
+    if (e.code == 'requires-recent-login') {
+      await AuthService.instance.signOut();
+      m.showSnackBar(const SnackBar(
+          duration: Duration(seconds: 6),
+          content: Text('Verilerin silindi. Güvenlik için hesabı silmeden önce yeniden giriş yapman gerekiyor; giriş yapıp Profil → Hesabı sil adımını tekrarla.')));
+    } else {
+      m.showSnackBar(SnackBar(content: Text(AuthService.messageFor(e))));
+    }
+  } catch (e) {
+    m.showSnackBar(const SnackBar(content: Text('Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.')));
+  }
 }
 
 // Döngüsel içe aktarmayı önlemek için sulama sayfası ayrı dosyada.

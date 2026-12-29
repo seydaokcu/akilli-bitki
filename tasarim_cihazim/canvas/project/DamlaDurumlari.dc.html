@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Damla ifadeleri</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:900px;height:420px;box-sizing:border-box;background:#F6F1E4;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#233018;padding:28px 32px;display:flex;flex-direction:column;gap:18px">
+  <div>
+    <h1 style="margin:0;font-size:26px;font-weight:800">Damla, deponun doluluğuna göre yüzünü değiştirir</h1>
+    <p style="margin:6px 0 0;font-size:15px;color:#5F6752">Eşikler uygulamadaki DamlaAsama ile aynı. Gövde tek görsel; gözler, kaşlar, ağız, yanaklar ve gözyaşı üstüne çizilir, değer değişince yumuşakça geçer.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;flex:1">
+    <sc-for list="{{haller}}" as="h" hint-placeholder-count="8">
+    <div style="background:#FFFDF7;border:1px solid #ECE4CF;border-radius:20px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <dc-import name="Damla" seviye="{{h.lvl}}" olcum-yok="{{h.yok}}" boyut="84" hint-size="84px,88px"></dc-import>
+      <span style="font-size:14px;font-weight:800;text-align:center">{{h.ad}}</span>
+      <span style="font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:10px;background:{{h.bg}};color:{{h.fg}}">{{h.aralik}}</span>
+    </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const G = ['#E4EFD2', '#3B6420'], Y = ['#FBEFCF', '#7A5300'], R = ['#FBE0D9', '#9B2E1C'], N = ['#ECEDEA', '#4E554A'];
+    const rows = [[92, 'Dopdolu', '%80+', G], [62, 'Rahat', '%50–79', G], [42, 'Hatırlatma', '%35–49', Y], [26, 'Uyarı', '%20–34', Y], [14, 'Kızgın', '%10–19', R], [5, 'Öfke', '%1–9', R], [0, 'Boş', '%0', N], [0, 'Ölçüm yok', 'sensör yok', N]];
+    return { haller: rows.map(([lvl, ad, aralik, c], i) => ({ lvl, ad, aralik, yok: i === 7, bg: c[0], fg: c[1] })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sera arka planı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div aria-hidden="true" style="position:relative;width:390px;height:{{H}}px;overflow:hidden;background:linear-gradient(180deg,#E4EAD2 0px,#EEEEDC 260px,#F5EFE0 520px,#F4EDDC {{H}}px)">
+  <svg width="390" height="460" viewBox="0 0 390 460" style="position:absolute;left:0;top:0">
+    <defs>
+      <linearGradient id="cam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop></linearGradient>
+      <linearGradient id="yb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8C76A"></stop><stop offset="1" stop-color="#6E973A"></stop></linearGradient>
+    </defs>
+    <path d="M-60 460 Q195 -150 450 460Z" fill="url(#cam)"></path>
+    <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity=".8"><path d="M-60 460 Q195 -150 450 460"></path><path d="M-10 460 Q195 -60 400 460"></path></g>
+    <g fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity=".55"><path d="M195 6 V460 M118 40 V460 M272 40 V460 M52 120 V460 M338 120 V460 M-20 150 H410 M-20 250 H410 M-20 350 H410"></path></g>
+    <g opacity=".55">
+      <rect x="-6" y="250" width="58" height="6" rx="2" fill="#C9A876"></rect>
+      <path d="M8 250 h30 l-4 -26 h-22z" fill="#D49A66"></path>
+      <path d="M23 224 C10 200 0 196 -8 196 C2 214 12 222 23 224Z M23 224 C30 196 44 186 56 186 C48 206 36 220 23 224Z M23 224 C18 196 22 180 30 170 C34 192 30 212 23 224Z" fill="url(#yb)"></path>
+      <rect x="338" y="236" width="58" height="6" rx="2" fill="#C9A876"></rect>
+      <path d="M350 236 h30 l-4 -24 h-22z" fill="#D49A66"></path>
+      <path d="M365 212 C352 190 340 184 330 186 C338 204 352 212 365 212Z M365 212 C372 188 386 180 398 180 C390 200 378 210 365 212Z" fill="url(#yb)"></path>
+    </g>
+  </svg>
+  <svg width="390" height="150" viewBox="0 0 390 150" style="position:absolute;left:0;bottom:0">
+    <defs><linearGradient id="ya" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A3C463"></stop><stop offset="1" stop-color="#5E8A2C"></stop></linearGradient></defs>
+    <path d="M-10 150 C4 104 30 74 78 62 C62 98 34 128 -10 150Z" fill="url(#ya)" opacity=".85"></path>
+    <path d="M-10 150 C26 122 64 116 108 122 C74 140 36 150 -10 150Z" fill="url(#ya)" opacity=".65"></path>
+    <path d="M400 150 C386 104 360 74 312 62 C328 98 356 128 400 150Z" fill="url(#ya)" opacity=".85"></path>
+    <path d="M400 150 C364 122 326 116 282 122 C316 140 354 150 400 150Z" fill="url(#ya)" opacity=".65"></path>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"yukseklik":{"editor":"int","default":1080},"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return { H: Number(this.props.yukseklik ?? 1080) }; }
+}
+</script>
+</body>
+</html>

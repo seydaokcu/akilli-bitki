@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cihazım üç tasarım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak, yumuşak, bahçe defteri gibi; referans görsellere yakın
+   IDEA: üç ekran tek bir renk ailesinde: bitki yeşil, su mavi, vurgu turuncu; her tasarım kendi zemin dilinde
+   PICTURE: her tasarım için yan yana üç telefon (Cihazım, Nem, Depo), maskotlar canlı
+   COLOUR and TYPE: tasarım başına tek palet; Nunito (yuvarlak, referanstaki yazıya yakın)
+   LAYOUT: tasarım başlığı, altında yatay kaydırılan 3 telefon */
+:root{color-scheme:light dark;--bg:light-dark(#ece6d8,#1b1f16);--ink:light-dark(#2d3320,#eceee0);--soft:light-dark(#646a55,#b6bba6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(4vw,14px)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:900;text-wrap:balance}
+.lede{color:var(--soft);max-width:70ch;margin:0}
+.yon{margin-top:clamp(28px,4vw,48px)}
+.yon h2{font-size:26px;margin:0;font-weight:900}
+.yon p{margin:2px 0 14px;color:var(--soft);max-width:70ch}
+.sw{display:inline-flex;gap:6px;vertical-align:middle;margin-left:10px}.sw i{width:18px;height:18px;border-radius:50%;border:2px solid #fff3}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px}
+.row>figure{margin:0;scroll-snap-align:start;flex:none}
+figcaption{font-weight:800;font-size:15px;margin:0 0 8px 6px;color:var(--soft)}
+/* telefon */
+.ph{width:360px;height:760px;border-radius:44px;background:#151910;padding:10px;box-shadow:0 26px 50px -28px #2b331c}
+.sc{height:100%;border-radius:35px;overflow:hidden auto;background:var(--z);color:var(--k);position:relative;scrollbar-width:none;font-size:14px}
+.sc::-webkit-scrollbar{display:none}
+.in{position:relative;padding:14px 16px 24px}
+.st{display:flex;justify-content:space-between;font-weight:800;font-size:14px;padding:0 8px 6px}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.bk{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--kart);box-shadow:0 6px 14px -8px #0005;flex:none}
+.hd h3{flex:1;margin:0;font-size:22px;white-space:nowrap;font-weight:900;color:var(--koyu);display:flex;align-items:center;justify-content:center;gap:8px;padding-right:42px;line-height:1.1}
+.hd h3 small{display:block;height:4px;border-radius:2px;background:var(--ana);opacity:.55;width:110px;margin:4px auto 0}
+.kart{background:var(--kart);border-radius:28px;padding:14px;box-shadow:0 14px 28px -22px #3d3a1c;margin-top:12px;position:relative}
+.cip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:16px;background:var(--acik);font-weight:900;font-size:15px;color:var(--koyu)}
+.dg{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:21px;font:800 14.5px Nunito,sans-serif;border:0;color:#fff;background:var(--ana);flex:1;box-shadow:0 8px 14px -10px var(--koyu)}
+.dg.ac{background:var(--kart2);color:var(--koyu);box-shadow:inset 0 0 0 1.5px var(--cizgi)}
+.k2{display:flex;gap:10px;margin-top:10px}
+.lab{font-size:12.5px;color:var(--sk);font-weight:700}
+.big{font-size:22px;font-weight:900;color:var(--koyu);line-height:1.15}
+.pl{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;border-radius:15px;font-weight:900;font-size:13.5px}
+.pl i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+.lg{display:flex;gap:12px;font-size:12px;font-weight:800}.lg span{display:flex;align-items:center;gap:4px}.lg b{width:16px;height:3px;border-radius:2px}
+.hal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center}
+.hal div{font-size:10.5px;font-weight:800;line-height:1.15;color:var(--sk)}
+.hal svg{width:100%;height:50px;overflow:visible}
+.hal div.on{color:var(--koyu)}.hal div.on span{background:var(--acik);border-radius:9px;display:block;padding:2px 0}
+.tg{width:54px;height:30px;border-radius:15px;background:var(--ana);padding:3px;display:flex;justify-content:flex-end;flex:none}.tg i{width:24px;height:24px;border-radius:50%;background:#fff}
+.go{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px}
+.info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;text-align:center;border-radius:28px;padding:12px 6px;margin-top:12px;font-size:11.5px;font-weight:700}
+.info>div+div{border-left:1px solid #fff3}
+.info b{display:block;font-size:12px;font-weight:900;white-space:nowrap}
+@media(max-width:420px){.ph{width:calc(100vw - 40px);height:740px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Cihazım, Nem ve Depo: üç tasarım</h1>
+  <p class="lede">Üçü de gönderdiğin görsellere yakın. Fark renk bütünlüğünde: üç ekran aynı paleti kullanıyor. Bitki ve düğmeler yeşil, su ile ilgili her şey aynı mavi, vurgular turuncu. Depo ekranında zıplayan yeni Damla var; Nem kartlarında yüzdeler, grafikte örnek veri. Telefonların içi kaydırılabilir.</p>
+  <div id="yonler"></div>
+</div>
+<script src="damla.js"></script>
+<script>
+{
+const T=[
+ {ad:'1 · Bahçe',not:'Görsellere en yakın olanı. Krem zemin, zeytin yeşili düğmeler; Depo da kahverengi değil, aynı yeşil ve su mavisiyle.',
+  z:'linear-gradient(#f7f1e3,#f3ecdb)',k:'#2f3b1c',koyu:'#3f5a1f',ana:'#5e8a2c',acik:'#e5edd1',kart:'#fbf7ec',kart2:'#fffdf6',cizgi:'#dcd3b8',sk:'#6b6f58',su:'#5aa5de',suA:'#e2f0fb',tur:'#ee9a2e',iz:'#e8ecd8',b2:'#ee9a2e',
+  nemKart:'#4f6e27',nemYazi:'#fff',depoKart:'#fbf7ec',info:'#4f6e27',blob:1},
+ {ad:'2 · Toprak',not:'Cihazım görselindeki sıcak dil üç ekrana yayıldı: adaçayı yeşili, kum ve kiremit tonları, organik lekeli zemin.',
+  z:'radial-gradient(120% 60% at 100% 100%,#e9c9a8 0,transparent 60%),radial-gradient(90% 40% at 0 30%,#e6e6cf 0,transparent 60%),#f3e9da',k:'#3a3424',koyu:'#4e5c30',ana:'#6c7f43',acik:'#e7e5cc',kart:'#faf3e8',kart2:'#fdf8ef',cizgi:'#e0d2bb',sk:'#776c58',su:'#6aa7c8',suA:'#e3eff4',tur:'#d9844a',iz:'#ece3d0',b2:'#d9844a',
+  nemKart:'#6c7f43',nemYazi:'#fff',depoKart:'#f1e2cc',info:'#5d6e39',blob:2},
+ {ad:'3 · Sabah',not:'Daha aydınlık ve ferah. Beyaza yakın kartlar, canlı yaprak yeşili, net su mavisi; kartlar düz, gölgeler hafif.',
+  z:'linear-gradient(#f5f3ea,#eef2e6)',k:'#22301e',koyu:'#2f5a2c',ana:'#4c8a45',acik:'#e1eedb',kart:'#fefdf9',kart2:'#fff',cizgi:'#dfe6d6',sk:'#5f6b58',su:'#3f97d6',suA:'#e2f0fa',tur:'#f0a33a',iz:'#e6eddf',b2:'#f0a33a',
+  nemKart:'#e1eedb',nemYazi:'#2f5a2c',depoKart:'#e2f0fa',info:'#fefdf9',blob:0}
+];
+const IMG='img/';
+const damlaIkon=(c,w=22)=>`<svg width="${w}" height="${w*1.2}" viewBox="0 0 20 24"><path d="M10 1.5C10 1.5 2.5 10 2.5 15a7.5 7.5 0 0015 0C17.5 10 10 1.5 10 1.5z" fill="${c}22" stroke="${c}" stroke-width="2"/><path d="M6.5 15.5a3.5 3.5 0 003 3" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+const yaprak=(c,w=30)=>`<svg width="${w}" height="${w*.7}" viewBox="0 0 30 21"><path d="M15 20C9 18 2 13 2 4c7 0 12 5 13 16z" fill="${c}" opacity=".75"/><path d="M15 20c1-11 6-16 13-16 0 9-7 14-13 16z" fill="${c}"/></svg>`;
+function halka(v,renk,iz,etiket,r=50,k=11,ikon=''){const C=2*Math.PI*r,s=r*2+k+4,c=s/2;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${iz}" stroke-width="${k}"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${renk}" stroke-width="${k}" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 ${c} ${c})"/>
+  <foreignObject x="0" y="0" width="${s}" height="${s}"><div xmlns="http://www.w3.org/1999/xhtml" style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05">${ikon}<b style="font-size:${r*.56}px;font-weight:900">%${v}</b><span style="font-size:10.5px;font-weight:800;opacity:.75">${etiket}</span></div></foreignObject></svg>`}
+function egri(p){let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`}return d}
+function grafik(t,seriler){const W=320,H=150,x0=34,y0=10,w=W-x0-8,h=H-34;
+  const sx=i=>x0+i*w/6,sy=v=>y0+h-v/100*h;let g='';
+  [0,25,50,75,100].forEach(v=>g+=`<text x="${x0-6}" y="${sy(v)+4}" text-anchor="end" font-size="10.5" font-weight="700" fill="${t.sk}">%${v}</text><line x1="${x0}" x2="${x0+w}" y1="${sy(v)}" y2="${sy(v)}" stroke="${t.iz}" stroke-width="1"/>`);
+  ['14:00','18:00','22:00','02:00','06:00','10:00','Şimdi'].forEach((s,i)=>i%1===0&&(g+=`<text x="${sx(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${t.sk}">${s}</text>`));
+  seriler.forEach(([v,c],j)=>{const p=v.map((y,i)=>[sx(i),sy(y)]),d=egri(p);
+    if(j===0)g+=`<path d="${d} L${sx(6)},${sy(0)} L${sx(0)},${sy(0)}Z" fill="${c}" opacity=".12"/>`;
+    g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.6"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="#fff" stroke="${c}" stroke-width="2.2"/>`).join('')});
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}">${g}</svg>`}
+const ust=(t,ikon,baslik)=>`<div class="st"><span>13:59</span><span>▂▄▆ ◔</span></div><div class="hd"><span class="bk">←</span><h3><span>${ikon}</span><span>${baslik}<small></small></span></h3></div>`;
+const blobR=['','30px 30px 30px 70px','70px 30px 30px 30px'];
+
+function cihazim(t){
+  const b=t.blob;
+  const nemS=b?`border-radius:${blobR[1]};`:'border-radius:28px;';
+  const depS=b?`border-radius:${blobR[2]};`:'border-radius:28px;';
+  const infoK=t.info==='#fefdf9';
+  return `<div class="in">${ust(t,yaprak(t.ana,34),'Cihazım')}
+  <div style="display:flex;align-items:center;gap:10px;background:${t.acik};border-radius:22px;padding:7px 14px 7px 7px;font-weight:900;font-size:16px;color:${t.koyu}"><span class="go" style="background:${t.ana};color:#fff;width:30px;height:30px;font-size:15px">✓</span>Cihaz bağlı<svg style="margin-left:auto" width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="${t.ana}" stroke-width="2.6" stroke-linecap="round"><path d="M2 7a16 16 0 0122 0M6 11a10 10 0 0114 0M10 15a4 4 0 016 0"/></svg></div>
+  <div style="position:relative;height:190px;margin-top:4px">
+    ${b===2?`<svg viewBox="0 0 330 190" style="position:absolute;inset:0"><path d="M0 150 C60 110 120 140 180 120 S300 90 330 110 V190 H0Z" fill="${t.acik}"/><g stroke="${t.ana}" stroke-width="1.6" fill="none" opacity=".45"><path d="M232 108 V58 L270 30 L308 58 V108"/><path d="M270 30 V108 M232 70 H308 M251 44 V108 M289 44 V108"/></g></svg>`:''}
+    ${b===1?`<svg viewBox="0 0 330 190" style="position:absolute;inset:0"><ellipse cx="165" cy="172" rx="130" ry="20" fill="${t.acik}"/></svg>`:''}
+    <img src="${IMG}leafy_cihaz.webp" alt="" style="position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:182px">
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:${b?-6:4}px;position:relative">
+    <div style="${nemS}background:${t.nemKart};color:${t.nemYazi};padding:16px 14px 14px;min-height:${b?224:206}px;display:flex;flex-direction:column;box-shadow:0 18px 28px -20px #2d3a15">
+      <img src="${IMG}leafy_nem_kart.webp" alt="" style="width:132px;align-self:center">
+      <div style="margin-top:auto;display:flex;align-items:flex-end;gap:6px"><div style="flex:1">${damlaIkon(t.nemYazi,16)}<div style="font-size:17px;font-weight:900;line-height:1.12">Nem<br>Sensörleri</div></div><span class="go" style="background:${t.nemYazi};color:${t.nemKart};flex:none">›</span></div>
+    </div>
+    <div style="${depS}background:${t.depoKart};color:${t.koyu};padding:16px 14px 14px;min-height:${b?224:206}px;display:flex;flex-direction:column;${b===2?'margin-top:22px;':''}box-shadow:0 18px 28px -20px #5a4a2a">
+      <div style="display:flex;align-items:flex-end;justify-content:center;height:96px"><svg viewBox="0 -60 240 280" style="width:70px;height:84px;overflow:visible">${damla(76,1,0)}</svg>
+        <svg width="46" height="64" viewBox="0 0 46 64"><rect x="11" y="1" width="24" height="9" rx="3" fill="#a9744b"/><rect x="3" y="10" width="40" height="52" rx="11" fill="#ffffffaa" stroke="${t.cizgi}" stroke-width="2"/><path d="M5 32 q9 -5 18 0 t18 0 V52 a9 9 0 0 1 -9 9 H14 a9 9 0 0 1 -9 -9Z" fill="${t.su}" opacity=".55"/></svg></div>
+      <div style="margin-top:auto;display:flex;align-items:flex-end;gap:6px"><div style="flex:1">${damlaIkon(t.su,16)}<div style="font-size:17px;font-weight:900;line-height:1.12">Depo<br>Doluluğu</div></div><span class="go" style="background:${t.ana};color:#fff;flex:none">›</span></div>
+    </div>
+  </div>
+  <div class="kart" style="display:flex;align-items:center;gap:12px;border-radius:26px;padding:12px 14px"><svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="${t.tur}" stroke-width="2.4" stroke-linecap="round"><path d="M8 20c0-3-4-5-4-10a9 9 0 0118 0c0 5-4 7-4 10z"/><path d="M9 24h8M10.5 28h5"/></svg><b style="font-size:18px;font-weight:900;color:${t.koyu};flex:1">LED Blink</b><span class="tg" style="background:${t.ana}"><i></i></span></div>
+  <div class="info" style="background:${t.info};color:${infoK?t.koyu:'#fff'};${infoK?`box-shadow:inset 0 0 0 1.5px ${t.cizgi}`:''}">
+    <div><b style="font-size:20px">⚙︎</b>Cihaz<br>Bilgileri</div><div><b>ESP32-84F3</b>Cihaz ID</div><div><b><span style="background:${infoK?t.acik:'#ffffff33'};padding:1px 8px;border-radius:9px">Bağlı</span></b>Bağlantı</div><div><b>13:59</b>Son güncelleme</div>
+  </div></div>`}
+
+function bitki(t,no,v,ses){
+  const b=t.blob,koyu=b===2&&no===1;
+  const zemin=koyu?t.nemKart:t.kart, yazi=koyu?'#fff':t.koyu;
+  return `<div class="kart" style="background:${zemin};color:${yazi};${b?`border-radius:${no===1?'34px 34px 34px 60px':'34px 60px 34px 34px'};`:''}padding:14px 14px 14px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><span class="cip" style="${koyu?'background:#ffffff26;color:#fff':''}">${yaprak(koyu?'#fff':t.ana,22)} Bitki ${no}</span><span class="pl" style="background:${koyu?'#ffffff26':t.acik};color:${yazi};padding:4px 12px">${ses}</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+      <img src="${IMG}leafy_bitki${no}.webp" alt="" style="width:150px">
+      <div style="color:${yazi}">${halka(v,koyu?'#fff':t.ana,koyu?'#ffffff30':t.iz,'Toprak Nemi',48,11,damlaIkon(koyu?'#fff':t.su,15))}</div>
+    </div>
+    <div style="text-align:center;font-size:12.5px;font-weight:700;opacity:.8;margin-top:2px">Eşik %40 · altına inince otomatik sulanır</div>
+    <div class="k2"><button class="dg" style="${koyu?`background:#fff;color:${t.nemKart}`:''}"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6h10v9a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 8l6-4M4 9H2"/></svg> Manuel Sula</button><button class="dg ac" style="${koyu?'background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff66':''}"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h16M2 8h16M2 13h16"/><circle cx="7" cy="3" r="2" fill="#fff"/><circle cx="13" cy="8" r="2" fill="#fff"/><circle cx="6" cy="13" r="2" fill="#fff"/></svg> Eşik Ayarla</button></div>
+  </div>`}
+
+function nem(t){
+  return `<div class="in">${ust(t,damlaIkon(t.ana,24),'Nem Sensörleri')}
+  ${bitki(t,1,58,'İyi')}${bitki(t,2,72,'Çok ıslak')}
+  <div class="kart"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px"><b style="font-size:15px;font-weight:900;color:${t.koyu}">Son 24 saatlik nem</b><div class="lg"><span><b style="background:${t.ana}"></b>Bitki 1</span><span><b style="background:${t.b2}"></b>Bitki 2</span></div></div>
+  ${grafik(t,[[[70,74,84,62,78,64,88],t.ana],[[50,55,66,42,60,46,72],t.b2]])}</div>
+  <div class="kart" style="display:flex;gap:10px;align-items:center;padding:12px 14px"><span class="go" style="background:${t.ana};color:#fff;width:28px;height:28px;font-size:14px;flex:none">i</span><span style="font-size:12.5px;font-weight:700">Nem eşiğin altına inince <u>otomatik sulama</u> başlar.</span></div>
+  </div>`}
+
+function depo(t){
+  const v=76,a=1,s=S[a];
+  const sira=[6,5,4,3,2,1,0];
+  return `<div class="in">${ust(t,damlaIkon(t.su,24),'Depo Doluluğu')}
+  <div style="position:relative;height:178px;margin:-4px -16px 0">
+    ${t.blob===2?`<svg viewBox="0 0 360 178" style="position:absolute;inset:0" preserveAspectRatio="none"><path d="M0 120 C80 90 140 130 220 110 S330 100 360 120 V178 H0Z" fill="${t.acik}"/></svg>`:''}
+    <svg viewBox="-110 -60 460 280" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" role="img" aria-label="Damla">${damla(v,a,90)}</svg>
+  </div>
+  <div class="kart" style="display:flex;align-items:center;gap:12px;${t.blob===2?`background:${t.depoKart};`:''}">
+    <div style="color:${t.koyu}">${halka(v,t.su,t.suA,'Doluluk',50,12,damlaIkon(t.su,15))}</div>
+    <div style="flex:1;border-left:1.5px solid ${t.cizgi};padding-left:12px">
+      <div class="lab">Su yüksekliği</div><div class="big">11,4 cm <span style="font-size:14px;opacity:.6">/ 15 cm</span></div>
+      <div class="lab" style="margin-top:10px">Damla'nın hali</div>
+      <span class="pl" style="background:${t.acik};color:${t.koyu}"><i style="background:${t.ana}">✓</i>${s.ad}</span>
+    </div>
+  </div>
+  <div class="kart" style="display:flex;gap:12px;align-items:center"><span class="go" style="background:${t.ana};color:#fff;width:44px;height:44px;font-size:20px;flex:none">✓</span><div><b style="font-size:15.5px;font-weight:900;color:${t.koyu}">Depo durumu</b><div style="font-size:12.5px;font-weight:700;color:${t.sk}">${s.metin}</div></div></div>
+  <div class="kart"><b style="font-size:15px;font-weight:900;color:${t.koyu}">Son 24 saatlik depo seviyesi</b>${grafik(t,[[[96,92,88,84,81,78,76],t.su]])}</div>
+  <div class="kart"><b style="font-size:15px;font-weight:900;color:${t.koyu}">Damla'nın halleri</b>
+    <div class="hal">${sira.map(i=>`<div class="${i===a?'on':''}"><svg viewBox="-20 -60 280 280">${damla(S[i].ornek,i,0)}</svg><span>${S[i].ad}<br>${S[i].rng.replace(' – ','–').replace(' ve üstü','+')}</span></div>`).join('')}</div>
+  </div></div>`}
+
+document.getElementById('yonler').innerHTML=T.map(t=>{
+  const v=`--z:${t.z};--k:${t.k};--koyu:${t.koyu};--ana:${t.ana};--acik:${t.acik};--kart:${t.kart};--kart2:${t.kart2};--cizgi:${t.cizgi};--sk:${t.sk}`;
+  return `<section class="yon"><h2>${t.ad}<span class="sw">${[t.ana,t.su,t.tur,t.kart].map(c=>`<i style="background:${c}"></i>`).join('')}</span></h2><p>${t.not}</p>
+  <div class="row">${[['Cihazım',cihazim],['Nem Sensörleri',nem],['Depo Doluluğu',depo]].map(([ad,f])=>`<figure><figcaption>${ad}</figcaption><div class="ph"><div class="sc" style="${v}">${f(t)}</div></div></figure>`).join('')}</div></section>`}).join('');
+}
+</script>
+</body>
+</html>
