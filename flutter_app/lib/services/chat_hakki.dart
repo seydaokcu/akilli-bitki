@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ChatHakki {
   ChatHakki._();
 
-  static const gunlukUcretsiz = 3;
+  static const gunlukUcretsiz = 5;
   static const reklamOdulu = 2;
 
   static const _kGun = 'chat_hak_gun';

@@ -61,8 +61,8 @@ class AdService {
 
   // ---------- Geçiş reklamı ----------
   // Analiz sonucundan çıkınca, alt menüde sekme değişince ve açılan bir sayfadan geri
-  // dönülünce gösterilir: her analizde, her 2 sekme geçişinde ya da her 3 sayfa dönüşünde bir.
-  // AdMob'un sık geçiş reklamı kuralına uymak için iki gösterim arasında en az 60 sn olur.
+  // dönülünce gösterilir: her 2 analizde, her 4 sekme geçişinde ya da her 5 sayfa dönüşünde bir.
+  // İki gösterim arasında en az 120 sn olur (AdMob sık geçiş kuralı + kullanıcıyı yormamak için).
 
   static InterstitialAd? _gecis;
   static bool _gecisYukleniyor = false;
@@ -70,10 +70,10 @@ class AdService {
   static int _sayfaSayaci = 0;
   static int _donusSayaci = 0;
   static DateTime? _sonGecis;
-  static const _gecisAraligi = Duration(seconds: 60);
-  static const _gecisHerAnaliz = 1;
-  static const _gecisHerSayfa = 2;
-  static const _gecisHerDonus = 3;
+  static const _gecisAraligi = Duration(seconds: 120);
+  static const _gecisHerAnaliz = 2;
+  static const _gecisHerSayfa = 4;
+  static const _gecisHerDonus = 5;
 
   static void _gecisYukle() {
     if (!hazir.value || _gecis != null || _gecisYukleniyor) return;
